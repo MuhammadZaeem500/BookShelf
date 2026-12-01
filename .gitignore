@@ -31,3 +31,4 @@ Thumbs.db
 .vscode/
 .idea/.env.*
 !.env.example
+DOCKER_RESOLUTION_SUMMARY.md

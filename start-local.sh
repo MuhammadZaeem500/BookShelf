@@ -5,7 +5,7 @@
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-FRONTEND_DIR="$SCRIPT_DIR/Front End/book-shelf"
+FRONTEND_DIR="$SCRIPT_DIR/book-shelf"
 BACKEND_DIR="$SCRIPT_DIR/bookshelf-backend"
 
 echo "🚀 BookShelf Local Development Setup"
