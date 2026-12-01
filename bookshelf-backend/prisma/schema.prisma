@@ -1,0 +1,137 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ReadingStatus {
+  WANT_TO_READ
+  READING
+  READ
+}
+
+enum FriendshipStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String?
+  username  String?  @unique
+  bio       String?
+  location  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  isVerified       Boolean  @default(false)
+  verificationCode String?
+
+  userBooks UserBook[]
+  reviews   Review[]
+  activity  Activity[]
+  notifications Notification[]
+
+    sentFriendRequests     Friendship[] @relation("SentRequests")
+  receivedFriendRequests Friendship[] @relation("ReceivedRequests")
+}
+
+model Book {
+  id          String     @id @default(uuid())
+  googleId    String?    @unique
+  isbn        String?    @unique
+  title       String
+  author      String
+  genre       String?
+  language    String?
+  description String?
+  releaseDate DateTime?
+  coverImage  String?
+  pageCount   Int?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  userBooks   UserBook[]
+  reviews     Review[]
+}
+
+model UserBook {
+  id         String        @id @default(uuid())
+  userId     String
+  bookId     String
+  status     ReadingStatus @default(WANT_TO_READ)
+  pagesRead  Int           @default(0)
+  percentage Float         @default(0.0)
+  startedAt  DateTime?
+  finishedAt DateTime?
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, bookId])
+}
+
+model Review {
+  id        String   @id @default(uuid())
+  userId    String
+  bookId    String
+  rating    Int?    
+  content   String?  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, bookId])  
+}
+
+model Activity {
+  id        String   @id @default(uuid())
+  userId    String
+  type      String
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Friendship {
+  id          String           @id @default(uuid())
+  senderId    String
+  receiverId  String
+  status      FriendshipStatus @default(PENDING)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  sender   User @relation("SentRequests", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver User @relation("ReceivedRequests", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@unique([senderId, receiverId])
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String   
+  type      String  
+  actorName String  
+  action    String  
+  target    String?  
+  unread    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  recipient User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model SearchLog {
+  id        String   @id @default(uuid())
+  query     String
+  createdAt DateTime @default(now())
+}

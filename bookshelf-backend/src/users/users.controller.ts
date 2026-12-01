@@ -1,0 +1,184 @@
+import {
+  Controller,
+  Get,
+  Patch,
+  Post,
+  Param,
+  Body,
+  UseGuards,
+  Request,
+  Query,
+} from '@nestjs/common';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { UsersService } from './users.service';
+import { PrismaService } from '../prisma/prisma.service';
+import { ReadingStatus } from '@prisma/client'; // Fixed: use curly braces for enum import
+
+@Controller('users')
+@UseGuards(JwtAuthGuard)
+export class UsersController {
+  constructor(
+    private readonly usersService: UsersService,
+    private readonly prisma: PrismaService,
+  ) {}
+
+  private extractUserId(req: any): string {
+    return req.user?.sub || req.user?.userId || req.user?.id;
+  }
+
+  @Get('me')
+  getProfile(@Request() req: any) {
+    const userId = this.extractUserId(req);
+    return this.usersService.findById(userId);
+  }
+
+  @Get('me/stats')
+  getStats(@Request() req: any) {
+    const userId = this.extractUserId(req);
+    return this.usersService.getUserStats(userId);
+  }
+
+  @Get('me/followers')
+  getFollowers(@Request() req: any) {
+    const userId = this.extractUserId(req);
+    return this.usersService.getFollowers(userId);
+  }
+
+  @Get('me/following')
+  getFollowing(@Request() req: any) {
+    const userId = this.extractUserId(req);
+    return this.usersService.getFollowing(userId);
+  }
+
+  @Get('me/stats/weekly')
+  getWeeklyStats(@Request() req: any) {
+    const userId = this.extractUserId(req);
+    return this.usersService.getWeeklyStats(userId);
+  }
+
+  @Get('suggestions')
+  getSuggestions(@Request() req: any) {
+    const userId = this.extractUserId(req);
+    return this.usersService.getSuggestedUsers(userId);
+  }
+
+  @Patch('me')
+  updateProfile(@Request() req: any, @Body() updateDto: any) {
+    const userId = this.extractUserId(req);
+    return this.usersService.updateUser(userId, updateDto);
+  }
+
+  @Post(':id/follow')
+  followUser(@Request() req: any, @Param('id') targetId: string) {
+    const userId = this.extractUserId(req);
+    return this.usersService.followUser(userId, targetId);
+  }
+
+  @Post(':id/unfollow')
+  unfollowUser(@Request() req: any, @Param('id') targetId: string) {
+    const userId = this.extractUserId(req);
+    return this.usersService.unfollowUser(userId, targetId);
+  }
+
+  @Get('me/reading-goal')
+  getReadingGoal(@Request() req: any, @Query('year') yearStr?: string) {
+    const userId = this.extractUserId(req);
+    const year = yearStr ? parseInt(yearStr, 10) : new Date().getFullYear();
+    return this.usersService.getReadingGoalStats(userId, year);
+  }
+
+  @Get('me/favorites')
+  async getFavoriteBooks(@Request() req: any) {
+    const userId = this.extractUserId(req);
+    return this.usersService.getFavoriteBooks(userId);
+  }
+
+  @Get('me/diary')
+  async getUserDiary(@Request() req: any) {
+    const userId = this.extractUserId(req);
+    return this.usersService.getUserDiary(userId);
+  }
+
+  @Get('me/reviews')
+  async getUserReviews(@Request() req: any) {
+    const userId = this.extractUserId(req);
+    return this.usersService.getUserReviews(userId);
+  }
+
+  @Patch('me/books/:bookId/status')
+  async updateReadingStatus(
+    @Request() req: any,
+    @Param('bookId') bookId: string,
+    @Body('status') status: ReadingStatus,
+    @Body('pagesRead') pagesRead?: number, // 👈 Accept pagesRead here
+  ) {
+    const userId = this.extractUserId(req);
+
+    // 🚀 Fallback: If pagesRead is sent to the status route, update progress directly!
+    if (pagesRead !== undefined && pagesRead !== null) {
+      return this.usersService.updateReadingProgress(
+        userId,
+        bookId,
+        Number(pagesRead),
+      );
+    }
+
+    return this.usersService.updateUserBookStatus(userId, bookId, status);
+  }
+  @Get('me/currently-reading')
+  async getCurrentlyReading(@Request() req: any) {
+    const userId = this.extractUserId(req);
+    return this.usersService.getCurrentlyReading(userId);
+  }
+  // users.controller.ts
+  @Get('me/notifications')
+  async getNotifications(@Request() req: any) {
+    const userId = req.user.userId || req.user.sub; // Adjust based on how your JWT extracts user ID
+    return this.usersService.getNotifications(userId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Patch('me/notifications/read')
+  async markNotificationsRead(@Request() req: any) {
+    const userId = req.user.userId || req.user.sub;
+    return this.usersService.markNotificationsRead(userId);
+  }
+
+  @Post('me/notifications/seed')
+  async seedNotification() {
+    // Automatically find the first user in the database to guarantee a valid foreign key
+    const user = await this.prisma.user.findFirst();
+    if (!user) {
+      throw new Error('No users found in database. Please sign up first.');
+    }
+
+    return this.prisma.notification.create({
+      data: {
+        userId: user.id, // Uses a verified existing user ID
+        type: 'follow',
+        actorName: 'System',
+        action: 'signed in successfully at',
+        target: new Date().toLocaleTimeString([], {
+          hour: '2-digit',
+          minute: '2-digit',
+        }),
+        unread: true,
+      },
+    });
+  }
+
+  @Patch('me/books/:bookId/progress')
+  @UseGuards(JwtAuthGuard)
+  async updateProgress(
+    @Request() req: any,
+    @Param('bookId') bookId: string,
+    @Body('pagesRead') pagesRead: number,
+  ) {
+    const userId = req.user?.sub || req.user?.userId || req.user?.id;
+    return this.usersService.updateReadingProgress(
+      userId,
+      bookId,
+      Number(pagesRead),
+    );
+  }
+}

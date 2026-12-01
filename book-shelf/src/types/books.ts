@@ -1,0 +1,166 @@
+/**
+ * Books & Reading Types
+ */
+
+export enum ReadingStatus {
+  WANT_TO_READ = "WANT_TO_READ",
+  CURRENTLY_READING = "CURRENTLY_READING",
+  READ = "READ",
+}
+
+export interface Book {
+  id: string;
+  title: string;
+  author: string;
+  isbn?: string;
+  coverImage?: string;
+  genre?: string;
+  status?: ReadingStatus;
+  createdAt?: string;
+  updatedAt?: string;
+  pagesRead?: number;
+  totalPages?: number;
+  description?: string;
+  coverUrl?: string;
+}
+
+export interface BookItem {
+  id: number;
+  title: string;
+  author: string;
+  description: string;
+  currentPage: number;
+  totalPages: number;
+  coverImage?: string;
+}
+
+export interface PopularBook {
+  id: string;
+  title: string;
+  author: string;
+  coverImage?: string;
+  reviewCount: number;
+  avgRating?: number;
+  genre?: string;
+  coverUrl?: string;
+  rating?: number;
+  logCount?: number;
+}
+
+export interface CurrentlyReading {
+  id?: string;
+  status?: string;
+  currentPage?: number;
+  totalPages?: number;
+  book: {
+    id?: string;
+    title: string;
+    author: string;
+    coverUrl?: string;
+    description?: string;
+  };
+}
+
+export interface BookData {
+  title: string;
+  author: string;
+  description: string;
+  currentPage: number;
+  totalPages: number;
+  coverImage?: string;
+  onContinue?: () => void;
+  onDetails?: () => void;
+}
+
+export interface WantToReadBook {
+  id: string;
+  title: string;
+  author: string;
+  coverUrl?: string | null;
+  coverGradient: string;
+}
+
+export interface AddBookRequest {
+  title: string;
+  author: string;
+  isbn?: string;
+  coverImage?: string;
+  genre?: string;
+  status?: ReadingStatus;
+}
+
+export interface SearchFilters {
+  q?: string;
+  title?: string;
+  author?: string;
+  genre?: string;
+  releaseDate?: string;
+  language?: string;
+  isbn?: string;
+  page?: number;
+  limit?: number;
+}
+
+export interface SearchResult {
+  id: string;
+  title: string;
+  author: string;
+  isbn?: string;
+  coverImage?: string;
+  genre?: string;
+  releaseDate?: string;
+  language?: string;
+  pages?: number;
+}
+
+export interface BookshelfResponse {
+  books: Book[];
+  total: number;
+}
+
+export interface TrendingSearch {
+  query: string;
+  count: number;
+}
+
+export interface WantToReadResponse {
+  totalCount: number;
+  books: WantToReadBook[];
+}
+
+export interface ReadingGoalResponse {
+  year: number;
+  booksRead: number;
+  targetBooks: number;
+}
+
+export interface BookGridItem {
+  id: string;
+  title: string;
+  author: string;
+  coverGradient: string;
+}
+
+export interface LoggedBook {
+  id: string;
+  status: string;
+  rating?: number;
+  updatedAt: string;
+  createdAt: string;
+  book: {
+    id: string;
+    title: string;
+    author: string;
+    pages?: number;
+    coverUrl?: string;
+  };
+}
+
+export interface RecentReadingItem {
+  id: string;
+  title: string;
+  author: string;
+  rating: number;
+  dateLabel: string;
+  coverGradient: string;
+}

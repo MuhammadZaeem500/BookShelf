@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+/* 1. Define Tailwind v4 Dark Mode Variant using .dark class */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* 2. Light Theme Variables */
+:root {
+  --background: #FAF7F2;
+  --foreground: #1A1817;
+  --card: #FFFFFF;
+  --card-border: #E8E0D5;
+  --muted-text: #736B63;
+}
+
+/* 3. Dark Theme Variables */
+.dark {
+  --background: #141211;
+  --foreground: #F5F2EB;
+  --card: #1D1A18;
+  --card-border: #2E2926;
+  --muted-text: #A0958B;
+}
+
+/* 4. Map Variables to Tailwind Utilities */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-border: var(--card-border);
+  --color-muted-text: var(--muted-text);
+  --font-sans: "Montserrat Alternates", sans-serif;
+  --font-mono: var(--font-geist-mono);
+}
+
+/* 5. Base Styles */
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* 6. Custom Font Utility Classes */
+.font-montserrat-alt {
+  font-family: 'Montserrat Alternates', sans-serif;
+}
+
+.font-surfer {
+  font-family: 'Original Surfer', cursive;
+}
+
+.font-ubuntu {
+  font-family: 'Ubuntu', sans-serif;
+}
+
+/* 7. Custom Desktop Scrollbars */
+@media (hover: hover) and (pointer: fine) {
+  html {
+    scrollbar-color: #C85A2B transparent;
+    scrollbar-width: thin;
+  }
+
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+    margin-top: 12px;
+    margin-bottom: 96px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: #C85A2B;
+    border-radius: 9999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: #B24E23;
+  }
+}
+
+/* 8. Hide Scrollbar on Touch Devices */
+@media (pointer: coarse) {
+  html {
+    scrollbar-width: none;
+  }
+  ::-webkit-scrollbar {
+    display: none;
+  }
+}

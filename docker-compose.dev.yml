@@ -1,0 +1,80 @@
+version: '3.8'
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: bookshelf-redis-dev
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    networks:
+      - bookshelf-net-dev
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./bookshelf-backend
+      dockerfile: Dockerfile
+    container_name: bookshelf-backend-dev
+    restart: unless-stopped
+    env_file:
+      - ./bookshelf-backend/.env
+    environment:
+      - PORT=3000
+      - REDIS_URL=redis://redis:6379
+      - NODE_ENV=development
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./bookshelf-backend/src:/app/src
+      - ./bookshelf-backend/prisma:/app/prisma
+      - /app/node_modules
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - bookshelf-net-dev
+    command: npm run start:dev
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  frontend:
+    build:
+      context: "./Front End/book-shelf"
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+        NEXT_PUBLIC_API_URL: http://localhost:3000
+    container_name: bookshelf-frontend-dev
+    restart: unless-stopped
+    env_file:
+      - "./Front End/book-shelf/.env.local"
+    environment:
+      - PORT=3001
+      - NODE_ENV=development
+      - NEXT_PUBLIC_API_URL=http://backend:3000
+    ports:
+      - "3001:3001"
+    volumes:
+      - "./Front End/book-shelf/src:/app/src"
+      - "./Front End/book-shelf/public:/app/public"
+      - /app/node_modules
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - bookshelf-net-dev
+    command: npm run dev
+
+networks:
+  bookshelf-net-dev:
+    driver: bridge

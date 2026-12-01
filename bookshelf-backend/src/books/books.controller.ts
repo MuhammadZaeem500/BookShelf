@@ -1,0 +1,127 @@
+import {
+  Body,
+  Controller,
+  Get,
+  Post,
+  Delete,
+  Param,
+  Query,
+  UseGuards,
+  Request,
+  Req,
+  BadRequestException,
+} from '@nestjs/common';
+import { BooksService } from './books.service';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { ReadingStatus } from '@prisma/client';
+
+@UseGuards(JwtAuthGuard)
+@Controller('books')
+export class BooksController {
+  constructor(private readonly booksService: BooksService) {}
+
+  private extractUserId(req: any): string {
+    const userId = req.user?.userId || req.user?.id || req.user?.sub;
+    if (!userId) {
+      throw new BadRequestException('User ID missing from token');
+    }
+    return userId;
+  }
+
+  @Post('add')
+  addBook(
+    @Request() req: any,
+    @Body()
+    dto: {
+      title: string;
+      author: string;
+      isbn?: string;
+      coverImage?: string;
+      genre?: string;
+      status?: ReadingStatus;
+    },
+  ) {
+    const userId = this.extractUserId(req);
+    return this.booksService.addBookToUser(userId, dto);
+  }
+
+  @Get('genres')
+  getGenres() {
+    return this.booksService.getAvailableGenres();
+  }
+
+  @Get('want-to-read')
+  async getWantToRead(@Request() req: any, @Query('limit') limit?: string) {
+    const take = limit ? parseInt(limit, 10) : 3;
+    const userId = this.extractUserId(req);
+    return this.booksService.getWantToRead(userId, take);
+  }
+
+  @Get()
+  getBookshelf(@Request() req: any) {
+    const userId = this.extractUserId(req);
+    return this.booksService.getUserBookshelf(userId);
+  }
+
+  @Delete(':id')
+  async removeBook(@Request() req: any, @Param('id') bookId: string) {
+    const userId = this.extractUserId(req);
+    return this.booksService.removeUserBook(userId, bookId);
+  }
+
+  @Get('recent')
+  async getRecentReading(@Request() req: any, @Query('limit') limit?: string) {
+    const userId = this.extractUserId(req);
+    const take = limit ? parseInt(limit, 10) : 5;
+    return this.booksService.getRecentReading(userId, take);
+  }
+
+  @Get('search')
+  async searchBooks(
+    @Query('q') query?: string, // Global search bar input
+    @Query('title') title?: string, // Title filter dropdown
+    @Query('author') author?: string, // Author filter dropdown
+    @Query('genre') genre?: string, // Genre filter dropdown
+    @Query('releaseDate') releaseDate?: string, // Release Date filter
+    @Query('language') language?: string, // Language filter
+    @Query('isbn') isbn?: string, // ISBN filter
+    @Query('page') page: number = 1,
+    @Query('limit') limit: number = 10,
+  ) {
+    return this.booksService.advancedSearch({
+      query,
+      title,
+      author,
+      genre,
+      releaseDate,
+      language,
+      isbn,
+      page,
+      limit,
+    });
+  }
+
+  @Get('trending')
+  async getTrendingSearches() {
+    return this.booksService.getTrendingSearches();
+  }
+
+  @Delete('trending/clear')
+  async clearTrendingSearches() {
+    return this.booksService.clearTrendingSearches();
+  }
+
+  @Get('external-search')
+  async externalSearch(@Query('q') query: string) {
+    if (!query) {
+      return [];
+    }
+    return this.booksService.searchPenguinBooks(query);
+  }
+  @Get('recommended')
+  @UseGuards(JwtAuthGuard)
+  async getRecommendedBooks(@Req() req: any) {
+    const userId = req.user.sub || req.user.id;
+    return this.booksService.getRecommendedBooks(userId);
+  }
+}

@@ -1,0 +1,37 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { ReviewsController } from './reviews.controller';
+import { ReviewsService } from './reviews.service';
+import { JwtService } from '@nestjs/jwt';
+
+describe('ReviewsController', () => {
+  let controller: ReviewsController;
+
+  beforeEach(async () => {
+    const module: TestingModule = await Test.createTestingModule({
+      controllers: [ReviewsController],
+      providers: [
+        {
+          provide: ReviewsService,
+          useValue: {
+            logBookWithReview: jest.fn(),
+            updateReview: jest.fn(),
+            getUserDiary: jest.fn(),
+          },
+        },
+        {
+          provide: JwtService,
+          useValue: {
+            sign: jest.fn(),
+            verify: jest.fn(),
+          },
+        },
+      ],
+    }).compile();
+
+    controller = module.get<ReviewsController>(ReviewsController);
+  });
+
+  it('should be defined', () => {
+    expect(controller).toBeDefined();
+  });
+});

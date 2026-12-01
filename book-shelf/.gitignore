@@ -1,0 +1,53 @@
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# Ignore Obsidian workspace cache & settings
+book-shelf-docs/.obsidian/workspace*
+book-shelf-docs/.obsidian/indexed*
+book-shelf-docs/.obsidian/cache*
+SETUP_VERIFICATION.txt
+tests/api-integration.test.ts
+THEME_COLOR_PALETTE.md
+WARM_PALETTE_GUIDE.md
+POPULARAUTHORSCARD_FIX.md
+PENGUIN_API_AND_RESPONSIVE_GUIDE.md
+SUPABASE_INTEGRATION_GUIDE.md
+SUPABASE_IMPLEMENTATION_CHECKLIST.md
