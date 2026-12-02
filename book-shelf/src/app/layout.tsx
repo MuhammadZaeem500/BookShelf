@@ -2,8 +2,22 @@ import type { Metadata } from "next";
 import ClientLayout from "@/src/app/clientlayout";
 import { Analytics } from "@vercel/analytics/next";
 import { ThemeProvider } from "@/src/app/providers/ThemeProvider";
+import { ToastProvider } from "@/src/components/ui/Toast";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+
+// Editorial serif for titles and headers, crisp sans for UI and body copy
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-fraunces",
+});
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-jakarta",
+});
 
 export const metadata: Metadata = {
   title: "Book Shelf",
@@ -19,7 +33,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${fraunces.variable} ${jakarta.variable}`}
+    >
       <head>
        <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -30,7 +48,9 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col font-sans">
         <ThemeProvider>
-          <ClientLayout>{children}</ClientLayout>
+          <ToastProvider>
+            <ClientLayout>{children}</ClientLayout>
+          </ToastProvider>
         </ThemeProvider>
         <Analytics />
         <SpeedInsights />

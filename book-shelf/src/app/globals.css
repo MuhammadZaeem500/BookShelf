@@ -5,20 +5,59 @@
 
 /* 2. Light Theme Variables */
 :root {
-  --background: #FAF7F2;
-  --foreground: #1A1817;
-  --card: #FFFFFF;
-  --card-border: #E8E0D5;
-  --muted-text: #736B63;
+  /* Surfaces: warm paper and ink */
+  --bg-canvas: #FAF8F5;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F3EFEA;
+  --border-subtle: #E6E0D6;
+  --text-primary: #1C1917;
+  --text-secondary: #57534E;
+  --text-muted: #78716C;
+
+  /* Brand + status accents */
+  --accent: #C2410C;
+  --accent-hover: #9A3412;
+  --done: #15803D;
+  --done-soft: #DCFCE7;
+  --want: #B45309;
+  --want-soft: #FEF3C7;
+  --reading: #1D4ED8;
+  --reading-soft: #DBEAFE;
+  --danger: #DC2626;
+  --danger-hover: #B91C1C;
+  --danger-soft: #FEE2E2;
+  --star: #F59E0B;
+
+  /* Legacy names, kept so existing utilities keep working */
+  --background: var(--bg-canvas);
+  --foreground: var(--text-primary);
+  --card: var(--bg-surface);
+  --card-border: var(--border-subtle);
+  --muted-text: var(--text-muted);
 }
 
 /* 3. Dark Theme Variables */
 .dark {
-  --background: #141211;
-  --foreground: #F5F2EB;
-  --card: #1D1A18;
-  --card-border: #2E2926;
-  --muted-text: #A0958B;
+  --bg-canvas: #121110;
+  --bg-surface: #1C1A18;
+  --bg-subtle: #262320;
+  --border-subtle: #2E2A26;
+  --text-primary: #F5F2EB;
+  --text-secondary: #A8A29E;
+  --text-muted: #78716C;
+
+  --accent: #EA580C;
+  --accent-hover: #F97316;
+  /* Status text is lightened in dark mode so it stays readable on the tints */
+  --done: #4ADE80;
+  --done-soft: rgba(21, 128, 61, 0.18);
+  --want: #FBBF24;
+  --want-soft: rgba(180, 83, 9, 0.18);
+  --reading: #60A5FA;
+  --reading-soft: rgba(29, 78, 216, 0.18);
+  --danger: #F87171;
+  --danger-hover: #FCA5A5;
+  --danger-soft: rgba(220, 38, 38, 0.16);
 }
 
 /* 4. Map Variables to Tailwind Utilities */
@@ -28,16 +67,322 @@
   --color-card: var(--card);
   --color-card-border: var(--card-border);
   --color-muted-text: var(--muted-text);
-  --font-sans: "Montserrat Alternates", sans-serif;
+
+  /* Design tokens as utilities: bg-canvas, bg-surface, bg-subtle, border-line,
+     text-ink, text-ink-soft, text-muted, bg-accent, ... */
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-subtle: var(--bg-subtle);
+  --color-line: var(--border-subtle);
+  --color-ink: var(--text-primary);
+  --color-ink-soft: var(--text-secondary);
+  --color-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-done: var(--done);
+  --color-done-soft: var(--done-soft);
+  --color-want: var(--want);
+  --color-want-soft: var(--want-soft);
+  --color-reading: var(--reading);
+  --color-reading-soft: var(--reading-soft);
+  --color-danger: var(--danger);
+  --color-danger-hover: var(--danger-hover);
+  --color-danger-soft: var(--danger-soft);
+  --color-star: var(--star);
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), Georgia, "Times New Roman", serif;
   --font-mono: var(--font-geist-mono);
+}
+
+/* 4b. Type scale. Tailwind's defaults (12px / 14px / 16px) read small with this
+   wide font, so the small and medium sizes are a little larger, and fluid:
+   they grow gently from phones to desktops. Every text-xs / text-sm /
+   text-base / text-lg / text-xl in the app follows this, so tune it here.
+   Sizes stay in rem, so the browser's own font-size setting still applies. */
+@theme {
+  --text-xs: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+  --text-xs--line-height: 1.5;
+  --text-sm: clamp(0.875rem, 0.83rem + 0.15vw, 0.9375rem);
+  --text-sm--line-height: 1.5;
+  --text-base: clamp(1rem, 0.95rem + 0.2vw, 1.0625rem);
+  --text-base--line-height: 1.55;
+  --text-lg: clamp(1.125rem, 1.07rem + 0.2vw, 1.1875rem);
+  --text-lg--line-height: 1.5;
+  --text-xl: clamp(1.25rem, 1.19rem + 0.25vw, 1.3125rem);
+  --text-xl--line-height: 1.4;
+}
+
+/* 4c. Floor for tiny text. Many components hard-code 8-11px sizes
+   (text-[10px] and similar), which are hard to read. Until each one is
+   replaced with a text-xs class, they are raised here, in one place. This
+   rule is outside Tailwind's layers, so it wins over those utilities. */
+[class~="text-[8px]"],
+[class~="text-[9px]"] {
+  font-size: 0.625rem;
+}
+[class~="text-[10px]"],
+[class~="text-[11px]"] {
+  font-size: 0.75rem;
 }
 
 /* 5. Base Styles */
 body {
   background-color: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans);
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* "clip" stops sideways scrolling without turning html/body into scroll
+   containers (overflow-x: hidden would break the sticky navbar and sidebar). */
+html,
+body {
+  overflow-x: clip;
+}
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Base layer, so Tailwind utilities such as tracking-tight can override it */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.01em;
+  }
+
+  /* Visible keyboard focus everywhere, none for mouse clicks */
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+/* 5b. Shared UI primitives. Plain CSS classes (not React components) so
+   existing markup can adopt them one element at a time. */
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s,
+      box-shadow 0.15s, transform 0.15s;
+  }
+  .btn:active {
+    transform: scale(0.98);
+  }
+  .btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+  }
+  .btn-primary:hover {
+    background: var(--accent-hover);
+  }
+  .btn-secondary {
+    background: var(--bg-subtle);
+    color: var(--text-primary);
+    border: 1px solid var(--border-subtle);
+  }
+  .btn-secondary:hover {
+    background: color-mix(in srgb, var(--border-subtle) 60%, transparent);
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-secondary);
+    padding: 0.5rem;
+    min-width: 2.5rem;
+    border-radius: 0.5rem;
+  }
+  .btn-ghost:hover {
+    background: var(--bg-subtle);
+    color: var(--text-primary);
+  }
+  .btn-danger {
+    background: var(--danger);
+    color: #fff;
+  }
+  .btn-danger:hover {
+    background: var(--danger-hover);
+  }
+  .btn-danger-ghost {
+    background: transparent;
+    color: var(--danger);
+  }
+  .btn-danger-ghost:hover {
+    background: var(--danger-soft);
+  }
+  .btn-sm {
+    min-height: 2.25rem;
+    padding: 0.375rem 0.75rem;
+    font-size: 0.8125rem;
+    border-radius: 0.625rem;
+  }
+  /* Touch screens: every button is at least 40px tall */
+  @media (pointer: coarse) {
+    .btn-sm {
+      min-height: 2.5rem;
+    }
+  }
+
+  /* Text field used in forms and modals */
+  .field {
+    width: 100%;
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border-subtle);
+    border-radius: 0.75rem;
+    padding: 0.625rem 0.75rem;
+    font-size: 0.875rem;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .field::placeholder {
+    color: var(--text-muted);
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+
+  /* Small label for dates, page counts and other metadata */
+  .meta {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  /* Status pills */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.125rem 0.625rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  .pill-done {
+    background: var(--done-soft);
+    color: var(--done);
+  }
+  .pill-want {
+    background: var(--want-soft);
+    color: var(--want);
+  }
+  .pill-reading {
+    background: var(--reading-soft);
+    color: var(--reading);
+  }
+  .pill-neutral {
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+  }
+}
+
+/* Hide scrollbars on horizontally scrolling tab rows */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Skeleton shimmer: use on a block with a fixed size so nothing shifts.
+   In the components layer so rounded-full and similar utilities still win. */
+@layer components {
+  .skeleton {
+    background: linear-gradient(
+      90deg,
+      var(--bg-subtle) 25%,
+      color-mix(in srgb, var(--border-subtle) 70%, var(--bg-subtle)) 50%,
+      var(--bg-subtle) 75%
+    );
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.4s ease-in-out infinite;
+    border-radius: 0.5rem;
+  }
+}
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* Bottom sheet on phones, centered card from 640px up */
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.sheet-backdrop {
+  animation: fade-in 0.15s ease-out;
+}
+
+/* Toasts rise in from the bottom edge */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.toast-in {
+  animation: toast-in 0.2s ease-out;
+}
+@media (max-width: 639px) {
+  .sheet-panel {
+    animation: sheet-up 0.22s ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* 6. Custom Font Utility Classes */
@@ -90,5 +435,16 @@ body {
   }
   ::-webkit-scrollbar {
     display: none;
+  }
+}
+
+/* 9. iOS Safari zooms the whole page when a text field smaller than 16px is
+   focused. On touch screens, keep fields at 16px or larger so tapping the
+   search box or a form never makes the page jump. */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: max(1rem, 16px);
   }
 }
