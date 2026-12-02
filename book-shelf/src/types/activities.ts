@@ -42,6 +42,15 @@ export interface ActivityItem {
     review?: string;
     friendId?: string;
     coverImage?: string;
+    // "started reading" | "finished reading" | "added to want to read" |
+    // "reviewed" | "added as read"
+    actionText?: string;
+    // ISO date a book was read ("added as read" entries)
+    readOn?: string;
+    // The other person on follow entries (FOLLOW_SENT / FOLLOW_RECEIVED)
+    personId?: string;
+    personName?: string;
+    personUsername?: string;
   };
   createdAt: string;
   user: ActivityUser;

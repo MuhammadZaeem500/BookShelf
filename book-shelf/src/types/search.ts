@@ -19,6 +19,16 @@ export interface BookSuggestion {
   source: "library" | "external";
 }
 
+// A person returned by GET /users/search. The backend never sends emails.
+export interface UserSearchResult {
+  id: string;
+  name: string;
+  username?: string | null;
+  booksRead: number;
+  isFollowing: boolean;
+  followsYou: boolean;
+}
+
 // A book returned by GET /books/search (the app's own database), with the
 // current user's shelf status when they already have it.
 export interface LibraryBookResult {

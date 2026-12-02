@@ -47,6 +47,18 @@ export interface PopularBook {
   logCount?: number;
 }
 
+// A book suggested by GET /books/recommended
+export interface RecommendedBook {
+  id: string;
+  title: string;
+  author: string;
+  coverImage?: string | null;
+  coverUrl?: string | null;
+  genre?: string | null;
+  isbn?: string | null;
+  pageCount?: number | null;
+}
+
 export interface CurrentlyReading {
   id?: string;
   status?: string;
@@ -77,6 +89,10 @@ export interface WantToReadBook {
   title: string;
   author: string;
   coverUrl?: string | null;
+  coverImage?: string | null;
+  isbn?: string;
+  genre?: string;
+  pageCount?: number;
   coverGradient: string;
 }
 
@@ -140,6 +156,7 @@ export interface BookGridItem {
   author: string;
   coverGradient?: string;
   coverUrl?: string | null;
+  genre?: string | null;
 }
 
 export interface LoggedBook {

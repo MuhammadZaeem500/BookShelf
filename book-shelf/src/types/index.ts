@@ -35,6 +35,7 @@ export {
   type ReadingGoalResponse,
   type ReadingStatus,
   type RecentReadingItem,
+  type RecommendedBook,
   type SearchFilters,
   type SearchResult,
   type TrendingSearch,
@@ -94,6 +95,7 @@ export {
   type BookSuggestion,
   type LibraryBookResult,
   type SearchBookResult,
+  type UserSearchResult,
 } from "./search";
 
 // Component Props

@@ -98,7 +98,12 @@ export interface FriendActivityProps {
   initials: string;
   avatarBg: string;
   name: string;
-  action: "is reading" | "finished" | "added to library";
+  action:
+    | "is reading"
+    | "finished"
+    | "wants to read"
+    | "reviewed"
+    | "added to library";
   bookTitle: string;
   rating?: number;
   timeAgo: string;
