@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { ArrowLeft, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
+import { ArrowLeft, Loader2, CheckCircle2 } from "lucide-react";
 import { useTheme } from "next-themes";
 
 import SettingsSection from "@/src/components/settings/SettingsSection";
@@ -13,6 +13,7 @@ import EditGenresModal from "@/src/components/settings/EditGenresModal";
 import ChangeEmailModal from "@/src/components/settings/ChangeEmailModal";
 import UpdatePasswordModal from "@/src/components/settings/UpdatePasswordModal";
 import { settingsService } from "@/src/app/lib/services";
+import { useToast } from "@/src/components/ui/Toast";
 
 const ALL_GENRES = [
   "Literary Fiction",
@@ -29,8 +30,7 @@ const ALL_GENRES = [
 export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState("account");
   const [loading, setLoading] = useState(false);
-  const [saveSuccess, setSaveSuccess] = useState("");
-  const [saveError, setSaveError] = useState("");
+  const toast = useToast();
 
   // Theme support
   const { theme, setTheme } = useTheme();
@@ -104,13 +104,12 @@ export default function SettingsPage() {
     setPrivacy(updated);
     
     try {
-      setSaveError("");
       await settingsService.updatePrivacySettings({ [key]: value });
-      setSaveSuccess("Privacy settings updated successfully!");
-      setTimeout(() => setSaveSuccess(""), 2000);
+      toast.success("Privacy settings updated");
     } catch (err: any) {
-      setSaveError(err.message || "Failed to update privacy settings");
-      setTimeout(() => setSaveError(""), 3000);
+      toast.error("Couldn't update privacy settings", {
+        description: err?.message,
+      });
     }
   };
 
@@ -120,13 +119,12 @@ export default function SettingsPage() {
     setNotifications(updated);
     
     try {
-      setSaveError("");
       await settingsService.updateNotificationSettings({ [key]: value });
-      setSaveSuccess("Notification settings updated successfully!");
-      setTimeout(() => setSaveSuccess(""), 2000);
+      toast.success("Notification settings updated");
     } catch (err: any) {
-      setSaveError(err.message || "Failed to update notification settings");
-      setTimeout(() => setSaveError(""), 3000);
+      toast.error("Couldn't update notification settings", {
+        description: err?.message,
+      });
     }
   };
 
@@ -135,13 +133,12 @@ export default function SettingsPage() {
     setDefaultStatus(value);
     
     try {
-      setSaveError("");
       await settingsService.updateReadingPreferences({ defaultStatus: value });
-      setSaveSuccess("Reading status updated!");
-      setTimeout(() => setSaveSuccess(""), 2000);
+      toast.success("Default reading status updated");
     } catch (err: any) {
-      setSaveError(err.message || "Failed to update reading status");
-      setTimeout(() => setSaveError(""), 3000);
+      toast.error("Couldn't update the reading status", {
+        description: err?.message,
+      });
     }
   };
 
@@ -161,15 +158,14 @@ export default function SettingsPage() {
     setIsGenreModalOpen(false);
     
     try {
-      setSaveError("");
       await settingsService.updateReadingPreferences({
         preferredGenres: tempGenres,
       });
-      setSaveSuccess("Preferred genres updated!");
-      setTimeout(() => setSaveSuccess(""), 2000);
+      toast.success("Preferred genres updated");
     } catch (err: any) {
-      setSaveError(err.message || "Failed to update genres");
-      setTimeout(() => setSaveError(""), 3000);
+      toast.error("Couldn't update your genres", {
+        description: err?.message,
+      });
     }
   };
 
@@ -177,15 +173,14 @@ export default function SettingsPage() {
     setAnnualGoal(value);
     
     try {
-      setSaveError("");
       await settingsService.updateReadingPreferences({
         annualGoal: parseInt(value) || 60,
       });
-      setSaveSuccess("Annual goal updated!");
-      setTimeout(() => setSaveSuccess(""), 2000);
+      toast.success("Annual goal updated");
     } catch (err: any) {
-      setSaveError(err.message || "Failed to update annual goal");
-      setTimeout(() => setSaveError(""), 3000);
+      toast.error("Couldn't update your annual goal", {
+        description: err?.message,
+      });
     }
   };
 
@@ -247,20 +242,6 @@ export default function SettingsPage() {
           </Link>
           <h1 className="font-serif text-3xl">Settings</h1>
         </div>
-
-        {/* Success/Error Messages */}
-        {saveSuccess && (
-          <div className="p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl text-green-700 dark:text-green-400 text-sm flex items-center gap-2">
-            <CheckCircle2 className="w-5 h-5" />
-            {saveSuccess}
-          </div>
-        )}
-        {saveError && (
-          <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl text-red-700 dark:text-red-400 text-sm flex items-center gap-2">
-            <AlertCircle className="w-5 h-5" />
-            {saveError}
-          </div>
-        )}
 
         {/* Layout Grid */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">

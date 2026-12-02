@@ -6,8 +6,10 @@ import { fetchApi } from "@/src/app/lib/api";
 import { LIBRARY_UPDATED_EVENT } from "@/src/app/lib/events";
 import ReviewModal from "@/src/components/library/ReviewModal";
 import EntryMenu from "@/src/components/library/EntryMenu";
+import { useToast } from "@/src/components/ui/Toast";
 
 export default function MyLibrary() {
+  const toast = useToast();
   const [selectedMonth, setSelectedMonth] = useState<string>("All");
   const [libraryGroups, setLibraryGroups] = useState<any[]>([]);
   const [availableMonths, setAvailableMonths] = useState<string[]>([]);
@@ -25,6 +27,9 @@ export default function MyLibrary() {
       setIsDeleting(true);
       setDeleteError(null);
       await fetchApi(`/books/${deletingBook.bookId}`, { method: "DELETE" });
+      toast.info("Removed from your library", {
+        description: deletingBook.title,
+      });
       setDeletingBook(null);
       await loadLibraryData();
     } catch (err: any) {

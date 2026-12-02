@@ -1,13 +1,22 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import BooksCard from "@/src/components/home/BooksCard";
 import ContinueReadingCard from "@/src/components/home/ContinueReadingCard";
 import FriendActivityCard from "@/src/components/home/FriendActivityCard";
 import RecommendedBookCard from "@/src/components/home/RecommendedBookCard";
 import { fetchApi } from "@/src/app/lib/api";
-import { LIBRARY_UPDATED_EVENT } from "@/src/app/lib/events";
-import { PopularBook, ActivityApiResponse } from "@/src/types";
+import { useToast } from "@/src/components/ui/Toast";
+import {
+  FOLLOWING_UPDATED_EVENT,
+  LIBRARY_UPDATED_EVENT,
+} from "@/src/app/lib/events";
+import {
+  PopularBook,
+  ActivityApiResponse,
+  FriendActivityProps,
+} from "@/src/types";
 
 const avatarColors = [
   "#8C4611",
@@ -19,14 +28,12 @@ const avatarColors = [
 ];
 
 export default function Home() {
+  const toast = useToast();
   const [currentlyReading, setCurrentlyReading] = useState<any>(null);
   const [popularBooks, setPopularBooks] = useState<PopularBook[]>([]);
   const [recommendedBooks, setRecommendedBooks] = useState<any[]>([]);
   const [friendsActivity, setFriendsActivity] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
-
-  // Toggle state for See All recommendations
-  const [showAllRecommended, setShowAllRecommended] = useState<boolean>(false);
 
   // States for database books modal
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
@@ -80,11 +87,17 @@ export default function Home() {
               ? act.user.email[0].toUpperCase()
               : "U";
 
-          let actionText: "is reading" | "finished" | "added to library" =
-            "is reading";
-          if (act.type === "LOGGED_BOOK" || act.type === "REVIEW_ADDED")
+          // Say what the friend actually did with the book. (Follows and
+          // books logged as "read earlier" never reach this feed.)
+          let actionText: FriendActivityProps["action"] = "is reading";
+          const did = act.metadata?.actionText;
+          if (act.type === "REVIEW_ADDED" || did === "reviewed") {
+            actionText = "reviewed";
+          } else if (did === "finished reading") {
             actionText = "finished";
-          if (act.type === "BECAME_FRIENDS") actionText = "added to library";
+          } else if (did === "added to want to read") {
+            actionText = "wants to read";
+          }
 
           return {
             initials,
@@ -110,10 +123,13 @@ export default function Home() {
   useEffect(() => {
     loadDashboardData();
 
-    // A book was started / logged from the search bar
+    // A book was started / logged, or someone was followed, from the search bar
     window.addEventListener(LIBRARY_UPDATED_EVENT, loadDashboardData);
-    return () =>
+    window.addEventListener(FOLLOWING_UPDATED_EVENT, loadDashboardData);
+    return () => {
       window.removeEventListener(LIBRARY_UPDATED_EVENT, loadDashboardData);
+      window.removeEventListener(FOLLOWING_UPDATED_EVENT, loadDashboardData);
+    };
   }, []);
 
   const formatTimeAgo = (dateString: string) => {
@@ -127,20 +143,25 @@ export default function Home() {
     return `${Math.floor(diffInSeconds / 86400)}d ago`;
   };
 
-  const handleAddRecommended = async (bookTitle: string) => {
+  const handleAddRecommended = async (book: { id?: string; title: string }) => {
+    if (!book.id) return;
     try {
-      await fetchApi("/reviews/log", {
+      // Saved by id so the exact recommended book is used (matching by title
+      // can pick a different copy of the same book).
+      await fetchApi("/books/add", {
         method: "POST",
-        body: JSON.stringify({
-          title: bookTitle,
-          status: "WANT_TO_READ",
-        }),
+        body: JSON.stringify({ bookId: book.id, status: "WANT_TO_READ" }),
       });
-      alert(`Added "${bookTitle}" to your Want to Read shelf!`);
+      toast.success("Added to Want to Read", {
+        description: book.title,
+        action: { label: "View list", href: "/want-to-read" },
+      });
       loadDashboardData();
     } catch (err: any) {
       console.error("Failed to add book:", err);
-      alert(err.message || "Failed to add book to library.");
+      toast.error("Couldn't add the book", {
+        description: err?.message || "Please try again.",
+      });
     }
   };
 
@@ -172,18 +193,19 @@ export default function Home() {
           status: "READING",
         }),
       });
-      alert(`Set "${book.title}" as your currently reading book!`);
+      toast.success("Now reading", { description: book.title });
       setIsSearchOpen(false);
       loadDashboardData();
     } catch (err: any) {
       console.error("Failed to set active book:", err);
-      alert(err.message || "Failed to add active book.");
+      toast.error("Couldn't start the book", {
+        description: err?.message || "Please try again.",
+      });
     }
   };
 
-  const displayedRecommendations = showAllRecommended
-    ? recommendedBooks
-    : recommendedBooks.slice(0, 4);
+  // The homepage shows a short preview; "See all" opens the /recommended page
+  const displayedRecommendations = recommendedBooks.slice(0, 4);
 
   return (
     <div className="p-6 space-y-8 max-w-auto mx-auto bg-[#FAF7F2] dark:bg-[#141211] relative">
@@ -391,14 +413,13 @@ export default function Home() {
               <h3 className="font-serif font-bold text-2xl text-[#1A1817]">
                 Recommended for You
               </h3>
-              <p className="text-xs text-[#8C837A]">From your database</p>
             </div>
-            <button
-              onClick={() => setShowAllRecommended(!showAllRecommended)}
-              className="text-sm font-medium text-[#C85A2B] hover:underline flex items-center gap-1 cursor-pointer"
+            <Link
+              href="/recommended"
+              className="shrink-0 whitespace-nowrap text-sm font-medium text-[#C85A2B] hover:underline"
             >
-              {showAllRecommended ? "Show less" : "See all"} →
-            </button>
+              See all →
+            </Link>
           </div>
 
           <div className="space-y-3">
@@ -423,7 +444,7 @@ export default function Home() {
                   author={book.author}
                   rating={book.rating || 4}
                   coverImage={book.coverImage || book.coverUrl || null}
-                  onAdd={() => handleAddRecommended(book.title)}
+                  onAdd={() => handleAddRecommended(book)}
                 />
               ))
             )}

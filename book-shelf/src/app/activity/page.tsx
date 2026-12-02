@@ -3,6 +3,16 @@
 import React, { useState, useEffect } from "react";
 import { Star } from "lucide-react";
 import { fetchApi } from "@/src/app/lib/api";
+import {
+  formatReadDate,
+  formatTimeAgo,
+  isFollowActivity,
+} from "@/src/app/lib/activity";
+import {
+  FOLLOWING_UPDATED_EVENT,
+  LIBRARY_UPDATED_EVENT,
+} from "@/src/app/lib/events";
+import FollowActivityRow from "@/src/components/activity/FollowActivityRow";
 import { ActivityItem, ActivityApiResponse } from "@/src/types";
 
 function ActivityCover({
@@ -33,62 +43,64 @@ export default function ActivityPage() {
   const [activeTab, setActiveTab] = useState<"my" | "friends">("my");
   const [activities, setActivities] = useState<ActivityItem[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
-  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const [loadFailed, setLoadFailed] = useState<boolean>(false);
 
   useEffect(() => {
-    async function loadFeed() {
-      console.log("-> ActivityPage useEffect triggered!");
+    // Ignore a response that arrives after the reader switched tabs
+    let cancelled = false;
+
+    async function loadFeed(showSpinner: boolean) {
       try {
-        setLoading(true);
-        const token =
-          localStorage.getItem("token") ||
-          localStorage.getItem("access_token") ||
-          localStorage.getItem("accessToken") ||
-          localStorage.getItem("jwt");
-
-        console.log("-> Found token in localStorage:", token ? "YES" : "NO");
-
-        if (token) {
-          try {
-            const payloadBase64 = token.split(".")[1];
-            const decoded = JSON.parse(atob(payloadBase64));
-            setCurrentUserId(decoded.sub || decoded.userId || decoded.id);
-            console.log("-> Decoded currentUserId:", decoded.sub || decoded.userId || decoded.id);
-          } catch (e) {
-            console.error("-> Error decoding token:", e);
-          }
-        }
-
+        if (showSpinner) setLoading(true);
         const scope = activeTab === "my" ? "me" : "friends";
         const res = await fetchApi<ActivityApiResponse>(
-          `/activities?limit=20&page=1&scope=${scope}`,
+          `/activities?limit=30&page=1&scope=${scope}`,
         );
-        console.log("-> API Response received:", res);
+        if (cancelled) return;
         setActivities(res?.data || []);
+        setLoadFailed(false);
       } catch (err) {
-        console.error("-> Failed to fetch activity feed:", err);
+        if (cancelled) return;
+        console.error("Failed to fetch activity feed:", err);
+        setActivities([]);
+        setLoadFailed(true);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     }
 
-    loadFeed();
+    setActivities([]);
+    loadFeed(true);
+
+    // Books started / logged or people followed from the search bar show up
+    // here without a page refresh.
+    const refresh = () => loadFeed(false);
+    window.addEventListener(LIBRARY_UPDATED_EVENT, refresh);
+    window.addEventListener(FOLLOWING_UPDATED_EVENT, refresh);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(LIBRARY_UPDATED_EVENT, refresh);
+      window.removeEventListener(FOLLOWING_UPDATED_EVENT, refresh);
+    };
   }, [activeTab]);
 
-  // The backend already scopes the feed per tab (me | friends)
-  const filteredActivities = activities;
+  // The backend already scopes the feed per tab (me | friends). Follow entries
+  // belong to "My Activity" only: friends' follows are never shown.
+  const filteredActivities =
+    activeTab === "friends"
+      ? activities.filter((a) => !isFollowActivity(a.type))
+      : activities;
 
   const formatActionText = (type: string, isMy: boolean, metadata?: any) => {
-    if (type === "LOGGED_BOOK" && metadata?.actionText) {
+    if (
+      (type === "LOGGED_BOOK" || type === "LOGGED_BOOK_PAST") &&
+      metadata?.actionText
+    ) {
       return isMy
         ? `YOU ${metadata.actionText.toUpperCase()}`
         : metadata.actionText;
     }
     switch (type) {
-      case "BECAME_FRIENDS":
-        return isMy
-          ? "YOU CONNECTED WITH A NEW FRIEND"
-          : "connected with a new friend";
       case "REVIEW_ADDED":
       case "WRITTEN_REVIEW":
         return isMy ? "YOU REVIEWED" : "reviewed";
@@ -109,17 +121,6 @@ export default function ActivityPage() {
         .slice(0, 2);
     }
     return email ? email[0].toUpperCase() : "U";
-  };
-
-  const formatTimeAgo = (dateString: string) => {
-    const diffInSeconds = Math.floor(
-      (new Date().getTime() - new Date(dateString).getTime()) / 1000,
-    );
-    if (diffInSeconds < 3600)
-      return `${Math.max(1, Math.floor(diffInSeconds / 60))}m ago`;
-    if (diffInSeconds < 86400)
-      return `${Math.floor(diffInSeconds / 3600)}h ago`;
-    return `${Math.floor(diffInSeconds / 86400)}d ago`;
   };
 
   return (
@@ -158,20 +159,30 @@ export default function ActivityPage() {
           <div className="p-12 text-center text-sm text-[#8C837A]">
             Loading activities...
           </div>
+        ) : loadFailed ? (
+          <div className="p-12 text-center text-sm text-red-600">
+            Couldn&apos;t load your activity. Please try again.
+          </div>
         ) : filteredActivities.length === 0 ? (
           <div className="p-12 text-center text-sm text-[#8C837A]">
             {activeTab === "my"
-              ? "You haven't posted any activity yet."
-              : "No recent activity from your friends."}
+              ? "Nothing here yet. Start a book or follow a reader and it will show up."
+              : "No recent activity from the people you follow."}
           </div>
         ) : (
           filteredActivities.map((item) => {
+            // Who I followed / who followed me (My Activity only)
+            if (isFollowActivity(item.type)) {
+              return <FollowActivityRow key={item.id} item={item} />;
+            }
+
             const title = item.metadata?.title || "Untitled Book";
             const author = item.metadata?.author || "Unknown Author";
             const rating = item.metadata?.rating;
             const review =
               item.metadata?.review || (item.metadata as any)?.contentSnippet;
             const coverImage = item.metadata?.coverImage;
+            const readOn = formatReadDate(item.metadata?.readOn);
 
             return activeTab === "my" ? (
               /* MY ACTIVITY ITEM */
@@ -219,7 +230,9 @@ export default function ActivityPage() {
                     )}
 
                     <p className="text-[11px] text-[#8C837A] pt-1">
-                      {formatTimeAgo(item.createdAt)}
+                      {readOn
+                        ? `Read on ${readOn} · added ${formatTimeAgo(item.createdAt)}`
+                        : formatTimeAgo(item.createdAt)}
                     </p>
                   </div>
                 </div>

@@ -132,12 +132,12 @@ export default function BookFinder() {
   }, [titleQuery, authorQuery, selectedAuthor, selectedGenre, fromYear, selectedLanguage, isbnQuery]);
 
   return (
-    <div className="w-full max-w-4xl mx-auto p-4 sm:p-6 space-y-6 text-[#1A1817] dark:text-[#F5F2EB] bg-[#FAF7F2] dark:bg-[#141211]">
+    <div className="mx-auto w-full max-w-4xl min-w-0 space-y-6 bg-canvas p-4 text-ink sm:p-6">
       <div className="space-y-1">
-        <h1 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-[#1A1817]">
+        <h1 className="font-serif text-2xl font-semibold tracking-tight md:text-3xl">
           Find your next book
         </h1>
-        <p className="text-sm text-[#736B63]">
+        <p className="text-sm text-ink-soft">
           Search by title, author, ISBN, or browse by category.
         </p>
       </div>
@@ -145,11 +145,11 @@ export default function BookFinder() {
       <BookSearchBox variant="page" />
 
       <div className="space-y-4 pt-2">
-        <h2 className="font-serif font-bold text-lg text-[#1A1817]">
+        <h2 className="text-lg font-semibold tracking-tight md:text-xl">
           Browse by
         </h2>
 
-        <div className="border border-[#EFE8DF] rounded-2xl bg-[#FAF7F2] overflow-hidden divide-y divide-[#EFE8DF] shadow-sm">
+        <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
           <AccordionItem
             id="title"
             label="Title"
@@ -157,17 +157,18 @@ export default function BookFinder() {
             isActive={activeSection === "title"}
             onToggle={() => toggleSection("title")}
           >
-            <div className="p-4 sm:p-5 space-y-3 bg-[#FAF7F2]">
+            <div className="space-y-3 p-4 sm:p-5">
               <div className="relative w-full">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-[#8C837A]">
-                  <Type className="w-4 h-4" />
+                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-muted">
+                  <Type className="h-4 w-4" />
                 </div>
                 <input
                   type="text"
                   value={titleQuery}
                   onChange={(e) => setTitleQuery(e.target.value)}
                   placeholder="Search by book title..."
-                  className="w-full pl-10 pr-4 py-3 bg-[#EFE8DF]/60 border border-[#E0D8CE] rounded-xl text-sm text-[#1A1817] placeholder-[#8C837A] focus:outline-none focus:border-[#C85A2B]"
+                  aria-label="Book title"
+                  className="field min-h-11 pl-10"
                 />
               </div>
             </div>
@@ -180,10 +181,10 @@ export default function BookFinder() {
             isActive={activeSection === "author"}
             onToggle={() => toggleSection("author")}
           >
-            <div className="p-4 sm:p-5 space-y-4 bg-[#FAF7F2]">
+            <div className="space-y-4 p-4 sm:p-5">
               <div className="relative w-full">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-[#8C837A]">
-                  <PenTool className="w-4 h-4" />
+                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-muted">
+                  <PenTool className="h-4 w-4" />
                 </div>
                 <input
                   type="text"
@@ -193,26 +194,27 @@ export default function BookFinder() {
                     setSelectedAuthor("");
                   }}
                   placeholder="Search by author name..."
-                  className="w-full pl-10 pr-4 py-3 bg-[#EFE8DF]/60 border border-[#E0D8CE] rounded-xl text-sm text-[#1A1817] placeholder-[#8C837A] focus:outline-none focus:border-[#C85A2B]"
+                  aria-label="Author name"
+                  className="field min-h-11 pl-10"
                 />
               </div>
 
               <div className="space-y-2">
-                <span className="text-[11px] font-bold tracking-wider text-[#8C837A] uppercase">
-                  Popular Authors
-                </span>
+                <span className="meta">Popular Authors</span>
                 <div className="flex flex-wrap gap-2">
                   {popularAuthors.map((author) => (
                     <button
                       key={author}
+                      type="button"
+                      aria-pressed={selectedAuthor === author}
                       onClick={() => {
                         setSelectedAuthor(selectedAuthor === author ? "" : author);
                         setAuthorQuery("");
                       }}
-                      className={`px-3.5 py-1.5 rounded-full border text-xs font-medium transition-all ${
+                      className={`min-h-10 cursor-pointer rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
                         selectedAuthor === author
-                          ? "bg-[#C85A2B] text-white border-[#C85A2B]"
-                          : "bg-[#EFE8DF]/70 text-[#524B45] border-[#E0D8CE] hover:bg-[#EFE3D8]"
+                          ? "border-accent bg-accent text-white"
+                          : "border-line bg-subtle text-ink-soft hover:text-ink"
                       }`}
                     >
                       {author}
@@ -230,16 +232,18 @@ export default function BookFinder() {
             isActive={activeSection === "genre"}
             onToggle={() => toggleSection("genre")}
           >
-            <div className="p-4 sm:p-5 bg-[#FAF7F2]">
+            <div className="p-4 sm:p-5">
               <div className="flex flex-wrap gap-2">
                 {genres.map((genre) => (
                   <button
                     key={genre}
+                    type="button"
+                    aria-pressed={selectedGenre === genre}
                     onClick={() => setSelectedGenre(selectedGenre === genre ? "" : genre)}
-                    className={`px-3.5 py-1.5 rounded-full border text-xs font-medium transition-all ${
+                    className={`min-h-10 cursor-pointer rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
                       selectedGenre === genre
-                        ? "bg-[#C85A2B] text-white border-[#C85A2B]"
-                        : "bg-white/80 text-[#524B45] border-[#E0D8CE] hover:bg-[#EFE3D8] hover:text-[#C85A2B]"
+                        ? "border-accent bg-accent text-white"
+                        : "border-line bg-subtle text-ink-soft hover:text-ink"
                     }`}
                   >
                     {genre}
@@ -256,40 +260,41 @@ export default function BookFinder() {
             isActive={activeSection === "release"}
             onToggle={() => toggleSection("release")}
           >
-            <div className="p-4 sm:p-5 space-y-4 bg-[#FAF7F2]">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-4 p-4 sm:p-5">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-1">
-                  <label className="text-[11px] font-bold tracking-wider text-[#8C837A] uppercase">
+                  <label htmlFor="year-from" className="meta">
                     From
                   </label>
                   <input
+                    id="year-from"
                     type="number"
                     value={fromYear}
                     onChange={(e) => setFromYear(e.target.value)}
-                    className="w-full px-4 py-3 bg-[#EFE8DF]/60 border border-[#E0D8CE] rounded-xl text-sm text-[#1A1817] focus:outline-none focus:border-[#C85A2B]"
+                    className="field min-h-11"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[11px] font-bold tracking-wider text-[#8C837A] uppercase">
+                  <label htmlFor="year-to" className="meta">
                     To
                   </label>
                   <input
+                    id="year-to"
                     type="number"
                     value={toYear}
                     onChange={(e) => setToYear(e.target.value)}
-                    className="w-full px-4 py-3 bg-[#EFE8DF]/60 border border-[#E0D8CE] rounded-xl text-sm text-[#1A1817] focus:outline-none focus:border-[#C85A2B]"
+                    className="field min-h-11"
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <span className="text-[11px] font-bold tracking-wider text-[#8C837A] uppercase">
-                  Quick Select
-                </span>
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                <span className="meta">Quick Select</span>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
                   {quickSelectEras.map((era) => (
                     <button
                       key={era.label}
+                      type="button"
                       onClick={() => {
                         if (era.label === "Classic") {
                           setFromYear("1800");
@@ -299,14 +304,12 @@ export default function BookFinder() {
                           setToYear("2026");
                         }
                       }}
-                      className="flex flex-col items-start p-3 bg-white/80 border border-[#E0D8CE] rounded-xl hover:bg-[#EFE3D8] hover:border-[#C85A2B] text-left transition-all"
+                      className="flex min-h-12 cursor-pointer flex-col items-start rounded-xl border border-line bg-subtle p-3 text-left transition-colors hover:border-accent"
                     >
-                      <span className="font-bold text-xs text-[#1A1817]">
+                      <span className="text-sm font-semibold text-ink">
                         {era.label}
                       </span>
-                      <span className="text-[10px] text-[#8C837A]">
-                        {era.sub}
-                      </span>
+                      <span className="text-xs text-muted">{era.sub}</span>
                     </button>
                   ))}
                 </div>
@@ -321,16 +324,18 @@ export default function BookFinder() {
             isActive={activeSection === "language"}
             onToggle={() => toggleSection("language")}
           >
-            <div className="p-4 sm:p-5 bg-[#FAF7F2]">
+            <div className="p-4 sm:p-5">
               <div className="flex flex-wrap gap-2">
                 {languages.map((lang) => (
                   <button
                     key={lang}
+                    type="button"
+                    aria-pressed={selectedLanguage === lang}
                     onClick={() => setSelectedLanguage(selectedLanguage === lang ? "" : lang)}
-                    className={`px-3.5 py-1.5 rounded-full border text-xs font-medium transition-all ${
+                    className={`min-h-10 cursor-pointer rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
                       selectedLanguage === lang
-                        ? "bg-[#C85A2B] text-white border-[#C85A2B]"
-                        : "bg-white/80 text-[#524B45] border-[#E0D8CE] hover:bg-[#EFE3D8]"
+                        ? "border-accent bg-accent text-white"
+                        : "border-line bg-subtle text-ink-soft hover:text-ink"
                     }`}
                   >
                     {lang}
@@ -347,17 +352,18 @@ export default function BookFinder() {
             isActive={activeSection === "isbn"}
             onToggle={() => toggleSection("isbn")}
           >
-            <div className="p-4 sm:p-5 space-y-3 bg-[#FAF7F2]">
+            <div className="space-y-3 p-4 sm:p-5">
               <div className="relative w-full">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-[#8C837A]">
-                  <Hash className="w-4 h-4" />
+                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-muted">
+                  <Hash className="h-4 w-4" />
                 </div>
                 <input
                   type="text"
                   value={isbnQuery}
                   onChange={(e) => setIsbnQuery(e.target.value)}
                   placeholder="Enter ISBN-10 or ISBN-13..."
-                  className="w-full pl-10 pr-4 py-3 bg-[#EFE8DF]/60 border border-[#E0D8CE] rounded-xl text-sm text-[#1A1817] placeholder-[#8C837A] focus:outline-none focus:border-[#C85A2B]"
+                  aria-label="ISBN"
+                  className="field min-h-11 pl-10"
                 />
               </div>
             </div>
@@ -367,15 +373,39 @@ export default function BookFinder() {
 
       {hasActiveQuery && (
         <div className="space-y-3 pt-4">
-          <h3 className="font-serif font-bold text-lg text-[#1A1817]">
-            Results ({books.length})
+          <h3 className="text-lg font-semibold tracking-tight md:text-xl">
+            Results{loading ? "" : ` (${books.length})`}
           </h3>
           {loading ? (
-            <p className="text-sm text-[#8C837A]">Searching books...</p>
+            <div
+              className="grid grid-cols-1 gap-4 md:grid-cols-2"
+              aria-busy="true"
+              aria-label="Loading results"
+            >
+              {[0, 1, 2, 3].map((i) => (
+                <div
+                  key={i}
+                  className="flex gap-4 rounded-2xl border border-line bg-surface p-4"
+                >
+                  <div className="skeleton aspect-[2/3] w-20 shrink-0 sm:w-24" />
+                  <div className="flex-1 space-y-3 pt-1">
+                    <div className="skeleton h-5 w-3/4" />
+                    <div className="skeleton h-4 w-1/2" />
+                    <div className="skeleton h-9 w-40" />
+                  </div>
+                </div>
+              ))}
+            </div>
           ) : books.length === 0 ? (
-            <p className="text-sm text-[#8C837A]">No books found matching your criteria.</p>
+            <div className="rounded-2xl border border-dashed border-line bg-surface p-8 text-center">
+              <p className="font-serif text-lg font-medium">No books found</p>
+              <p className="mx-auto mt-1 max-w-sm text-sm text-ink-soft">
+                Try fewer filters, check the spelling, or search by ISBN. You
+                can also look up a title in the search bar above.
+              </p>
+            </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {books.map((book) => (
                 <BookResultCard key={book.id} book={book} />
               ))}
