@@ -1,50 +1,172 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
 import { PrismaService } from '../prisma/prisma.service';
-import { ReadingStatus } from '@prisma/client';
+import { Book, ReadingStatus } from '@prisma/client';
 import { ActivityFeedService } from '../activity-feed/activity-feed.service';
+import { NotificationsService } from '../notifications/notifications.service';
+import { DEFAULT_PAGE_COUNT } from '../users/users.service';
+import { mapPrhTitle } from './prh.mapper';
 
 @Injectable()
 export class BooksService {
   constructor(
     private prisma: PrismaService,
     private readonly activityFeedService: ActivityFeedService,
+    private readonly notifications: NotificationsService,
     @InjectQueue('bookshelf-jobs') private readonly jobsQueue: Queue,
   ) {}
 
   async addBookToUser(
     userId: string,
     dto: {
-      title: string;
-      author: string;
+      bookId?: string;
+      title?: string;
+      author?: string;
       isbn?: string;
       coverImage?: string;
       genre?: string;
+      pageCount?: number;
       status?: ReadingStatus;
+      finishedAt?: string; // "date read" for books read before joining
+      rating?: number;
+      review?: string;
     },
   ) {
-    let book;
-    let isNewBook = false;
-
-    if (dto.isbn) {
-      book = await this.prisma.book.findFirst({ where: { isbn: dto.isbn } });
-    }
-
-    if (!book) {
-      book = await this.prisma.book.create({
-        data: {
-          title: dto.title,
-          author: dto.author,
-          isbn: dto.isbn,
-          coverImage: dto.coverImage,
-          genre: dto.genre,
-        },
-      });
-      isNewBook = true;
-    }
+    const DAY_MS = 24 * 60 * 60 * 1000;
 
     const status = dto.status || ReadingStatus.WANT_TO_READ;
+    if (!Object.values(ReadingStatus).includes(status)) {
+      throw new BadRequestException('Invalid reading status.');
+    }
+
+    const rating = dto.rating ?? undefined;
+    if (
+      rating !== undefined &&
+      (!Number.isInteger(rating) || rating < 1 || rating > 5)
+    ) {
+      throw new BadRequestException(
+        'Rating must be a whole number between 1 and 5.',
+      );
+    }
+
+    const reviewText = dto.review?.trim() || undefined;
+    if (reviewText && reviewText.length > 500) {
+      throw new BadRequestException('Review must be 500 characters or fewer.');
+    }
+
+    const pageCount = dto.pageCount ?? undefined;
+    if (
+      pageCount !== undefined &&
+      (!Number.isInteger(pageCount) || pageCount < 1 || pageCount > 10000)
+    ) {
+      throw new BadRequestException(
+        'Page count must be a whole number between 1 and 10000.',
+      );
+    }
+
+    // Noon UTC keeps the chosen calendar day stable across time zones
+    let explicitFinishedAt: Date | undefined;
+    if (dto.finishedAt) {
+      const raw = /^\d{4}-\d{2}-\d{2}$/.test(dto.finishedAt)
+        ? `${dto.finishedAt}T12:00:00.000Z`
+        : dto.finishedAt;
+      explicitFinishedAt = new Date(raw);
+      if (
+        isNaN(explicitFinishedAt.getTime()) ||
+        explicitFinishedAt.getUTCFullYear() < 1900
+      ) {
+        throw new BadRequestException('Invalid date read.');
+      }
+      // 1.5 days of slack so a user's local "today" is never rejected because
+      // of the time-zone difference with the server.
+      if (explicitFinishedAt.getTime() > Date.now() + 1.5 * DAY_MS) {
+        throw new BadRequestException("Date read can't be in the future.");
+      }
+    }
+
+    let book: Book | null = null;
+    let isNewBook = false;
+
+    if (dto.bookId) {
+      book = await this.prisma.book.findUnique({ where: { id: dto.bookId } });
+      if (!book) {
+        throw new NotFoundException('Book not found');
+      }
+    } else {
+      const title = dto.title?.trim();
+      const author = dto.author?.trim();
+      if (!title || !author) {
+        throw new BadRequestException('Title and author are required.');
+      }
+      const isbn = dto.isbn?.trim() || undefined;
+
+      if (isbn) {
+        book = await this.prisma.book.findFirst({ where: { isbn } });
+      }
+      // Avoid duplicate records for the same book added without an ISBN
+      if (!book) {
+        book = await this.prisma.book.findFirst({
+          where: {
+            title: { equals: title, mode: 'insensitive' },
+            author: { equals: author, mode: 'insensitive' },
+          },
+        });
+      }
+      if (!book) {
+        book = await this.prisma.book.create({
+          data: {
+            title,
+            author,
+            isbn,
+            coverImage: dto.coverImage || undefined,
+            genre: dto.genre || undefined,
+            pageCount,
+          },
+        });
+        isNewBook = true;
+      }
+    }
+
+    // Fill in details the shared book record is still missing
+    const missing: { coverImage?: string; pageCount?: number } = {};
+    if (!book.coverImage && dto.coverImage) missing.coverImage = dto.coverImage;
+    if (!book.pageCount && pageCount) missing.pageCount = pageCount;
+    if (Object.keys(missing).length > 0) {
+      book = await this.prisma.book.update({
+        where: { id: book.id },
+        data: missing,
+      });
+    }
+
+    const previous = await this.prisma.userBook.findUnique({
+      where: { userId_bookId: { userId, bookId: book.id } },
+    });
+
+    const now = new Date();
+    const isFinished = status === ReadingStatus.READ;
+    const isReading = status === ReadingStatus.READING;
+    // Keep the existing "date read" when a finished book is simply re-added
+    const finishedAt = isFinished
+      ? (explicitFinishedAt ??
+        (previous?.status === ReadingStatus.READ && previous.finishedAt
+          ? previous.finishedAt
+          : now))
+      : null;
+    const totalPages = book.pageCount || DEFAULT_PAGE_COUNT;
+    const statusChanged = !previous || previous.status !== status;
+
+    // Finished books count as fully read. Re-starting a finished book resets
+    // progress so it doesn't appear 100% done in "Continue reading".
+    const progress = isFinished
+      ? { pagesRead: totalPages, percentage: 100 }
+      : isReading && previous?.status === ReadingStatus.READ
+        ? { pagesRead: 0, percentage: 0 }
+        : {};
 
     const userBook = await this.prisma.userBook.upsert({
       where: {
@@ -55,16 +177,38 @@ export class BooksService {
       },
       update: {
         status,
+        ...progress,
+        finishedAt,
+        ...(isReading && !previous?.startedAt ? { startedAt: now } : {}),
       },
       create: {
         userId,
         bookId: book.id,
         status,
+        ...progress,
+        finishedAt,
+        startedAt: isReading ? now : isFinished ? finishedAt : null,
       },
       include: {
         book: true,
       },
     });
+
+    if (reviewText || rating !== undefined) {
+      await this.prisma.review.upsert({
+        where: { userId_bookId: { userId, bookId: book.id } },
+        update: {
+          ...(rating !== undefined ? { rating } : {}),
+          ...(reviewText !== undefined ? { content: reviewText } : {}),
+        },
+        create: {
+          userId,
+          bookId: book.id,
+          rating: rating ?? null,
+          content: reviewText ?? '',
+        },
+      });
+    }
 
     if (isNewBook) {
       await this.jobsQueue.add(
@@ -91,11 +235,23 @@ export class BooksService {
         ? 'started reading'
         : 'added to want to read';
 
-    await this.activityFeedService.logActivity(userId, 'LOGGED_BOOK', {
-      title: book.title,
-      author: book.author,
-      actionText,
-    });
+    // Backdated imports (read before joining) shouldn't flood the feed or
+    // notifications as if they just happened today.
+    const isBackdated =
+      isFinished &&
+      explicitFinishedAt !== undefined &&
+      now.getTime() - explicitFinishedAt.getTime() > 2 * DAY_MS;
+
+    if (!isBackdated && statusChanged) {
+      await this.activityFeedService.logActivity(userId, 'LOGGED_BOOK', {
+        title: book.title,
+        author: book.author,
+        actionText,
+        rating,
+        review: reviewText,
+      });
+      await this.notifications.bookStatus(userId, status, book.title);
+    }
 
     return userBook;
   }
@@ -196,11 +352,13 @@ export class BooksService {
       throw new NotFoundException('Book not found in user library');
     }
 
-    return this.prisma.userBook.delete({
-      where: {
-        id: userBook.id,
-      },
-    });
+    // Deleting an entry also removes this user's rating/review for the book,
+    // so the book's average rating no longer includes it.
+    const [deleted] = await this.prisma.$transaction([
+      this.prisma.userBook.delete({ where: { id: userBook.id } }),
+      this.prisma.review.deleteMany({ where: { userId, bookId } }),
+    ]);
+    return deleted;
   }
 
   async getRecentReading(userId: string, limit: number = 5) {
@@ -212,23 +370,117 @@ export class BooksService {
       include: {
         book: true,
       },
-      orderBy: {
-        updatedAt: 'desc',
-      },
+      // Most recently *read* first (users can backdate books they read earlier)
+      orderBy: [
+        { finishedAt: { sort: 'desc', nulls: 'last' } },
+        { updatedAt: 'desc' },
+      ],
       take: limit,
     });
+
+    const reviews = await this.prisma.review.findMany({
+      where: { userId, bookId: { in: userBooks.map((ub) => ub.bookId) } },
+      select: { bookId: true, rating: true },
+    });
+    const ratingByBook = new Map(reviews.map((r) => [r.bookId, r.rating]));
 
     return userBooks.map((ub) => ({
       id: ub.id,
       title: ub.book?.title || 'Untitled',
       author: ub.book?.author || 'Unknown Author',
-      rating: 5,
-      dateLabel: new Date(ub.updatedAt).toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-      }),
+      coverUrl: ub.book?.coverImage,
+      rating: ratingByBook.get(ub.bookId) ?? 0,
+      dateLabel: new Date(ub.finishedAt ?? ub.updatedAt).toLocaleDateString(
+        'en-US',
+        { month: 'short', day: 'numeric' },
+      ),
       coverGradient: 'from-[#8B4513] to-[#5C2E0B]',
     }));
+  }
+
+  // Lightweight type-ahead used by the search bars. Unlike advancedSearch it
+  // does not write to the search log, so it doesn't skew "trending".
+  async getBookSuggestions(userId: string, query: string, limit = 8) {
+    const q = query?.trim();
+    if (!q || q.length < 2) return [];
+
+    const [local, external] = await Promise.all([
+      this.prisma.book.findMany({
+        where: {
+          OR: [
+            { title: { contains: q, mode: 'insensitive' } },
+            { author: { contains: q, mode: 'insensitive' } },
+            { isbn: { contains: q, mode: 'insensitive' } },
+          ],
+        },
+        take: 5,
+        orderBy: { title: 'asc' },
+      }),
+      this.searchPenguinBooks(q),
+    ]);
+
+    // Which of the matching library books are already on this user's shelves
+    const shelved = await this.prisma.userBook.findMany({
+      where: { userId, bookId: { in: local.map((b) => b.id) } },
+      select: { bookId: true, status: true },
+    });
+    const statusByBook = new Map(shelved.map((s) => [s.bookId, s.status]));
+
+    const norm = (s?: string | null) => (s ?? '').trim().toLowerCase();
+    const seen = new Set<string>();
+    const markSeen = (isbn?: string | null, title?: string, author?: string) => {
+      if (isbn) seen.add(`isbn:${norm(isbn)}`);
+      seen.add(`ta:${norm(title)}|${norm(author)}`);
+    };
+    const isSeen = (isbn?: string | null, title?: string, author?: string) =>
+      (isbn && seen.has(`isbn:${norm(isbn)}`)) ||
+      seen.has(`ta:${norm(title)}|${norm(author)}`);
+
+    const results: Array<{
+      key: string;
+      id?: string;
+      title: string;
+      author: string;
+      coverImage: string | null;
+      isbn?: string;
+      genre?: string;
+      pageCount?: number;
+      userStatus?: ReadingStatus;
+      source: 'library' | 'external';
+    }> = [];
+
+    for (const book of local) {
+      markSeen(book.isbn, book.title, book.author);
+      results.push({
+        key: `local-${book.id}`,
+        id: book.id,
+        title: book.title,
+        author: book.author,
+        coverImage: book.coverImage,
+        isbn: book.isbn ?? undefined,
+        genre: book.genre ?? undefined,
+        pageCount: book.pageCount ?? undefined,
+        userStatus: statusByBook.get(book.id),
+        source: 'library',
+      });
+    }
+
+    for (const item of external as any[]) {
+      if (isSeen(item.isbn, item.title, item.author)) continue;
+      markSeen(item.isbn, item.title, item.author);
+      results.push({
+        key: `ext-${item.isbn || item.id}`,
+        title: item.title,
+        author: item.author,
+        coverImage: item.coverImage || null,
+        isbn: item.isbn || undefined,
+        genre: item.genre || undefined,
+        pageCount: item.pageCount || undefined,
+        source: 'external',
+      });
+    }
+
+    return results.slice(0, limit);
   }
 
   async advancedSearch(params: {
@@ -241,8 +493,10 @@ export class BooksService {
     isbn?: string;
     page: number;
     limit: number;
+    userId?: string; // adds the reader's shelf status to each result
   }) {
     const {
+      userId,
       query,
       title,
       author,
@@ -306,8 +560,21 @@ export class BooksService {
       this.prisma.book.count({ where }),
     ]);
 
+    // Which of these books are already on the reader's shelves
+    const shelved =
+      userId && books.length > 0
+        ? await this.prisma.userBook.findMany({
+            where: { userId, bookId: { in: books.map((b) => b.id) } },
+            select: { bookId: true, status: true },
+          })
+        : [];
+    const statusByBook = new Map(shelved.map((s) => [s.bookId, s.status]));
+
     return {
-      data: books,
+      data: books.map((book) => ({
+        ...book,
+        userStatus: statusByBook.get(book.id),
+      })),
       meta: {
         total,
         page: Number(page),
@@ -361,6 +628,8 @@ export class BooksService {
           Accept: 'application/json',
           'User-Agent': 'BookShelf-App/1.0',
         },
+        // Don't let a slow external API hang the search dropdown
+        signal: AbortSignal.timeout(4000),
       });
 
       if (!response.ok) {
@@ -371,19 +640,28 @@ export class BooksService {
       const data = await response.json();
       const titles = data?.data?.titles || [];
 
-      return titles.map((item: any) => ({
-        id: item.isbn || item.workId?.toString() || Math.random().toString(),
-        title: item.titleauth || item.subauth || 'Untitled Book',
-        author: item.author || 'Unknown Author',
-        publisher: item.imprint || 'Penguin Random House',
-        publishedDate: item.onsaledate || '',
-        description: item.blurb || '',
-        coverImage: item.isbn
-          ? `https://images.penguinrandomhouse.com/cover/${item.isbn}`
-          : '',
-        isbn: item.isbn || '',
-        genre: item.customSubjectCategory || 'General',
-      }));
+      // Same mapping the bulk importer uses (src/prisma/import-prh.ts)
+      return titles.flatMap((item: any) => {
+        const book = mapPrhTitle(item);
+        if (!book) return [];
+        return [
+          {
+            id: book.isbn,
+            title: book.title,
+            author: book.author,
+            publisher:
+              item.imprint?.description ||
+              (typeof item.imprint === 'string' ? item.imprint : '') ||
+              'Penguin Random House',
+            publishedDate: book.releaseDate?.toISOString().slice(0, 10) ?? '',
+            description: item.blurb || '',
+            coverImage: book.coverImage,
+            isbn: book.isbn,
+            genre: book.genre,
+            pageCount: book.pageCount,
+          },
+        ];
+      });
     } catch (error) {
       console.error('PRH API internal error:', error);
       return [];
@@ -391,19 +669,47 @@ export class BooksService {
   }
 
   async getRecommendedBooks(userId: string) {
-    const finishedBooks = await this.prisma.userBook.findMany({
-      where: { userId, status: 'READ' },
-      select: { bookId: true },
+    // Everything already on the user's shelves is excluded
+    const userBooks = await this.prisma.userBook.findMany({
+      where: { userId },
+      include: { book: true },
+      orderBy: { updatedAt: 'desc' },
     });
-    const excludedBookIds = finishedBooks.map((item) => item.bookId);
+    const excludedBookIds = userBooks.map((ub) => ub.bookId);
 
-    return this.prisma.book.findMany({
-      where: {
-        id: {
-          notIn: excludedBookIds,
-        },
-      },
-      take: 10,
+    // Taste profile: finished books weigh more than in-progress ones
+    const tasteBooks = userBooks.filter(
+      (ub) => ub.status === 'READ' || ub.status === 'READING',
+    );
+    const authors = new Map<string, number>();
+    const genres = new Map<string, number>();
+    for (const ub of tasteBooks) {
+      const weight = ub.status === 'READ' ? 2 : 1;
+      const author = ub.book.author?.trim().toLowerCase();
+      const genre = ub.book.genre?.trim().toLowerCase();
+      if (author) authors.set(author, (authors.get(author) ?? 0) + weight);
+      if (genre) genres.set(genre, (genres.get(genre) ?? 0) + weight);
+    }
+
+    const candidates = await this.prisma.book.findMany({
+      where: { id: { notIn: excludedBookIds } },
+      take: 200,
     });
+
+    const scored = candidates
+      .map((book) => {
+        const author = book.author?.trim().toLowerCase();
+        const genre = book.genre?.trim().toLowerCase();
+        const score =
+          (author ? (authors.get(author) ?? 0) * 3 : 0) +
+          (genre ? (genres.get(genre) ?? 0) * 2 : 0);
+        return { book, score };
+      })
+      .sort((a, b) => b.score - a.score);
+
+    const matches = scored.filter((s) => s.score > 0).map((s) => s.book);
+    const rest = scored.filter((s) => s.score === 0).map((s) => s.book);
+    // Same author/genre first, then top up with other unread books
+    return [...matches, ...rest].slice(0, 10);
   }
 }

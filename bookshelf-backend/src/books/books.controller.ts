@@ -33,12 +33,17 @@ export class BooksController {
     @Request() req: any,
     @Body()
     dto: {
-      title: string;
-      author: string;
+      bookId?: string;
+      title?: string;
+      author?: string;
       isbn?: string;
       coverImage?: string;
       genre?: string;
+      pageCount?: number;
       status?: ReadingStatus;
+      finishedAt?: string;
+      rating?: number;
+      review?: string;
     },
   ) {
     const userId = this.extractUserId(req);
@@ -78,6 +83,7 @@ export class BooksController {
 
   @Get('search')
   async searchBooks(
+    @Request() req: any,
     @Query('q') query?: string, // Global search bar input
     @Query('title') title?: string, // Title filter dropdown
     @Query('author') author?: string, // Author filter dropdown
@@ -88,7 +94,9 @@ export class BooksController {
     @Query('page') page: number = 1,
     @Query('limit') limit: number = 10,
   ) {
+    const userId = this.extractUserId(req);
     return this.booksService.advancedSearch({
+      userId,
       query,
       title,
       author,
@@ -99,6 +107,12 @@ export class BooksController {
       page,
       limit,
     });
+  }
+
+  @Get('suggest')
+  async suggestBooks(@Request() req: any, @Query('q') query?: string) {
+    const userId = this.extractUserId(req);
+    return this.booksService.getBookSuggestions(userId, query ?? '');
   }
 
   @Get('trending')
