@@ -1,30 +1,40 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { Star } from "lucide-react";
 import { fetchApi } from "@/src/app/lib/api";
+import { FAVORITES_UPDATED_EVENT } from "@/src/app/lib/events";
 import { BookGridItem, DiaryGroupItem, ReviewItem } from "@/src/types";
+import BookCover from "@/src/components/ui/BookCover";
 
 function CoverBox({
   coverUrl,
   title,
+  author,
 }: {
   coverUrl?: string | null;
   title: string;
+  author?: string | null;
 }) {
+  return <BookCover title={title} author={author} src={coverUrl} />;
+}
+
+// Placeholder grid with the same shape as the real one, so nothing shifts
+function CoverGridSkeleton({ count = 4 }: { count?: number }) {
   return (
-    <div className="relative aspect-2/3 rounded-2xl overflow-hidden bg-[#EFE8DF] dark:bg-[#2C2825] shadow-xs border border-black/10">
-      {coverUrl ? (
-        <img
-          src={coverUrl}
-          alt={title}
-          className="w-full h-full object-cover"
-        />
-      ) : (
-        <div className="w-full h-full flex items-center justify-center text-xs text-[#8C837A]">
-          No cover
+    <div
+      className="grid grid-cols-2 gap-4 sm:grid-cols-4"
+      aria-busy="true"
+      aria-label="Loading"
+    >
+      {Array.from({ length: count }).map((_, i) => (
+        <div key={i} className="space-y-2">
+          <div className="skeleton aspect-[2/3] w-full" />
+          <div className="skeleton h-4 w-3/4" />
+          <div className="skeleton h-3 w-1/2" />
         </div>
-      )}
+      ))}
     </div>
   );
 }
@@ -45,20 +55,24 @@ export default function ProfileTabsView() {
   const [isLoadingDiary, setIsLoadingDiary] = useState(true);
   const [isLoadingReviews, setIsLoadingReviews] = useState(true);
 
-  // Fetch Favorite Books
+  // Fetch Favorite Books (and again whenever they change on the Favorites page)
   useEffect(() => {
-    async function loadFavorites() {
+    async function loadFavorites(showSpinner: boolean) {
       try {
-        setIsLoadingFavorites(true);
+        if (showSpinner) setIsLoadingFavorites(true);
         const data = await fetchApi<BookGridItem[]>("/users/me/favorites");
-        setFavoriteBooks(data || []);
+        setFavoriteBooks(Array.isArray(data) ? data : []);
       } catch (err) {
         console.error("Failed to load favorites:", err);
       } finally {
         setIsLoadingFavorites(false);
       }
     }
-    loadFavorites();
+    loadFavorites(true);
+
+    const refresh = () => loadFavorites(false);
+    window.addEventListener(FAVORITES_UPDATED_EVENT, refresh);
+    return () => window.removeEventListener(FAVORITES_UPDATED_EVENT, refresh);
   }, []);
 
   // Fetch Library Data using existing endpoints safely
@@ -119,47 +133,62 @@ export default function ProfileTabsView() {
     loadReviews();
   }, []);
 
+  const countBooks = (groups: DiaryGroupItem[]) =>
+    groups.reduce((n, g) => n + g.books.length, 0);
+
+  // Live counts for the tab pills; hidden until the data has loaded
+  const tabCounts: Record<"library" | "diary" | "reviews", number | null> = {
+    library: isLoadingLibrary
+      ? null
+      : countBooks(diaryBooks) + wantToReadBooks.length,
+    diary: isLoadingDiary ? null : countBooks(diaryData),
+    reviews: isLoadingReviews ? null : reviewsData.length,
+  };
+
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6">
       {/* Favorite Books */}
       <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h3 className="font-serif font-bold text-xl text-[#1A1817] dark:text-[#F5F2EB]">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="font-serif text-lg font-semibold tracking-tight text-ink md:text-xl">
             Favorite Books
-          </h3>
-          <button className="text-xs font-semibold text-[#C85A2B] hover:underline cursor-pointer">
-            Edit →
-          </button>
+          </h2>
+          <Link
+            href="/favorites"
+            className="inline-flex min-h-10 items-center px-2 text-sm font-semibold text-accent hover:underline"
+          >
+            {favoriteBooks.length > 0 ? "Edit →" : "Add books →"}
+          </Link>
         </div>
 
         {isLoadingFavorites ? (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 animate-pulse">
-            {[...Array(4)].map((_, i) => (
-              <div
-                key={i}
-                className="h-44 rounded-2xl bg-[#EFE8DF] dark:bg-[#2C2825]"
-              />
-            ))}
-          </div>
+          <CoverGridSkeleton />
         ) : favoriteBooks.length === 0 ? (
-          <div className="p-6 bg-[#FAF7F2] dark:bg-[#1A1816] border border-[#E8E0D5] dark:border-[#2C2825] rounded-3xl text-center">
-            <p className="text-xs text-[#736B63]">
+          <div className="rounded-2xl border border-dashed border-line bg-surface p-6 text-center">
+            <p className="text-sm text-ink-soft">
               No favorite books pinned yet.
             </p>
+            <Link
+              href="/favorites"
+              className="btn btn-primary btn-sm mt-3"
+            >
+              Add favorites
+            </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             {favoriteBooks.slice(0, 4).map((book) => (
-              <div
-                key={`fav-${book.id}`}
-                className="space-y-1"
-              >
-                <CoverBox coverUrl={book.coverUrl} title={book.title} />
-                <div className="text-xs">
-                  <p className="font-bold text-[#1A1817] dark:text-[#F5F2EB] truncate">
+              <div key={`fav-${book.id}`} className="min-w-0 space-y-2">
+                <CoverBox
+                  coverUrl={book.coverUrl}
+                  title={book.title}
+                  author={book.author}
+                />
+                <div className="min-w-0">
+                  <p className="line-clamp-2 font-serif text-base font-medium leading-snug text-ink">
                     {book.title}
                   </p>
-                  <p className="text-[#736B63] dark:text-[#A89F91] truncate">
+                  <p className="line-clamp-1 text-sm text-ink-soft">
                     {book.author}
                   </p>
                 </div>
@@ -170,23 +199,38 @@ export default function ProfileTabsView() {
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center border-b border-[#EFE8DF] dark:border-[#2C2825] gap-8">
-        {(["library", "diary", "reviews"] as const).map((tab) => (
-          <button
-            key={tab}
-            onClick={() => setActiveTab(tab)}
-            className={`pb-3 text-sm font-semibold capitalize transition-all relative cursor-pointer ${
-              activeTab === tab
-                ? "text-[#C85A2B]"
-                : "text-[#736B63] hover:text-[#1A1817] dark:hover:text-[#F5F2EB]"
-            }`}
-          >
-            {tab}
-            {activeTab === tab && (
-              <span className="absolute bottom-0 left-0 w-full h-0.5 bg-[#C85A2B] rounded-full" />
-            )}
-          </button>
-        ))}
+      <div
+        role="tablist"
+        aria-label="Profile sections"
+        className="no-scrollbar -mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1"
+      >
+        {(["library", "diary", "reviews"] as const).map((tab) => {
+          const active = activeTab === tab;
+          const count = tabCounts[tab];
+          return (
+            <button
+              key={tab}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setActiveTab(tab)}
+              className={`inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full px-4 text-sm font-semibold capitalize transition-colors ${
+                active
+                  ? "bg-accent text-white shadow-sm"
+                  : "bg-subtle text-ink-soft hover:text-ink"
+              }`}
+            >
+              {tab}
+              {count !== null && (
+                <span
+                  className={`text-xs ${active ? "text-white/80" : "text-muted"}`}
+                >
+                  ({count})
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
 
       {/* Tab 1: Library (Finished books via diary grouped format + Want to Read) */}

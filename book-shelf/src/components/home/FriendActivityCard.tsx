@@ -1,4 +1,5 @@
-import {FriendActivityProps} from "@/src/types";
+import { FriendActivityProps } from "@/src/types";
+import BookCover from "@/src/components/ui/BookCover";
 
 export default function FriendActivityCard({
   initials,
@@ -11,51 +12,45 @@ export default function FriendActivityCard({
   coverImage,
 }: FriendActivityProps) {
   return (
-    <div className="flex items-center justify-between p-4 border-b border-[#EFE8DF] last:border-b-0 hover:bg-[#F9F5F0]/50 transition-colors">
-      <div className="flex items-center gap-3">
+    <div className="flex min-w-0 items-center justify-between gap-3 border-b border-line p-4 transition-colors last:border-b-0 hover:bg-subtle/60">
+      <div className="flex min-w-0 items-center gap-3">
         <div
-          className="w-10 h-10 rounded-full text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-sm"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white shadow-sm"
           style={{ backgroundColor: avatarBg }}
         >
           {initials}
         </div>
 
-        <div className="space-y-0.5">
-          <p className="text-sm text-[#1A1817]">
-            <span className="font-bold">{name}</span>{" "}
-            <span className="text-[#6B5D4F] font-normal">{action}</span>
+        <div className="min-w-0 space-y-0.5">
+          <p className="text-sm text-ink">
+            <span className="font-semibold">{name}</span>{" "}
+            <span className="font-normal text-ink-soft">{action}</span>
           </p>
-          <p className="font-serif italic text-sm text-[#1A1817]">
+          <p className="line-clamp-2 font-serif text-sm font-medium text-ink">
             {bookTitle}
           </p>
 
           <div className="flex items-center gap-2 pt-0.5">
-            {rating && (
-              <div className="flex items-center text-[#C85A2B] text-xs">
+            {rating ? (
+              <div
+                className="flex items-center text-xs text-star"
+                aria-label={`Rated ${rating} out of 5`}
+              >
                 {"★".repeat(rating)}
-                {"☆".repeat(5 - rating)}
+                <span className="text-line">{"★".repeat(5 - rating)}</span>
               </div>
-            )}
-            <span className="text-xs text-[#8C837A]">{timeAgo}</span>
+            ) : null}
+            <span className="meta">{timeAgo}</span>
           </div>
         </div>
       </div>
 
-      <div className="w-14 h-20 rounded-lg shrink-0 shadow-sm overflow-hidden bg-[#EFE8DF]">
-        {coverImage ? (
-          <img
-            src={coverImage}
-            alt={bookTitle}
-            className="w-full h-full object-cover"
-          />
-        ) : (
-          <div className="w-full h-full flex items-end p-1">
-            <span className="text-[8px] font-serif text-[#524B45] font-bold truncate leading-none">
-              {bookTitle}
-            </span>
-          </div>
-        )}
-      </div>
+      <BookCover
+        title={bookTitle}
+        src={coverImage}
+        compact
+        className="w-12"
+      />
     </div>
   );
 }

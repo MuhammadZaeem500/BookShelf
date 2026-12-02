@@ -1,30 +1,16 @@
-import Image from "next/image";
 import { BooksCardProps } from "@/src/types";
+import BookCover from "@/src/components/ui/BookCover";
 
-
-export default function BooksCard({ imageSrc, imageAlt, title, author }: BooksCardProps) {
+export default function BooksCard({ imageSrc, title, author }: BooksCardProps) {
   return (
-    <div className="bg-white border rounded-lg shadow-sm overflow-hidden flex flex-col w-full">
-      <div className="relative w-full aspect-2/3 bg-[#EFE8DF]">
-        {imageSrc ? (
-          <Image
-            src={imageSrc}
-            alt={imageAlt}
-            fill
-            unoptimized
-            className="object-cover"
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
-          />
-        ) : (
-          <div className="absolute inset-0 flex items-center justify-center text-xs text-[#8C837A]">
-            No cover
-          </div>
-        )}
-      </div>
+    <div className="flex w-full min-w-0 flex-col gap-3">
+      <BookCover title={title} author={author} src={imageSrc} />
 
-      <div className="p-4 flex flex-col gap-2">
-        <h3 className="font-semibold text-sm text-gray-900">{title}</h3>
-        <p className="text-xs text-gray-600">{author}</p>
+      <div className="min-w-0 space-y-0.5">
+        <h3 className="line-clamp-2 font-serif text-base font-medium leading-snug text-ink">
+          {title}
+        </h3>
+        <p className="line-clamp-1 text-sm text-ink-soft">{author}</p>
       </div>
     </div>
   );

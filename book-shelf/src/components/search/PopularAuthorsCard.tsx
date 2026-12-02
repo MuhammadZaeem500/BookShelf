@@ -69,41 +69,50 @@ export default function PopularAuthorsCard({
   }, [initialAuthors]);
 
   return (
-    <div className="bg-[#FAF7F2] dark:bg-[#1a1816] rounded-lg p-5 border border-[#E8D7C3] dark:border-[#333]">
-      <h3 className="text-lg font-bold text-[#141211] dark:text-[#FAF7F2] mb-4">
+    <div className="rounded-2xl border border-line bg-surface p-5">
+      <h3 className="mb-4 text-lg font-semibold tracking-tight text-ink">
         Popular Authors
       </h3>
 
       {loading ? (
-        <div className="text-center py-8 text-gray-500">Loading authors...</div>
+        <div className="space-y-3" aria-busy="true" aria-label="Loading authors">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="flex items-center gap-3 p-3">
+              <div className="skeleton h-10 w-10 shrink-0 rounded-full" />
+              <div className="flex-1 space-y-2">
+                <div className="skeleton h-4 w-2/3" />
+                <div className="skeleton h-3 w-1/3" />
+              </div>
+            </div>
+          ))}
+        </div>
       ) : authors.length > 0 ? (
-        <div className="space-y-3">
+        <div className="space-y-1">
           {authors.map((author) => (
-            <div
+            <button
+              type="button"
               key={author.name}
-              className="flex items-center gap-3 p-3 rounded-lg hover:bg-[#F0E6D8] dark:hover:bg-[#2a2622] cursor-pointer transition-colors"
+              className="flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-xl p-3 text-left transition-colors hover:bg-subtle"
               onClick={() => onSelectAuthor?.(author)}
             >
               <div
-                className="w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold shrink-0"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-semibold text-white"
                 style={{ backgroundColor: author.bg }}
               >
                 {author.initials}
               </div>
-              <div className="grow min-w-0">
-                <p className="font-semibold text-[#141211] dark:text-[#FAF7F2] truncate">
-                  {author.name}
-                </p>
-                <p className="text-sm text-gray-600 dark:text-gray-400">
+              <div className="min-w-0 grow">
+                <p className="truncate font-semibold text-ink">{author.name}</p>
+                <p className="text-sm text-ink-soft">
                   {author.booksCount} book{author.booksCount !== 1 ? "s" : ""}
                 </p>
               </div>
-              <ChevronRight className="w-5 h-5 text-[#C85A2B] dark:text-[#E8A87C] shrink-0" />
-            </div>
+              <ChevronRight className="h-5 w-5 shrink-0 text-accent" />
+            </button>
           ))}
         </div>
       ) : (
-        <div className="text-center py-8 text-gray-500">
+        <div className="py-8 text-center text-sm text-muted">
           No popular authors found
         </div>
       )}

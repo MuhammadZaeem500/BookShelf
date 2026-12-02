@@ -16,33 +16,27 @@ export default function AccordionItem({
       <button
         type="button"
         onClick={onToggle}
-        className={`w-full flex items-center justify-between p-4 text-left transition-all ${
-          isActive
-            ? "border-2 border-[#2B7FFF] bg-[#FAF7F2] rounded-xl shadow-xs"
-            : "hover:bg-[#F2EAE0]/50"
+        aria-expanded={isActive}
+        className={`flex min-h-12 w-full cursor-pointer items-center justify-between p-4 text-left transition-colors ${
+          isActive ? "bg-subtle" : "hover:bg-subtle/60"
         }`}
       >
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           <Icon
-            className={`w-5 h-5 ${
-              isActive ? "text-[#C85A2B]" : "text-[#524B45]"
+            className={`h-5 w-5 shrink-0 ${
+              isActive ? "text-accent" : "text-ink-soft"
             }`}
           />
-          <span className="font-semibold text-sm sm:text-base text-[#1A1817]">
+          <span className="truncate text-sm font-semibold text-ink sm:text-base">
             {label}
           </span>
         </div>
 
-        <div className="flex items-center gap-3">
-          {isActive && (
-            <span className="text-[10px] font-extrabold tracking-wider text-[#C85A2B] uppercase">
-              ACTIVE
-            </span>
-          )}
+        <div className="flex shrink-0 items-center gap-3">
           {isActive ? (
-            <ChevronUp className="w-4 h-4 text-[#C85A2B]" />
+            <ChevronUp className="h-4 w-4 text-accent" />
           ) : (
-            <ChevronDown className="w-4 h-4 text-[#8C837A]" />
+            <ChevronDown className="h-4 w-4 text-muted" />
           )}
         </div>
       </button>

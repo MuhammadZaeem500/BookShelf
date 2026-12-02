@@ -1,15 +1,18 @@
 "use client";
 
-import { useState } from "react";
 import { BookSuggestion, LibraryBookResult } from "@/src/types";
 import BookActions from "@/src/components/search/BookActions";
+import BookCover from "@/src/components/ui/BookCover";
 
 // One result in the search page's "Results" grid: the real cover, the book's
 // details, and the same add-to-library actions as the search dropdown.
 export default function BookResultCard({ book }: { book: LibraryBookResult }) {
-  // Publisher cover URLs are built from the ISBN and may not have an image
-  const [coverFailed, setCoverFailed] = useState(false);
-  const showCover = Boolean(book.coverImage) && !coverFailed;
+  // Try the stored cover first, then Open Library by ISBN (?default=false makes
+  // it answer 404 instead of a blank image, so a missing cover is detectable).
+  const isbn = (book.isbn ?? "").replace(/[^0-9Xx]/g, "");
+  const openLibrary = isbn
+    ? `https://covers.openlibrary.org/b/isbn/${isbn}-M.jpg?default=false`
+    : null;
 
   const suggestion: BookSuggestion = {
     key: `local-${book.id}`,
@@ -25,45 +28,32 @@ export default function BookResultCard({ book }: { book: LibraryBookResult }) {
   };
 
   return (
-    <div className="flex gap-4 p-4 bg-[#FAF7F2] border border-[#EFE8DF] rounded-2xl shadow-sm">
-      <div className="w-20 h-28 rounded-lg overflow-hidden shrink-0 bg-[#EFE8DF] border border-black/10 shadow-sm flex items-center justify-center">
-        {showCover ? (
-          <img
-            src={book.coverImage as string}
-            alt={`Cover of ${book.title}`}
-            className="w-full h-full object-cover"
-            loading="lazy"
-            onError={() => setCoverFailed(true)}
-          />
-        ) : (
-          <span className="text-[9px] font-semibold text-[#8C837A] text-center px-1">
-            No cover
-          </span>
-        )}
-      </div>
+    <div className="flex min-w-0 gap-4 rounded-2xl border border-line bg-surface p-4 shadow-sm">
+      <BookCover
+        title={book.title}
+        author={book.author}
+        src={book.coverImage}
+        fallbackSrcs={[openLibrary]}
+        className="w-20 sm:w-24"
+      />
 
-      <div className="min-w-0 flex-1 flex flex-col gap-2">
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="min-w-0 space-y-0.5">
-          <h4 className="font-bold text-sm text-[#1A1817] line-clamp-2">
+          <h4 className="line-clamp-2 font-serif text-base font-medium leading-snug text-ink">
             {book.title}
           </h4>
-          <p className="text-xs text-[#736B63] line-clamp-1">
-            By {book.author}
-          </p>
+          <p className="line-clamp-1 text-sm text-ink-soft">{book.author}</p>
         </div>
 
-        {(book.genre || book.language) && (
-          <div className="flex flex-wrap gap-2">
-            {book.genre && (
-              <span className="px-2 py-0.5 bg-[#EFE8DF] text-[#524B45] text-[10px] font-semibold rounded-md">
-                {book.genre}
-              </span>
-            )}
+        {(book.genre || book.language || book.pageCount) && (
+          <div className="flex flex-wrap items-center gap-2">
+            {book.genre && <span className="pill pill-neutral">{book.genre}</span>}
             {book.language && (
-              <span className="px-2 py-0.5 bg-[#EFE8DF] text-[#524B45] text-[10px] font-semibold rounded-md">
-                {book.language}
-              </span>
+              <span className="pill pill-neutral">{book.language}</span>
             )}
+            {book.pageCount ? (
+              <span className="meta">{book.pageCount} pages</span>
+            ) : null}
           </div>
         )}
 

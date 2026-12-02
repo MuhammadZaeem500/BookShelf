@@ -38,15 +38,15 @@ export default function EntryMenu({ onEdit, onDelete }: EntryMenuProps) {
         aria-label="Entry options"
         aria-haspopup="menu"
         aria-expanded={open}
-        className="p-2 rounded-full text-[#736B63] hover:bg-[#EFE8DF] hover:text-[#1A1817] transition-colors cursor-pointer"
+        className="btn btn-ghost"
       >
-        <EllipsisVertical className="w-5 h-5" />
+        <EllipsisVertical className="h-5 w-5" />
       </button>
 
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-full mt-1 z-20 w-44 py-1.5 bg-white border border-[#E8E0D5] rounded-2xl shadow-lg"
+          className="absolute right-0 top-full z-20 mt-1.5 min-w-[180px] rounded-xl border border-line bg-surface p-1.5 shadow-lg"
         >
           <button
             type="button"
@@ -55,9 +55,9 @@ export default function EntryMenu({ onEdit, onDelete }: EntryMenuProps) {
               setOpen(false);
               onEdit();
             }}
-            className="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-[#1A1817] hover:bg-[#FAF7F2] cursor-pointer"
+            className="flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 text-left text-sm text-ink hover:bg-subtle"
           >
-            <Pencil className="w-4 h-4 text-[#736B63]" />
+            <Pencil className="h-4 w-4 text-muted" />
             Edit review
           </button>
           <button
@@ -67,9 +67,9 @@ export default function EntryMenu({ onEdit, onDelete }: EntryMenuProps) {
               setOpen(false);
               onDelete();
             }}
-            className="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-red-600 hover:bg-red-50 cursor-pointer"
+            className="flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 text-left text-sm text-danger hover:bg-danger-soft"
           >
-            <Trash2 className="w-4 h-4" />
+            <Trash2 className="h-4 w-4" />
             Delete entry
           </button>
         </div>

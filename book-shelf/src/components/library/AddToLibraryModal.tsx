@@ -8,6 +8,7 @@ import { notifyLibraryUpdated } from "@/src/app/lib/events";
 import { toBookRef } from "@/src/app/lib/bookRef";
 import { BookSuggestion } from "@/src/types";
 import StarRatingInput from "@/src/components/library/StarRatingInput";
+import BookCover from "@/src/components/ui/BookCover";
 
 const MAX_REVIEW_LENGTH = 500;
 
@@ -89,24 +90,27 @@ export default function AddToLibraryModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4"
+      className="sheet-backdrop fixed inset-0 z-[100] flex items-end justify-center bg-black/50 backdrop-blur-xs sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-to-library-title"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget && !saving) onClose();
+      }}
     >
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-md max-h-[92vh] overflow-y-auto bg-[#FAF7F2] dark:bg-[#1D1A18] border border-[#E8E0D5] dark:border-[#2E2926] rounded-3xl p-6 space-y-5 shadow-2xl"
+        className="sheet-panel w-full max-h-[92dvh] max-w-lg space-y-5 overflow-y-auto rounded-b-none rounded-t-2xl border border-line bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-2xl sm:p-6"
       >
         <div className="flex items-start justify-between gap-3">
-          <div>
+          <div className="min-w-0">
             <h2
               id="add-to-library-title"
-              className="font-serif font-bold text-2xl text-[#1A1817] dark:text-[#F5F2EB]"
+              className="font-serif text-xl font-semibold tracking-tight text-ink md:text-2xl"
             >
               Add to your library
             </h2>
-            <p className="text-xs text-[#736B63] mt-1">
+            <p className="mt-1 text-sm text-ink-soft">
               Already read this one? Log it with the date you finished.
             </p>
           </div>
@@ -115,38 +119,33 @@ export default function AddToLibraryModal({
             onClick={onClose}
             disabled={saving}
             aria-label="Close"
-            className="p-1.5 rounded-full text-[#736B63] hover:bg-[#EFE8DF] cursor-pointer disabled:opacity-50"
+            className="btn btn-ghost shrink-0"
           >
-            <X className="w-5 h-5" />
+            <X className="h-5 w-5" />
           </button>
         </div>
 
         <div className="flex items-center gap-4">
-          <div className="w-20 h-28 rounded-lg overflow-hidden shrink-0 bg-[#EFE8DF] border border-black/10 shadow-sm flex items-center justify-center">
-            {book.coverImage ? (
-              <img
-                src={book.coverImage}
-                alt={book.title}
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <span className="text-[9px] font-semibold text-[#8C837A]">
-                No cover
-              </span>
-            )}
-          </div>
+          <BookCover
+            title={book.title}
+            author={book.author}
+            src={book.coverImage}
+            className="w-20"
+          />
           <div className="min-w-0">
-            <p className="font-serif font-bold text-lg leading-tight text-[#1A1817] dark:text-[#F5F2EB]">
+            <p className="line-clamp-3 font-serif text-lg font-medium leading-snug text-ink">
               {book.title}
             </p>
-            <p className="text-xs text-[#736B63] mt-0.5">{book.author}</p>
+            <p className="mt-0.5 line-clamp-1 text-sm text-ink-soft">
+              {book.author}
+            </p>
           </div>
         </div>
 
         <div className="space-y-1.5">
           <label
             htmlFor="date-read"
-            className="block text-xs font-semibold text-[#736B63]"
+            className="meta block"
           >
             Date read *
           </label>
@@ -158,21 +157,19 @@ export default function AddToLibraryModal({
             min="1900-01-01"
             onChange={(e) => setDateRead(e.target.value)}
             required
-            className="w-full bg-white dark:bg-[#2E2926] border border-[#E8E0D5] dark:border-[#3D3733] rounded-xl px-3 py-2.5 text-sm text-[#1A1817] dark:text-[#F5F2EB] focus:outline-none focus:border-[#C85A2B] focus:ring-1 focus:ring-[#C85A2B]"
+            className="field min-h-11"
           />
         </div>
 
         <div className="space-y-1.5">
-          <span className="block text-xs font-semibold text-[#736B63]">
-            Your rating
-          </span>
+          <span className="meta block">Your rating</span>
           <StarRatingInput value={rating} onChange={setRating} />
         </div>
 
         <div className="space-y-1.5">
           <label
             htmlFor="review-comments"
-            className="block text-xs font-semibold text-[#736B63]"
+            className="meta block"
           >
             Review comments
           </label>
@@ -183,15 +180,18 @@ export default function AddToLibraryModal({
             maxLength={MAX_REVIEW_LENGTH}
             rows={4}
             placeholder="What did you think? (optional)"
-            className="w-full resize-none bg-white dark:bg-[#2E2926] border border-[#E8E0D5] dark:border-[#3D3733] rounded-xl px-3 py-2.5 text-sm text-[#1A1817] dark:text-[#F5F2EB] placeholder-[#A09589] focus:outline-none focus:border-[#C85A2B] focus:ring-1 focus:ring-[#C85A2B]"
+            className="field resize-none"
           />
-          <p className="text-[11px] text-right text-[#8C837A]">
+          <p className="text-right text-xs text-muted">
             {review.length}/{MAX_REVIEW_LENGTH}
           </p>
         </div>
 
         {error && (
-          <div className="p-3 text-xs bg-red-50 text-red-600 border border-red-200 rounded-xl">
+          <div
+            role="alert"
+            className="rounded-xl border border-danger/30 bg-danger-soft p-3 text-sm text-danger"
+          >
             {error}
           </div>
         )}
@@ -201,16 +201,16 @@ export default function AddToLibraryModal({
             type="button"
             onClick={onClose}
             disabled={saving}
-            className="flex-1 py-2.5 border border-[#E0D8CE] text-[#736B63] text-sm font-semibold rounded-xl hover:bg-[#EFE8DF] disabled:opacity-50 cursor-pointer"
+            className="btn btn-secondary flex-1"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving}
-            className="flex-1 py-2.5 flex items-center justify-center gap-2 bg-[#C85A2B] hover:bg-[#b04d23] text-white text-sm font-semibold rounded-xl disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            className="btn btn-primary flex-1"
           >
-            {saving && <Loader2 className="w-4 h-4 animate-spin" />}
+            {saving && <Loader2 className="h-4 w-4 animate-spin" />}
             {saving ? "Adding..." : "Add to library"}
           </button>
         </div>

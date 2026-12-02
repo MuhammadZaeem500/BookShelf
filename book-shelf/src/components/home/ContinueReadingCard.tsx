@@ -5,6 +5,7 @@ import Image from "next/image";
 import { fetchApi } from "@/src/app/lib/api";
 import { DynamicContinueReadingProps } from "@/src/types";
 import ReviewModal from "@/src/components/library/ReviewModal";
+import { useToast } from "@/src/components/ui/Toast";
 
 export default function ContinueReadingCard({
   bookId,
@@ -16,6 +17,7 @@ export default function ContinueReadingCard({
   coverImage,
   onProgressUpdated,
 }: DynamicContinueReadingProps) {
+  const toast = useToast();
   const [pages, setPages] = useState(currentPage);
   const [isUpdating, setIsUpdating] = useState(false);
   const [showInput, setShowInput] = useState(false);
@@ -121,7 +123,9 @@ export default function ContinueReadingCard({
       startFinishFlow();
     } catch (err) {
       console.error("Failed to mark book as read:", err);
-      alert("Failed to mark book as read. Please try again.");
+      toast.error("Couldn't mark the book as read", {
+        description: "Please try again.",
+      });
     } finally {
       setIsUpdating(false);
     }
@@ -133,11 +137,11 @@ export default function ContinueReadingCard({
 
   return (
     <>
-      <div className="w-full max-w-4xl font-sans">
-        <div className="relative overflow-hidden rounded-3xl bg-linear-to-r from-[#2A160A] via-[#3B1F0E] to-[#4D2710] p-6 text-[#E6D7CB] shadow-xl">
+      <div className="w-full min-w-0 max-w-4xl font-sans">
+        <div className="relative overflow-hidden rounded-2xl bg-linear-to-r from-[#2A160A] via-[#3B1F0E] to-[#4D2710] p-5 text-[#E6D7CB] shadow-xl sm:p-6">
           <div className="flex flex-col sm:flex-row gap-6 items-start sm:items-center">
             <div
-              className={`relative shrink-0 w-44 sm:w-52 h-64 sm:h-80 rounded-xl overflow-hidden shadow-2xl border border-white/10 ${
+              className={`relative mx-auto h-64 w-44 shrink-0 overflow-hidden rounded-xl border border-white/10 shadow-2xl sm:mx-0 sm:h-80 sm:w-52 ${
                 coverImage
                   ? "bg-black/20"
                   : "bg-white/10 p-3 flex flex-col justify-between"
@@ -180,14 +184,14 @@ export default function ContinueReadingCard({
                       setPageError(null);
                       setInputVal(String(safeCurrent));
                     }}
-                      className="text-xs font-medium text-[#E0A86A] hover:underline cursor-pointer"
+                      className="min-h-10 cursor-pointer rounded-lg px-3 text-xs font-semibold text-[#F5C98F] transition-colors hover:bg-white/10"
                     >
-                      {showInput ? "Cancel" : "Update Page"}
+                      {showInput ? "Cancel" : "Update Progress"}
                     </button>
                   )}
                 </div>
 
-                <h1 className="text-3xl font-serif font-bold text-white mt-1">
+                <h1 className="mt-1 line-clamp-3 font-serif text-2xl font-semibold tracking-tight text-white md:text-3xl">
                   {title || "Untitled Book"}
                 </h1>
                 <p className="text-sm text-[#B89F8D] font-medium mt-1">
@@ -199,18 +203,23 @@ export default function ContinueReadingCard({
               </div>
 
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs font-medium">
-                  <span className="text-[#8C7463]">
-                    Page {safeCurrent.toLocaleString()} of {safeTotal.toLocaleString()}
-                  </span>
-                  <span className="text-sm font-bold text-[#E0A86A]">
-                    {percentage}%
+                <div className="flex items-center justify-between gap-3 text-xs font-medium">
+                  <span className="text-[#B89F8D]">
+                    Page {safeCurrent.toLocaleString()} of{" "}
+                    {safeTotal.toLocaleString()} · {percentage}%
                   </span>
                 </div>
 
-                <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                <div
+                  role="progressbar"
+                  aria-label="Reading progress"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={percentage}
+                  className="h-1.5 w-full overflow-hidden rounded-full bg-white/15"
+                >
                   <div
-                    className="h-full bg-linear-to-r from-[#D4823A] to-[#E0A86A] transition-all duration-300 rounded-full"
+                    className="h-full rounded-full bg-[#EA580C] transition-all duration-300"
                     style={{ width: `${percentage}%` }}
                   />
                 </div>
@@ -324,43 +333,57 @@ export default function ContinueReadingCard({
       )}
 
       {isDetailsOpen && (
-        <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-6 text-gray-900 shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
-            <div className="flex items-center justify-between border-b border-gray-100 pb-4">
-              <h3 className="font-serif font-bold text-2xl text-[#1A1817]">
+        <div
+          className="sheet-backdrop fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-xs sm:items-center sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="book-details-title"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) setIsDetailsOpen(false);
+          }}
+        >
+          <div className="sheet-panel max-h-[92dvh] w-full max-w-lg space-y-5 overflow-y-auto rounded-b-none rounded-t-2xl border border-line bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-ink shadow-2xl sm:rounded-2xl sm:p-6">
+            <div className="flex items-center justify-between gap-3 border-b border-line pb-4">
+              <h3
+                id="book-details-title"
+                className="font-serif text-xl font-semibold tracking-tight md:text-2xl"
+              >
                 Book Details
               </h3>
               <button
+                type="button"
                 onClick={() => setIsDetailsOpen(false)}
-                className="text-gray-400 hover:text-gray-600 font-bold text-lg cursor-pointer p-1"
+                aria-label="Close"
+                className="btn btn-ghost shrink-0"
               >
                 ✕
               </button>
             </div>
 
-            <div className="space-y-2">
-              <h4 className="font-serif font-bold text-lg text-[#1A1817]">
+            <div className="space-y-1.5">
+              <h4 className="font-serif text-lg font-medium leading-snug">
                 {title || "Untitled Book"}
               </h4>
-              <p className="text-xs text-gray-500 font-medium">By {author || "Unknown Author"}</p>
-              <p className="text-xs text-[#C86D31] font-semibold">
-                Current Progress: Page {safeCurrent} of {safeTotal} ({percentage}%)
+              <p className="text-sm text-ink-soft">
+                By {author || "Unknown Author"}
+              </p>
+              <p className="meta">
+                Page {safeCurrent} of {safeTotal} · {percentage}%
               </p>
             </div>
 
-            <div className="space-y-1">
-              <h5 className="text-xs font-bold uppercase tracking-wider text-gray-400">
-                Description
-              </h5>
-              <p className="text-sm text-gray-700 leading-relaxed bg-gray-50 p-4 rounded-2xl max-h-48 overflow-y-auto">
+            <div className="space-y-1.5">
+              <h5 className="meta">Description</h5>
+              <p className="max-h-48 overflow-y-auto rounded-xl bg-subtle p-4 text-sm leading-relaxed text-ink-soft">
                 {description || "No description provided for this book."}
               </p>
             </div>
 
-            <div className="flex justify-end pt-2">
+            <div className="flex justify-end pt-1">
               <button
+                type="button"
                 onClick={() => setIsDetailsOpen(false)}
-                className="px-5 py-2.5 bg-[#C86D31] text-white text-sm font-semibold rounded-xl hover:opacity-90 transition-colors cursor-pointer"
+                className="btn btn-primary"
               >
                 Close
               </button>
