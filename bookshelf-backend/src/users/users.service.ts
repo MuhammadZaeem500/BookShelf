@@ -7,10 +7,17 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { ReadingStatus } from '@prisma/client';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { NotificationsService } from '../notifications/notifications.service';
+
+// Total used (and shown in the UI) when a book has no stored page count.
+export const DEFAULT_PAGE_COUNT = 300;
 
 @Injectable()
 export class UsersService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private notifications: NotificationsService,
+  ) {}
 
   async findById(id: string) {
     const user = await this.prisma.user.findUnique({
@@ -126,13 +133,26 @@ export class UsersService {
 
     const [booksFinished, reviewsWritten, userBooks] = await Promise.all([
       this.prisma.userBook.count({
-        where: { userId, status: 'READ', updatedAt: { gte: sevenDaysAgo } },
+        where: {
+          userId,
+          status: 'READ',
+          OR: [
+            { finishedAt: { gte: sevenDaysAgo } },
+            { finishedAt: null, updatedAt: { gte: sevenDaysAgo } },
+          ],
+        },
       }),
       this.prisma.review.count({
         where: { userId, createdAt: { gte: sevenDaysAgo } },
       }),
       this.prisma.userBook.findMany({
-        where: { userId, updatedAt: { gte: sevenDaysAgo } },
+        where: {
+          userId,
+          updatedAt: { gte: sevenDaysAgo },
+          // Books logged as read long ago (added today) don't count as
+          // pages read this week.
+          NOT: { status: 'READ', finishedAt: { lt: sevenDaysAgo } },
+        },
         select: { pagesRead: true },
       }),
     ]);
@@ -172,6 +192,15 @@ export class UsersService {
       throw new BadRequestException('You cannot follow yourself');
     }
 
+    const alreadyFollowing = await this.prisma.friendship.findUnique({
+      where: {
+        senderId_receiverId: {
+          senderId: followerId,
+          receiverId: targetId,
+        },
+      },
+    });
+
     await this.prisma.friendship.upsert({
       where: {
         senderId_receiverId: {
@@ -186,6 +215,19 @@ export class UsersService {
         status: 'ACCEPTED',
       },
     });
+
+    if (alreadyFollowing?.status !== 'ACCEPTED') {
+      const follower = await this.prisma.user.findUnique({
+        where: { id: followerId },
+        select: { name: true, username: true, email: true },
+      });
+      await this.notifications.notify(targetId, {
+        type: 'follow',
+        actorName:
+          follower?.name || follower?.username || follower?.email || 'Someone',
+        action: 'started following you',
+      });
+    }
 
     return { success: true, message: `Followed user ${targetId}` };
   }
@@ -209,10 +251,10 @@ export class UsersService {
       where: {
         userId,
         status: 'READ',
-        updatedAt: {
-          gte: startDate,
-          lte: endDate,
-        },
+        OR: [
+          { finishedAt: { gte: startDate, lte: endDate } },
+          { finishedAt: null, updatedAt: { gte: startDate, lte: endDate } },
+        ],
       },
     });
 
@@ -240,6 +282,7 @@ export class UsersService {
       id: fav.book.id,
       title: fav.book.title,
       author: fav.book.author,
+      coverUrl: fav.book.coverImage,
       coverGradient: 'from-[#8B4513] to-[#5C2E0B]',
     }));
   }
@@ -251,15 +294,32 @@ export class UsersService {
         status: ReadingStatus.READ, // 👈 Ensures WANT_TO_READ items don't contaminate the diary
       },
       include: { book: true },
-      orderBy: { updatedAt: 'desc' },
     });
+
+    // Group by the date the book was actually read (users can backdate books
+    // they read before joining); fall back to the last update for old rows.
+    const readDate = (ub: (typeof userBooks)[number]) =>
+      ub.finishedAt ?? ub.updatedAt;
+    userBooks.sort((a, b) => readDate(b).getTime() - readDate(a).getTime());
+
+    const currentYear = new Date().getFullYear();
+
+    const reviews = await this.prisma.review.findMany({
+      where: { userId, bookId: { in: userBooks.map((ub) => ub.bookId) } },
+    });
+    const reviewByBook = new Map(reviews.map((r) => [r.bookId, r]));
 
     const grouped: Record<string, any[]> = {};
     for (const ub of userBooks) {
-      const dateLabel = new Date(ub.updatedAt)
+      const review = reviewByBook.get(ub.bookId);
+      const date = readDate(ub);
+      const dateLabel = date
         .toLocaleDateString('en-US', {
           month: 'long',
           day: 'numeric',
+          ...(date.getFullYear() !== currentYear
+            ? { year: 'numeric' as const }
+            : {}),
         })
         .toUpperCase();
 
@@ -270,9 +330,12 @@ export class UsersService {
         id: ub.id,
         title: ub.book?.title || 'Untitled',
         author: ub.book?.author || 'Unknown Author',
-        rating: 5,
-        pages: ub.book?.pageCount || 300,
-        hasReview: false,
+        bookId: ub.bookId,
+        rating: review?.rating ?? 0,
+        review: review?.content ?? '',
+        pages: ub.book?.pageCount || DEFAULT_PAGE_COUNT,
+        coverUrl: ub.book?.coverImage,
+        hasReview: Boolean(review?.content?.trim()),
         coverGradient: 'from-[#8B4513] to-[#5C2E0B]',
       });
     }
@@ -294,12 +357,13 @@ export class UsersService {
       id: r.id,
       title: r.book?.title || 'Untitled',
       author: r.book?.author || 'Unknown Author',
-      rating: r.rating || 5,
+      rating: r.rating ?? 0,
       dateLabel: new Date(r.createdAt).toLocaleDateString('en-US', {
         month: 'short',
         day: 'numeric',
       }),
       reviewText: r.content || 'No review text provided.',
+      coverUrl: r.book?.coverImage,
       coverGradient: 'from-[#1D2A44] to-[#0F172A]',
     }));
   }
@@ -309,17 +373,53 @@ export class UsersService {
     bookId: string,
     status: ReadingStatus,
   ) {
-    return this.prisma.userBook.upsert({
+    const existing = await this.prisma.userBook.findUnique({
+      where: { userId_bookId: { userId, bookId } },
+    });
+
+    const userBook = await this.prisma.userBook.upsert({
       where: {
         userId_bookId: { userId, bookId },
       },
-      update: { status },
+      update: {
+        status,
+        finishedAt: status === ReadingStatus.READ ? new Date() : null,
+      },
       create: {
         userId,
         bookId,
         status,
+        finishedAt: status === ReadingStatus.READ ? new Date() : null,
       },
+      include: { book: true },
     });
+
+    // Log activity when the status actually changes to READING / READ
+    if (
+      existing?.status !== status &&
+      (status === ReadingStatus.READ || status === ReadingStatus.READING)
+    ) {
+      await this.prisma.activity.create({
+        data: {
+          userId,
+          type: 'LOGGED_BOOK',
+          metadata: {
+            title: userBook.book.title,
+            author: userBook.book.author,
+            actionText:
+              status === ReadingStatus.READ
+                ? 'finished reading'
+                : 'started reading',
+          },
+        },
+      });
+    }
+
+    if (existing?.status !== status) {
+      await this.notifications.bookStatus(userId, status, userBook.book.title);
+    }
+
+    return userBook;
   }
 
   async getCurrentlyReading(userId: string) {
@@ -335,11 +435,13 @@ export class UsersService {
       id: userBook.id,
       status: userBook.status,
       currentPage: userBook.pagesRead || 0,
-      totalPages: userBook.book?.pageCount || 300,
+      totalPages: userBook.book?.pageCount || DEFAULT_PAGE_COUNT,
       book: {
         id: userBook.book.id,
         title: userBook.book.title,
         author: userBook.book.author,
+        coverImage: userBook.book.coverImage,
+        coverUrl: userBook.book.coverImage,
         description: userBook.book.genre
           ? `Genre: ${userBook.book.genre}`
           : 'Keep up your reading momentum!',
@@ -359,10 +461,11 @@ export class UsersService {
 
     return notifications.map((n) => ({
       id: n.id,
-      type: n.type as 'like' | 'follow' | 'read',
+      type: n.type,
       user: n.actorName,
       action: n.action,
       target: n.target || undefined,
+      createdAt: n.createdAt.toISOString(),
       time: new Date(n.createdAt).toLocaleTimeString([], {
         hour: '2-digit',
         minute: '2-digit',
@@ -384,21 +487,78 @@ export class UsersService {
     userId: string,
     bookId: string,
     pagesRead: number,
+    status?: ReadingStatus,
   ) {
-    return this.prisma.userBook.upsert({
-      where: {
-        userId_bookId: { userId, bookId },
-      },
+    if (!Number.isInteger(pagesRead) || pagesRead < 0) {
+      throw new BadRequestException(
+        'Pages read must be a whole number of 0 or more.',
+      );
+    }
+
+    // A reader can never have read more pages than the book actually has
+    const bookInfo = await this.prisma.book.findUnique({
+      where: { id: bookId },
+      select: { pageCount: true },
+    });
+    if (!bookInfo) {
+      throw new NotFoundException('Book not found');
+    }
+    const totalPages = bookInfo.pageCount || DEFAULT_PAGE_COUNT;
+    if (pagesRead > totalPages) {
+      throw new BadRequestException(
+        `This book has only ${totalPages} pages, so you can't log page ${pagesRead}.`,
+      );
+    }
+
+    const finalStatus: ReadingStatus = status ?? ReadingStatus.READING;
+    const isFinished = finalStatus === ReadingStatus.READ;
+
+    const existing = await this.prisma.userBook.findUnique({
+      where: { userId_bookId: { userId, bookId } },
+    });
+
+    const userBook = await this.prisma.userBook.upsert({
+      where: { userId_bookId: { userId, bookId } },
       update: {
         pagesRead,
+        status: finalStatus,
+        finishedAt: isFinished ? new Date() : null,
       },
       create: {
         userId,
         bookId,
         pagesRead,
-        status: 'READING',
+        status: finalStatus,
+        startedAt: new Date(),
+        finishedAt: isFinished ? new Date() : null,
       },
       include: { book: true },
     });
+
+    // Log one "finished" activity when a book transitions to READ
+    if (isFinished && existing?.status !== ReadingStatus.READ) {
+      await this.prisma.activity.create({
+        data: {
+          userId,
+          type: 'LOGGED_BOOK',
+          metadata: {
+            title: userBook.book.title,
+            author: userBook.book.author,
+            actionText: 'finished reading',
+          },
+        },
+      });
+    }
+
+    // Notify when a book is newly started or finished (not on every page save)
+    if (!existing || existing.status !== finalStatus) {
+      await this.notifications.bookStatus(
+        userId,
+        finalStatus,
+        userBook.book.title,
+      );
+    }
+
+    return userBook;
   }
 }

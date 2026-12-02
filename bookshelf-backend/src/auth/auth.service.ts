@@ -13,6 +13,7 @@ import * as bcrypt from 'bcrypt';
 import { MailService } from '../mail/mail.service';
 import { RegisterDto } from './dto/register.dto';
 import { Prisma } from '@prisma/client';
+import { NotificationsService } from '../notifications/notifications.service';
 
 @Injectable()
 export class AuthService {
@@ -20,6 +21,7 @@ export class AuthService {
     private prisma: PrismaService,
     private jwtService: JwtService,
     private mailService: MailService,
+    private notifications: NotificationsService,
   ) {}
 
   async register(dto: RegisterDto) {
@@ -125,6 +127,11 @@ export class AuthService {
       data: { isVerified: true, verificationCode: null } as any,
     });
 
+    await this.notifications.security(
+      updatedUser.id,
+      'Your email address was verified. Welcome to Bookshelf!',
+    );
+
     return this.generateAuthResponse(updatedUser);
   }
 
@@ -186,6 +193,12 @@ export class AuthService {
 
     const passwordMatches = await bcrypt.compare(dto.password, user.password);
     if (!passwordMatches) {
+      // Warn the account owner about a failed sign-in attempt (rate limited)
+      await this.notifications.security(
+        user.id,
+        'Failed sign-in attempt: someone entered an incorrect password for your account.',
+        { dedupeMinutes: 30 },
+      );
       throw new UnauthorizedException('Invalid credentials');
     }
 
@@ -195,21 +208,9 @@ export class AuthService {
       );
     }
 
-    try {
-      await this.prisma.notification.create({
-        data: {
-          userId: user.id,
-          type: 'follow', // maps to your frontend icon logic
-          actorName: 'System',
-          action: 'signed in successfully at',
-          target: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          unread: true,
-        },
-      });
-    } catch (notifError) {
-      // Non-blocking log so login succeeds even if notification logging fails
-      console.error('Failed to create login notification:', notifError);
-    }
+    await this.notifications.security(user.id, 'New sign-in to your account', {
+      dedupeMinutes: 1,
+    });
 
     return this.generateAuthResponse(user);
   }
@@ -234,6 +235,12 @@ export class AuthService {
       { expiresIn: '15m' },
     );
 
+    await this.notifications.security(
+      user.id,
+      'A password reset was requested for your account.',
+      { dedupeMinutes: 10 },
+    );
+
     try {
       await this.mailService.sendPasswordResetEmail(user.email, resetToken);
     } catch (mailError) {
@@ -254,6 +261,11 @@ export class AuthService {
         where: { id: userId },
         data: { password: hashedPassword },
       });
+
+      await this.notifications.security(
+        userId,
+        'Your password was reset. If this was not you, secure your account immediately.',
+      );
 
       return { message: 'Password reset successfully' };
     } catch (error) {
@@ -292,6 +304,11 @@ export class AuthService {
       where: { id: userId },
       data: { password: hashedPassword },
     });
+
+    await this.notifications.security(
+      userId,
+      'Your password was changed. If this was not you, reset it immediately.',
+    );
 
     return { message: 'Password updated successfully' };
   }

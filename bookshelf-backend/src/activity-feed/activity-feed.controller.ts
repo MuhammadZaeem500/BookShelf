@@ -12,12 +12,14 @@ export class ActivityFeedController {
     @Req() req: any,
     @Query('limit') limit?: string,
     @Query('page') page?: string,
+    @Query('scope') scope?: string,
   ) {
     const userId = req.user.sub || req.user.id;
     return this.activityFeedService.getTimeline(
       userId,
       limit ? parseInt(limit, 10) : 20,
       page ? parseInt(page, 10) : 1,
+      scope === 'me' ? 'me' : 'friends',
     );
   }
 }

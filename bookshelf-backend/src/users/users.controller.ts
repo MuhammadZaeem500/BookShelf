@@ -120,6 +120,7 @@ export class UsersController {
         userId,
         bookId,
         Number(pagesRead),
+        status,
       );
     }
 

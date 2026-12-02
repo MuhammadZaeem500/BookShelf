@@ -9,6 +9,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { UsersModule } from './users/users.module';
 import { FriendsModule } from './friends/friends.module';
 import { ActivityFeedModule } from './activity-feed/activity-feed.module';
+import { NotificationsModule } from './notifications/notifications.module';
 import { AppService } from './app.service';
 import { AppController } from './app.controller';
 import { JwtStrategy } from './auth/jwt.strategy';
@@ -39,6 +40,7 @@ import { JwtStrategy } from './auth/jwt.strategy';
     UsersModule,
     FriendsModule,
     ActivityFeedModule,
+    NotificationsModule,
   ],
   controllers: [AppController],
   providers: [AppService, JwtStrategy],

@@ -6,10 +6,22 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { FriendshipStatus } from '@prisma/client';
+import { NotificationsService } from '../notifications/notifications.service';
 
 @Injectable()
 export class FriendsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notifications: NotificationsService,
+  ) {}
+
+  private async displayName(userId: string) {
+    const u = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { name: true, username: true, email: true },
+    });
+    return u?.name || u?.username || u?.email || 'Someone';
+  }
 
   async searchUsers(currentUserId: string, query: string) {
     if (!query || query.trim().length === 0) return [];
@@ -52,9 +64,17 @@ export class FriendsService {
       throw new ConflictException(`Friend request already exists with status: ${existing.status}`);
     }
 
-    return this.prisma.friendship.create({
+    const friendship = await this.prisma.friendship.create({
       data: { senderId, receiverId, status: FriendshipStatus.PENDING },
     });
+
+    await this.notifications.notify(receiverId, {
+      type: 'friend',
+      actorName: await this.displayName(senderId),
+      action: 'sent you a friend request',
+    });
+
+    return friendship;
   }
 
   async respondToRequest(userId: string, requestId: string, accept: boolean) {
@@ -79,6 +99,12 @@ export class FriendsService {
           type: 'BECAME_FRIENDS',
           metadata: { friendId: request.senderId },
         },
+      });
+
+      await this.notifications.notify(request.senderId, {
+        type: 'friend',
+        actorName: await this.displayName(userId),
+        action: 'accepted your friend request',
       });
     }
 

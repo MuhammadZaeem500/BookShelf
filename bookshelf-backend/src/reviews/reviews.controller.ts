@@ -2,6 +2,7 @@ import {
   Controller,
   Post,
   Patch,
+  Put,
   Get,
   Body,
   Param,
@@ -20,10 +21,26 @@ export class ReviewsController {
   @Post('log')
   logBook(
     @Request() req: any,
-    @Body() dto: { bookId: string; content?: string },
+    @Body()
+    dto: {
+      bookId: string;
+      status?: any;
+      rating?: number;
+      content?: string;
+    },
   ) {
     const userId = req.user.userId || req.user.sub || req.user.id;
     return this.reviewsService.logBookWithReview(userId, dto);
+  }
+
+  @Put('book/:bookId')
+  saveReview(
+    @Request() req: any,
+    @Param('bookId') bookId: string,
+    @Body() dto: { rating?: number; content?: string },
+  ) {
+    const userId = req.user.userId || req.user.sub || req.user.id;
+    return this.reviewsService.saveReview(userId, bookId, dto);
   }
 
   @Patch(':id')
