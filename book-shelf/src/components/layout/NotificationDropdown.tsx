@@ -12,7 +12,6 @@ import {
   Bell,
   Check,
   X,
-  Loader2,
 } from "lucide-react";
 import { fetchApi } from "@/src/app/lib/api";
 import { NotificationDropdownProps, NotificationItem } from "@/src/types";
@@ -117,72 +116,79 @@ export default function NotificationDropdown({
       />
 
       {/* Dropdown Card */}
-      <div className="fixed inset-x-3 top-16 sm:absolute sm:inset-auto sm:right-0 sm:top-full sm:mt-2 w-auto sm:w-88 bg-[#FAF7F2] border border-[#E8E0D5] rounded-2xl shadow-2xl sm:shadow-xl z-50 overflow-hidden flex flex-col max-h-[80vh] sm:max-h-105">
+      <div className="fixed inset-x-3 top-16 z-50 flex max-h-[80dvh] w-auto flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl sm:absolute sm:inset-auto sm:right-0 sm:top-full sm:mt-2 sm:max-h-105 sm:w-88 sm:shadow-xl">
         {/* Header */}
-        <div className="flex items-center justify-between p-3.5 px-4 border-b border-[#E8E0D5] bg-[#F5F0EB]/50 shrink-0">
+        <div className="flex shrink-0 items-center justify-between border-b border-line bg-subtle/50 px-4 py-3">
           <div className="flex items-center gap-2">
-            <h4 className="text-xs font-bold text-[#1A1817]">Notifications</h4>
-            <span className="bg-[#C85A2B]/10 text-[#C85A2B] text-[10px] font-bold px-2 py-0.5 rounded-full">
-              {unreadCount} new
-            </span>
+            <h4 className="text-sm font-semibold text-ink">Notifications</h4>
+            <span className="pill pill-neutral">{unreadCount} new</span>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={handleMarkAsRead}
-              className="text-[11px] font-semibold text-[#736B63] hover:text-[#C85A2B] transition-colors flex items-center gap-1 cursor-pointer"
+              className="btn btn-ghost btn-sm gap-1 text-xs"
             >
-              <Check className="w-3 h-3" /> Mark read
+              <Check className="h-3.5 w-3.5" /> Mark read
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="sm:hidden text-[#736B63] hover:text-[#1A1817] p-1 rounded-lg"
+              className="btn btn-ghost sm:hidden"
               aria-label="Close notifications"
             >
-              <X className="w-4 h-4" />
+              <X className="h-4 w-4" />
             </button>
           </div>
         </div>
 
         {/* Scrollable Notifications List */}
-        <div className="divide-y divide-[#E8E0D5]/60 overflow-y-auto max-h-80 sm:max-h-85 pr-1 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-[#F5F0EB] [&::-webkit-scrollbar-thumb]:bg-[#D8CFC4] [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-[#C85A2B]/60">
+        <div className="max-h-80 divide-y divide-line overflow-y-auto sm:max-h-85">
           {loading ? (
-            <div className="flex items-center justify-center py-10 text-[#8C837A] gap-2 text-xs">
-              <Loader2 className="w-4 h-4 animate-spin text-[#C85A2B]" />
-              Loading notifications...
+            <div
+              className="space-y-3 p-4"
+              aria-busy="true"
+              aria-label="Loading notifications"
+            >
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="flex items-start gap-3">
+                  <div className="skeleton h-8 w-8 shrink-0" />
+                  <div className="flex-1 space-y-2">
+                    <div className="skeleton h-4 w-5/6" />
+                    <div className="skeleton h-3 w-1/4" />
+                  </div>
+                </div>
+              ))}
             </div>
           ) : notifications.length === 0 ? (
-            <div className="py-10 text-center text-xs text-[#8C837A]">
+            <div className="py-10 text-center text-sm text-muted">
               No notifications yet.
             </div>
           ) : (
             notifications.map((item) => (
               <div
                 key={item.id}
-                className={`flex items-start gap-3 p-3.5 sm:p-3 transition-colors ${
-                  item.unread ? "bg-[#F5F0EB]/80" : "hover:bg-[#F5F0EB]/40"
+                className={`flex items-start gap-3 p-3.5 transition-colors sm:p-3 ${
+                  item.unread ? "bg-subtle/80" : "hover:bg-subtle/40"
                 }`}
               >
-                <div className="p-1.5 rounded-lg bg-[#EFE8DF] shrink-0 mt-0.5">
+                <div className="mt-0.5 shrink-0 rounded-lg bg-subtle p-1.5">
                   {renderIcon(item.type)}
                 </div>
-                <div className="flex-1 min-w-0 space-y-0.5">
-                  <p className="text-xs text-[#1A1817] leading-snug">
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <p className="text-sm leading-snug text-ink">
                     <span className="font-semibold">{item.user}</span>{" "}
                     {item.action}{" "}
                     {item.target && (
-                      <span className="font-serif italic font-medium text-[#C85A2B]">
+                      <span className="font-serif font-medium text-accent">
                         &quot;{item.target}&quot;
                       </span>
                     )}
                   </p>
-                  <span className="text-[10px] text-[#8C837A] block">
-                    {formatTime(item)}
-                  </span>
+                  <span className="meta block">{formatTime(item)}</span>
                 </div>
                 {item.unread && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#C85A2B] shrink-0 mt-1.5" />
+                  <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-accent" />
                 )}
               </div>
             ))

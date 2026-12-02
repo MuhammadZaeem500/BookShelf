@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import Image from "next/image";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Book, Settings } from "lucide-react";
+import { Bell, BookMarked, Moon, Settings, Sun } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useTheme } from "next-themes";
 import ProfileAvatarModal from "@/src/components/profile/ProfileAvatarModal";
 import NotificationDropdown from "@/src/components/layout/NotificationDropdown";
 import BookSearchBox from "@/src/components/search/BookSearchBox";
@@ -28,7 +28,10 @@ export default function Navbar() {
       .toUpperCase()
       .slice(0, 2) || "U";
 
-  const avatarUrl = null;
+  const { resolvedTheme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const isDark = mounted && resolvedTheme === "dark";
 
   const handleSignOut = () => {
     setIsAvatarModalOpen(false);
@@ -36,121 +39,75 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-[#FAF7F2] dark:bg-[#1D1A18] border-b border-[#E8E0D5] dark:border-[#2E2926] px-4 py-3 md:px-8 transition-colors">
-      <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
-        {/* Brand Header */}
-        <div className="flex items-center justify-between w-full sm:w-auto gap-4">
-          <div className="flex items-center gap-3 shrink-0 cursor-pointer" onClick={() => router.push("/")}>
-            <div className="bg-[#C85A2B] text-white p-2 rounded-xl">
-              <Book className="w-5 h-5" />
-            </div>
-            <span className="font-serif font-bold text-xl text-[#1A1817] dark:text-[#F5F2EB]">
+    <header className="sticky top-0 z-50 w-full border-b border-line transition-colors">
+      {/* The frosted background is its own layer: a backdrop-filter on the
+          header itself would trap the fixed modals and panels inside it. */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 -z-10 bg-canvas/85 backdrop-blur-md"
+      />
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 md:px-8">
+        {/* Brand */}
+        <div className="order-1 flex shrink-0 items-center">
+          <Link
+            href="/"
+            aria-label="Bookshelf home"
+            className="flex items-center gap-2.5 rounded-xl"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-white shadow-sm">
+              <BookMarked className="h-5 w-5" />
+            </span>
+            <span className="font-serif text-xl font-semibold tracking-tight text-ink">
               Bookshelf
             </span>
-          </div>
+          </Link>
 
-          {/* Mobile Actions */}
-          <div className="flex items-center gap-2 shrink-0 sm:hidden">
-            <Link
-              href="/settings"
-              className="p-2.5 rounded-full bg-[#F2EAE0]/80 hover:bg-[#EFE3D8] text-[#524B45] transition-colors focus:outline-none cursor-pointer"
-              aria-label="Settings"
-            >
-              <Settings className="w-5 h-5" />
-            </Link>
-
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => setIsNotificationOpen((prev) => !prev)}
-                className="relative p-2.5 rounded-full bg-[#F2EAE0]/80 hover:bg-[#EFE3D8] text-[#524B45] transition-colors focus:outline-none cursor-pointer"
-                aria-label="Notifications"
-              >
-                {unreadCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 bg-[#C85A2B] text-white text-[9px] font-bold rounded-full ring-2 ring-[#FBF8F3] flex items-center justify-center">
-                    {unreadCount > 9 ? "9+" : unreadCount}
-                  </span>
-                )}
-                <svg
-                  className="w-5 h-5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  strokeWidth={1.8}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-                  />
-                </svg>
-              </button>
-              <NotificationDropdown
-                isOpen={isNotificationOpen}
-                onClose={() => setIsNotificationOpen(false)}
-                onUnreadCountChange={setUnreadCount}
-              />
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setIsAvatarModalOpen(true)}
-              className="w-10 h-10 rounded-full bg-[#C85A2B] text-white font-bold flex items-center justify-center text-sm shadow-sm hover:opacity-90 transition-opacity focus:outline-none ring-2 ring-[#F2EAE0] cursor-pointer overflow-hidden relative"
-            >
-              {avatarUrl ? (
-                <Image
-                  src={avatarUrl}
-                  alt={userName}
-                  fill
-                  className="object-cover"
-                />
-              ) : (
-                initials
-              )}
-            </button>
-          </div>
         </div>
 
         {/* Search Input */}
-        <div className="relative w-full sm:flex-1 sm:max-w-md sm:mx-2">
+        <div className="relative order-3 w-full min-w-0 sm:order-2 sm:mx-2 sm:max-w-md sm:flex-1">
           <BookSearchBox variant="navbar" />
         </div>
 
-        {/* Desktop Actions */}
-        <div className="hidden sm:flex items-center gap-3 shrink-0">
+        {/* Actions: one row for every screen size */}
+        <div className="order-2 ml-auto flex shrink-0 items-center gap-1.5 sm:order-3 sm:gap-2">
+          <button
+            type="button"
+            onClick={() => setTheme(isDark ? "light" : "dark")}
+            className="btn btn-ghost"
+            aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+          >
+            {isDark ? (
+              <Sun className="h-5 w-5" />
+            ) : (
+              <Moon className="h-5 w-5" />
+            )}
+          </button>
+
           <Link
             href="/settings"
-            className="p-2.5 rounded-full bg-[#F2EAE0]/80 hover:bg-[#EFE3D8] text-[#524B45] transition-colors focus:outline-none cursor-pointer"
+            className="btn btn-ghost"
             aria-label="Settings"
           >
-            <Settings className="w-5 h-5" />
+            <Settings className="h-5 w-5" />
           </Link>
 
           <div className="relative">
             <button
               type="button"
               onClick={() => setIsNotificationOpen((prev) => !prev)}
-              className="relative p-2.5 rounded-full bg-[#F2EAE0]/80 hover:bg-[#EFE3D8] text-[#524B45] transition-colors focus:outline-none cursor-pointer"
-              aria-label="Notifications"
+              className="btn btn-ghost relative"
+              aria-label={
+                unreadCount > 0
+                  ? `Notifications, ${unreadCount} unread`
+                  : "Notifications"
+              }
+              aria-expanded={isNotificationOpen}
             >
+              <Bell className="h-5 w-5" />
               {unreadCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 bg-[#C85A2B] text-white text-[9px] font-bold rounded-full ring-2 ring-[#FBF8F3] flex items-center justify-center">
-                  {unreadCount > 9 ? "9+" : unreadCount}
-                </span>
+                <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-accent ring-2 ring-canvas" />
               )}
-              <svg
-                className="w-5 h-5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                strokeWidth={1.8}
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-                />
-              </svg>
             </button>
 
             <NotificationDropdown
@@ -163,18 +120,10 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => setIsAvatarModalOpen(true)}
-            className="w-10 h-10 rounded-full bg-[#C85A2B] text-white font-bold flex items-center justify-center text-sm shadow-sm hover:opacity-90 transition-opacity focus:outline-none ring-2 ring-[#F2EAE0] cursor-pointer overflow-hidden relative"
+            aria-label="Open account menu"
+            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-accent text-sm font-semibold text-white shadow-sm ring-2 ring-line transition-opacity hover:opacity-90"
           >
-            {avatarUrl ? (
-              <Image
-                src={avatarUrl}
-                alt={userName}
-                fill
-                className="object-cover"
-              />
-            ) : (
-              initials
-            )}
+            {initials}
           </button>
         </div>
       </div>

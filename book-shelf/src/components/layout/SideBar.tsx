@@ -2,16 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Search, BookOpen, Activity, User, Settings } from "lucide-react";
 import { useAuth } from "@/src/app/context/AuthContext";
-
-const mobileNavItems = [
-  { label: "Home", href: "/", icon: Home },
-  { label: "Search", href: "/search", icon: Search },
-  { label: "Library", href: "/library", icon: BookOpen },
-  { label: "Activity", href: "/activity", icon: Activity },
-  { label: "Profile", href: "/profile", icon: User },
-];
+import { isNavActive, navItems } from "@/src/components/layout/navItems";
 
 export default function Sidebar() {
   const pathname = usePathname();
@@ -34,68 +26,73 @@ export default function Sidebar() {
 
   return (
     <>
-      {/* Mobile Bottom Fixed Navigation */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 h-16 bg-[#FAF7F2] dark:bg-[#1D1A18] border-t border-[#E8E0D5] dark:border-[#2E2926] flex items-center justify-around px-2 z-50 shadow-lg transition-colors">
-        {mobileNavItems.map((item) => {
+      {/* Bottom navigation for phones and tablets: every page. Under 540px
+          only the current tab shows its name, so eight tabs still fit. */}
+      <nav
+        aria-label="Primary"
+        className="fixed inset-x-0 bottom-0 z-40 flex items-stretch justify-around border-t border-line bg-surface/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
+      >
+        {navItems.map((item) => {
           const Icon = item.icon;
-          const isActive =
-            item.href === "/"
-              ? pathname === "/"
-              : pathname.startsWith(item.href);
+          const isActive = isNavActive(pathname, item.href);
 
           return (
             <Link
-              key={item.label}
+              key={item.href}
               href={item.href}
-              className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all ${
-                isActive
-                  ? "text-[#C85A2B] dark:text-[#E06938]"
-                  : "text-[#8C837A] dark:text-[#A0958B] hover:text-[#1A1817] dark:hover:text-[#F5F2EB]"
+              title={item.label}
+              aria-label={item.label}
+              aria-current={isActive ? "page" : undefined}
+              className={`relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-start gap-0.5 rounded-xl px-0.5 pb-1.5 pt-2.5 transition-colors ${
+                isActive ? "text-accent" : "text-muted hover:text-ink"
               }`}
             >
-              <Icon className="w-5 h-5" />
-              <span className="text-[10px] font-medium mt-0.5">
-                {item.label}
+              {isActive && (
+                <span className="absolute top-0 h-0.5 w-8 rounded-full bg-accent" />
+              )}
+              <Icon className="h-5 w-5 shrink-0" />
+              <span
+                className={`whitespace-nowrap text-xs font-medium ${
+                  isActive ? "block" : "hidden min-[540px]:block"
+                }`}
+              >
+                {item.shortLabel}
               </span>
             </Link>
           );
         })}
-      </div>
+      </nav>
 
       {/* Desktop Left Sidebar */}
-      <aside className="hidden lg:flex sticky top-16.25 left-0 bottom-0 h-[calc(100vh-65px)] w-64 bg-[#FAF7F2] dark:bg-[#141211] border-r border-[#E8E0D5] dark:border-[#2E2926] flex-col justify-between z-40 transition-colors">
+      <aside className="sticky top-16.25 left-0 bottom-0 z-30 hidden h-[calc(100dvh-65px)] w-64 shrink-0 flex-col justify-between border-r border-line bg-canvas transition-colors lg:flex">
         <div className="p-4 space-y-4">
           <nav className="flex flex-col gap-1.5 pt-2">
-            {mobileNavItems.map((item) => {
+            {navItems.map((item) => {
               const Icon = item.icon;
-              const isActive =
-                item.href === "/"
-                  ? pathname === "/"
-                  : pathname.startsWith(item.href);
+              const isActive = isNavActive(pathname, item.href);
 
               return (
                 <Link
                   key={item.label}
                   href={item.href}
-                  className={`flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-medium transition-all ${
+                  aria-current={isActive ? "page" : undefined}
+                  className={`flex min-h-11 items-center justify-between rounded-xl px-4 py-2.5 text-sm font-medium transition-colors ${
                     isActive
-                      ? "bg-[#EFE3D8] dark:bg-[#2E2926] text-[#C85A2B] dark:text-[#E06938]"
-                      : "text-[#6B5D4F] dark:text-[#A0958B] hover:bg-[#F2EAE0] dark:hover:bg-[#2E2926]/50 hover:text-[#1A1817] dark:hover:text-[#F5F2EB]"
+                      ? "bg-subtle text-accent"
+                      : "text-ink-soft hover:bg-subtle hover:text-ink"
                   }`}
                 >
                   <div className="flex items-center gap-3.5">
                     <Icon
-                      className={`w-5 h-5 ${
-                        isActive
-                          ? "text-[#C85A2B] dark:text-[#E06938]"
-                          : "text-[#8C837A] dark:text-[#A0958B]"
+                      className={`h-5 w-5 ${
+                        isActive ? "text-accent" : "text-muted"
                       }`}
                     />
                     <span>{item.label}</span>
                   </div>
 
                   {isActive && (
-                    <span className="w-2 h-2 rounded-full bg-[#C85A2B] dark:bg-[#E06938]" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-accent" />
                   )}
                 </Link>
               );
@@ -104,16 +101,16 @@ export default function Sidebar() {
         </div>
 
         {/* User Card */}
-        <div className="p-4 border-t border-[#EFE8DF] dark:border-[#2E2926] space-y-3">
+        <div className="space-y-3 border-t border-line p-4">
           <div className="flex items-center gap-3 px-2 pt-2">
-            <div className="w-10 h-10 rounded-full bg-[#C85A2B] text-white font-bold flex items-center justify-center text-sm shadow-sm shrink-0">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-white shadow-sm">
               {initials}
             </div>
-            <div className="flex flex-col min-w-0">
-              <span className="text-sm font-semibold text-[#1A1817] dark:text-[#F5F2EB] truncate">
+            <div className="flex min-w-0 flex-col">
+              <span className="truncate text-sm font-semibold text-ink">
                 {displayName}
               </span>
-              <span className="text-xs text-[#8C837A] dark:text-[#A0958B] truncate">
+              <span className="truncate text-xs text-muted">
                 {username} · {bookCount} {bookCount === 1 ? "book" : "books"}
               </span>
             </div>

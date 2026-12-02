@@ -15,7 +15,7 @@ export default function RightSidebar() {
   }
 
   return (
-    <aside className="bg-[#FAF7F2] dark:bg-[#1D1A18] text-[#1A1817] dark:text-[#F5F2EB] transition-colors min-h-full">
+    <aside className="min-h-full bg-canvas text-ink transition-colors">
       {pathname === "/" && <HomePageRightSidebar />}
       {pathname.startsWith("/search") && <SearchRightSidebar />}
       {pathname.startsWith("/library") && <LibraryRightSidebar />}
