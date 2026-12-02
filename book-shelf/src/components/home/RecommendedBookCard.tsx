@@ -5,17 +5,22 @@ export default function RecommendedBookCard({
   title,
   author,
   rating,
-  coverBg,
+  coverImage,
   onAdd,
 }: RecommendedBookProps) {
   return (
     <div className="flex items-center justify-between p-3.5 bg-[#FAF7F2] border border-[#EFE8DF] rounded-2xl shadow-sm hover:border-[#E8DFC8] transition-all">
       <div className="flex items-center gap-3.5">
         
-        <div
-          className="w-11 h-16 rounded-xl shrink-0 shadow-sm"
-          style={{ background: coverBg }}
-        />
+        <div className="w-16 h-24 rounded-xl shrink-0 shadow-sm overflow-hidden bg-[#EFE8DF]">
+          {coverImage && (
+            <img
+              src={coverImage}
+              alt={title}
+              className="w-full h-full object-cover"
+            />
+          )}
+        </div>
 
         <div className="space-y-1">
           <h4 className="font-serif font-bold text-base text-[#1A1817] leading-snug">

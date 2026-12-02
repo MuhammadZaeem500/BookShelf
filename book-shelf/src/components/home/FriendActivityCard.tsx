@@ -8,7 +8,7 @@ export default function FriendActivityCard({
   bookTitle,
   rating,
   timeAgo,
-  coverBg,
+  coverImage,
 }: FriendActivityProps) {
   return (
     <div className="flex items-center justify-between p-4 border-b border-[#EFE8DF] last:border-b-0 hover:bg-[#F9F5F0]/50 transition-colors">
@@ -41,13 +41,20 @@ export default function FriendActivityCard({
         </div>
       </div>
 
-      <div
-        className="w-10 h-14 rounded-lg shrink-0 flex items-end p-1 shadow-sm overflow-hidden"
-        style={{ background: coverBg }}
-      >
-        <span className="text-[8px] font-serif text-white/90 font-bold truncate leading-none">
-          {bookTitle}
-        </span>
+      <div className="w-14 h-20 rounded-lg shrink-0 shadow-sm overflow-hidden bg-[#EFE8DF]">
+        {coverImage ? (
+          <img
+            src={coverImage}
+            alt={bookTitle}
+            className="w-full h-full object-cover"
+          />
+        ) : (
+          <div className="w-full h-full flex items-end p-1">
+            <span className="text-[8px] font-serif text-[#524B45] font-bold truncate leading-none">
+              {bookTitle}
+            </span>
+          </div>
+        )}
       </div>
     </div>
   );

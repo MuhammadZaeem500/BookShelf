@@ -2,8 +2,11 @@
 
 import { useState, useEffect } from "react";
 import AccordionItem from "@/src/components/search/AccordionItem";
+import BookSearchBox from "@/src/components/search/BookSearchBox";
+import BookResultCard from "@/src/components/search/BookResultCard";
+import { fetchApi } from "@/src/app/lib/api";
+import { LibraryBookResult } from "@/src/types";
 import {
-  Search,
   Type,
   PenTool,
   Tag,
@@ -64,7 +67,6 @@ const languages = [
 
 export default function BookFinder() {
   const [activeSection, setActiveSection] = useState<string | null>("title");
-  const [mainSearch, setMainSearch] = useState("");
   const [titleQuery, setTitleQuery] = useState("");
   const [authorQuery, setAuthorQuery] = useState("");
   const [selectedAuthor, setSelectedAuthor] = useState("");
@@ -73,10 +75,9 @@ export default function BookFinder() {
   const [toYear, setToYear] = useState("2026");
   const [selectedLanguage, setSelectedLanguage] = useState("");
   const [isbnQuery, setIsbnQuery] = useState("");
-  const [books, setBooks] = useState<any[]>([]);
+  const [books, setBooks] = useState<LibraryBookResult[]>([]);
   const [loading, setLoading] = useState(false);
   const hasActiveQuery = Boolean(
-    mainSearch.trim() ||
     titleQuery.trim() ||
     authorQuery.trim() ||
     selectedAuthor ||
@@ -103,7 +104,6 @@ export default function BookFinder() {
       try {
         const searchParams = new URLSearchParams();
 
-        if (mainSearch.trim()) searchParams.append("q", mainSearch.trim());
         if (titleQuery.trim()) searchParams.append("title", titleQuery.trim());
         
         const activeAuthor = authorQuery.trim() || selectedAuthor;
@@ -117,21 +117,10 @@ export default function BookFinder() {
           searchParams.append("releaseDate", `${fromYear}-01-01`);
         }
 
-        const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:3000";
-        const token = typeof window !== "undefined" ? localStorage.getItem("access_token") || "" : "";
-
-        const res = await fetch(`${backendUrl}/books/search?${searchParams.toString()}`, {
-          headers: {
-            "Authorization": `Bearer ${token}`,
-          },
-        });
-
-        if (res.ok) {
-          const result = await res.json();
-          setBooks(Array.isArray(result) ? result : result.data || []);
-        } else {
-          console.error("Failed to fetch search results");
-        }
+        const result = await fetchApi<
+          LibraryBookResult[] | { data?: LibraryBookResult[] }
+        >(`/books/search?${searchParams.toString()}`);
+        setBooks(Array.isArray(result) ? result : result?.data || []);
       } catch (error) {
         console.error("Error connecting to backend search:", error);
       } finally {
@@ -140,7 +129,7 @@ export default function BookFinder() {
     }, 300);
 
     return () => clearTimeout(delayDebounceFn);
-  }, [mainSearch, titleQuery, authorQuery, selectedAuthor, selectedGenre, fromYear, selectedLanguage, isbnQuery]);
+  }, [titleQuery, authorQuery, selectedAuthor, selectedGenre, fromYear, selectedLanguage, isbnQuery]);
 
   return (
     <div className="w-full max-w-4xl mx-auto p-4 sm:p-6 space-y-6 text-[#1A1817] dark:text-[#F5F2EB] bg-[#FAF7F2] dark:bg-[#141211]">
@@ -153,23 +142,7 @@ export default function BookFinder() {
         </p>
       </div>
 
-      <div className="relative w-full">
-        <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-[#8C837A]">
-          <Search className="w-5 h-5" />
-        </div>
-        <input
-          type="text"
-          value={mainSearch}
-          onChange={(e) => setMainSearch(e.target.value)}
-          placeholder="Search books, authors, or ISBN..."
-          className="w-full pl-12 pr-14 py-3.5 bg-[#FAF7F2] border border-[#E8E0D5] rounded-2xl text-base text-[#1A1817] placeholder-[#A0958B] focus:outline-none focus:ring-2 focus:ring-[#C85A2B]/40 focus:border-[#C85A2B] transition-all"
-        />
-        <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
-          <kbd className="hidden sm:inline-block px-2 py-1 text-xs font-semibold text-[#8C837A] bg-[#EFE8DF] rounded-md border border-[#E0D8CE]">
-            ⌘K
-          </kbd>
-        </div>
-      </div>
+      <BookSearchBox variant="page" />
 
       <div className="space-y-4 pt-2">
         <h2 className="font-serif font-bold text-lg text-[#1A1817]">
@@ -402,24 +375,9 @@ export default function BookFinder() {
           ) : books.length === 0 ? (
             <p className="text-sm text-[#8C837A]">No books found matching your criteria.</p>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {books.map((book) => (
-                <div key={book.id} className="p-4 bg-[#FAF7F2] border border-[#EFE8DF] rounded-2xl shadow-sm space-y-2">
-                  <h4 className="font-bold text-sm text-[#1A1817] line-klamp-1">{book.title}</h4>
-                  <p className="text-xs text-[#736B63]">By {book.author}</p>
-                  <div className="flex gap-2 pt-1">
-                    {book.genre && (
-                      <span className="px-2 py-0.5 bg-[#EFE8DF] text-[#524B45] text-[10px] font-semibold rounded-md">
-                        {book.genre}
-                      </span>
-                    )}
-                    {book.language && (
-                      <span className="px-2 py-0.5 bg-[#EFE8DF] text-[#524B45] text-[10px] font-semibold rounded-md">
-                        {book.language}
-                      </span>
-                    )}
-                  </div>
-                </div>
+                <BookResultCard key={book.id} book={book} />
               ))}
             </div>
           )}

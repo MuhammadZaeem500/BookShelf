@@ -1,7 +1,19 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import { BookOpen, Heart, UserPlus, Bell, Check, X, Loader2 } from "lucide-react";
+import {
+  BookMarked,
+  CheckCircle2,
+  Heart,
+  MessageSquare,
+  ShieldAlert,
+  UserPlus,
+  Users,
+  Bell,
+  Check,
+  X,
+  Loader2,
+} from "lucide-react";
 import { fetchApi } from "@/src/app/lib/api";
 import { NotificationDropdownProps, NotificationItem } from "@/src/types";
 
@@ -30,16 +42,18 @@ export default function NotificationDropdown({
     }
   }, [onUnreadCountChange]);
 
+  // Always poll so the bell badge stays accurate while the dropdown is closed
   useEffect(() => {
-    if (isOpen) {
-      loadNotifications(false);
+    loadNotifications(true);
+    const interval = setInterval(() => {
+      loadNotifications(true);
+    }, 30000);
+    return () => clearInterval(interval);
+  }, [loadNotifications]);
 
-      const interval = setInterval(() => {
-        loadNotifications(true);
-      }, 30000);
-
-      return () => clearInterval(interval);
-    }
+  // Refresh immediately (with spinner) when the dropdown is opened
+  useEffect(() => {
+    if (isOpen) loadNotifications(false);
   }, [isOpen, loadNotifications]);
 
   const handleMarkAsRead = async () => {
@@ -66,11 +80,30 @@ export default function NotificationDropdown({
         return <Heart className="w-3.5 h-3.5 text-[#C85A2B]" />;
       case "follow":
         return <UserPlus className="w-3.5 h-3.5 text-[#A65B17]" />;
+      case "friend":
+        return <Users className="w-3.5 h-3.5 text-[#A65B17]" />;
+      case "reading":
+        return <BookMarked className="w-3.5 h-3.5 text-[#2F6F9F]" />;
       case "read":
-        return <BookOpen className="w-3.5 h-3.5 text-[#524B45]" />;
+        return <CheckCircle2 className="w-3.5 h-3.5 text-[#3B7D4F]" />;
+      case "review":
+        return <MessageSquare className="w-3.5 h-3.5 text-[#7A4FA3]" />;
+      case "security":
+        return <ShieldAlert className="w-3.5 h-3.5 text-[#B3261E]" />;
       default:
         return <Bell className="w-3.5 h-3.5 text-[#524B45]" />;
     }
+  };
+
+  const formatTime = (item: NotificationItem) => {
+    if (!item.createdAt) return item.time;
+    const diff = Math.floor(
+      (Date.now() - new Date(item.createdAt).getTime()) / 1000,
+    );
+    if (diff < 60) return "Just now";
+    if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+    return `${Math.floor(diff / 86400)}d ago`;
   };
 
   const unreadCount = notifications.filter((n) => n.unread).length;
@@ -145,7 +178,7 @@ export default function NotificationDropdown({
                     )}
                   </p>
                   <span className="text-[10px] text-[#8C837A] block">
-                    {item.time}
+                    {formatTime(item)}
                   </span>
                 </div>
                 {item.unread && (

@@ -5,14 +5,29 @@ import { Star } from "lucide-react";
 import { fetchApi } from "@/src/app/lib/api";
 import { ActivityItem, ActivityApiResponse } from "@/src/types";
 
-const coverGradients = [
-  "from-[#8B4513] to-[#5C2E0B]",
-  "from-[#A53860] to-[#670B2F]",
-  "from-[#A65B17] to-[#66350B]",
-  "from-[#2C4A6F] to-[#1D324B]",
-  "from-[#1D2A44] to-[#0F172A]",
-  "from-[#3B7A32] to-[#1C4217]",
-];
+function ActivityCover({
+  coverImage,
+  title,
+  className,
+}: {
+  coverImage?: string | null;
+  title: string;
+  className: string;
+}) {
+  return (
+    <div
+      className={`${className} rounded-md overflow-hidden shrink-0 bg-[#EFE8DF] shadow-xs border border-black/10`}
+    >
+      {coverImage && (
+        <img
+          src={coverImage}
+          alt={title}
+          className="w-full h-full object-cover"
+        />
+      )}
+    </div>
+  );
+}
 
 export default function ActivityPage() {
   const [activeTab, setActiveTab] = useState<"my" | "friends">("my");
@@ -44,8 +59,10 @@ export default function ActivityPage() {
           }
         }
 
-        console.log("-> Fetching from /activities...");
-        const res = await fetchApi<ActivityApiResponse>("/activities?limit=20&page=1");
+        const scope = activeTab === "my" ? "me" : "friends";
+        const res = await fetchApi<ActivityApiResponse>(
+          `/activities?limit=20&page=1&scope=${scope}`,
+        );
         console.log("-> API Response received:", res);
         setActivities(res?.data || []);
       } catch (err) {
@@ -56,14 +73,10 @@ export default function ActivityPage() {
     }
 
     loadFeed();
-  }, []);
+  }, [activeTab]);
 
-  const filteredActivities = activities.filter((item) => {
-    if (activeTab === "my") {
-      return currentUserId ? item.userId === currentUserId : true;
-    }
-    return currentUserId ? item.userId !== currentUserId : true;
-  });
+  // The backend already scopes the feed per tab (me | friends)
+  const filteredActivities = activities;
 
   const formatActionText = (type: string, isMy: boolean, metadata?: any) => {
     if (type === "LOGGED_BOOK" && metadata?.actionText) {
@@ -84,10 +97,6 @@ export default function ActivityPage() {
       default:
         return isMy ? "UPDATED ACTIVITY" : "updated activity";
     }
-  };
-
-  const getGradient = (index: number) => {
-    return coverGradients[index % coverGradients.length];
   };
 
   const getInitials = (name?: string, email?: string) => {
@@ -156,13 +165,13 @@ export default function ActivityPage() {
               : "No recent activity from your friends."}
           </div>
         ) : (
-          filteredActivities.map((item, index) => {
+          filteredActivities.map((item) => {
             const title = item.metadata?.title || "Untitled Book";
             const author = item.metadata?.author || "Unknown Author";
             const rating = item.metadata?.rating;
             const review =
               item.metadata?.review || (item.metadata as any)?.contentSnippet;
-            const gradient = getGradient(index);
+            const coverImage = item.metadata?.coverImage;
 
             return activeTab === "my" ? (
               /* MY ACTIVITY ITEM */
@@ -171,16 +180,11 @@ export default function ActivityPage() {
                 className="p-4 sm:p-5 flex items-start justify-between gap-4 hover:bg-[#F2EDE5]/40 transition-colors"
               >
                 <div className="flex items-start gap-4 min-w-0">
-                  <div
-                    className={`relative w-12 sm:w-14 h-16 sm:h-20 rounded-md bg-linear-to-b ${gradient} p-1.5 flex flex-col justify-between shrink-0 shadow-xs border border-black/10`}
-                  >
-                    <span className="text-[6px] font-bold tracking-widest text-white/70 uppercase">
-                      BS
-                    </span>
-                    <p className="text-[8px] font-bold text-white leading-tight line-clamp-2">
-                      {title}
-                    </p>
-                  </div>
+                  <ActivityCover
+                    coverImage={coverImage}
+                    title={title}
+                    className="w-16 sm:w-20 h-24 sm:h-28"
+                  />
 
                   <div className="space-y-1 min-w-0 pt-0.5">
                     <span className="text-[10px] font-bold tracking-widest text-[#8C837A] uppercase">
@@ -277,8 +281,10 @@ export default function ActivityPage() {
                 </div>
 
                 {item.type !== "BECAME_FRIENDS" && (
-                  <div
-                    className={`w-10 sm:w-12 h-14 sm:h-16 rounded-md bg-linear-to-b ${gradient} shrink-0 shadow-xs border border-black/10`}
+                  <ActivityCover
+                    coverImage={coverImage}
+                    title={title}
+                    className="w-14 sm:w-16 h-20 sm:h-24"
                   />
                 )}
               </div>

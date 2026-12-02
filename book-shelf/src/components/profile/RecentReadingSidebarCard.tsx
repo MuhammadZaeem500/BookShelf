@@ -63,7 +63,15 @@ export default function RecentReadingSidebarCard() {
         {items.map((item) => (
           <div key={item.id} className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className={`w-10 h-14 rounded-md bg-gradient-to-b ${item.coverGradient} shrink-0 border border-black/10`} />
+              <div className="w-14 h-20 rounded-md bg-[#EFE8DF] shrink-0 border border-black/10 overflow-hidden">
+                {item.coverUrl && (
+                  <img
+                    src={item.coverUrl}
+                    alt={item.title}
+                    className="w-full h-full object-cover"
+                  />
+                )}
+              </div>
               <div className="min-w-0">
                 <p className="font-serif font-bold text-sm text-[#1A1817] truncate">{item.title}</p>
                 <p className="text-xs text-[#736B63] truncate">{item.author}</p>

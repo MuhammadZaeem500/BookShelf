@@ -5,6 +5,30 @@ import { Star } from "lucide-react";
 import { fetchApi } from "@/src/app/lib/api";
 import { BookGridItem, DiaryGroupItem, ReviewItem } from "@/src/types";
 
+function CoverBox({
+  coverUrl,
+  title,
+}: {
+  coverUrl?: string | null;
+  title: string;
+}) {
+  return (
+    <div className="relative aspect-2/3 rounded-2xl overflow-hidden bg-[#EFE8DF] dark:bg-[#2C2825] shadow-xs border border-black/10">
+      {coverUrl ? (
+        <img
+          src={coverUrl}
+          alt={title}
+          className="w-full h-full object-cover"
+        />
+      ) : (
+        <div className="w-full h-full flex items-center justify-center text-xs text-[#8C837A]">
+          No cover
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function ProfileTabsView() {
   const [activeTab, setActiveTab] = useState<"library" | "diary" | "reviews">(
     "library",
@@ -128,16 +152,14 @@ export default function ProfileTabsView() {
             {favoriteBooks.slice(0, 4).map((book) => (
               <div
                 key={`fav-${book.id}`}
-                className={`relative h-44 rounded-2xl bg-gradient-to-b ${book.coverGradient || "from-[#8B4513] to-[#5C2E0B]"} p-3 flex flex-col justify-between shadow-sm border border-black/10`}
+                className="space-y-1"
               >
-                <span className="text-[9px] font-bold tracking-widest text-white/70 uppercase">
-                  BOOKSHELF
-                </span>
-                <div>
-                  <p className="text-xs font-bold text-white leading-tight truncate">
+                <CoverBox coverUrl={book.coverUrl} title={book.title} />
+                <div className="text-xs">
+                  <p className="font-bold text-[#1A1817] dark:text-[#F5F2EB] truncate">
                     {book.title}
                   </p>
-                  <p className="text-[10px] text-white/80 truncate">
+                  <p className="text-[#736B63] dark:text-[#A89F91] truncate">
                     {book.author}
                   </p>
                 </div>
@@ -195,21 +217,10 @@ export default function ProfileTabsView() {
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                         {group.books.map((book) => (
                           <div key={book.id} className="space-y-1">
-                            <div
-                              className={`relative h-44 rounded-2xl bg-gradient-to-b ${book.coverGradient || "from-[#1D2A44] to-[#0F172A]"} p-3 flex flex-col justify-between shadow-xs border border-black/10`}
-                            >
-                              <span className="text-[8px] font-bold tracking-widest text-white/70 uppercase">
-                                BOOKSHELF
-                              </span>
-                              <div>
-                                <p className="text-xs font-bold text-white leading-tight truncate">
-                                  {book.title}
-                                </p>
-                                <p className="text-[10px] text-white/80 truncate">
-                                  {book.author}
-                                </p>
-                              </div>
-                            </div>
+                            <CoverBox
+                              coverUrl={book.coverUrl}
+                              title={book.title}
+                            />
                             <div className="text-xs">
                               <p className="font-bold text-[#1A1817] dark:text-[#F5F2EB] truncate">
                                 {book.title}
@@ -240,21 +251,10 @@ export default function ProfileTabsView() {
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                   {wantToReadBooks.map((book, idx) => (
                     <div key={`want-${book.id || idx}`} className="space-y-1">
-                      <div
-                        className={`relative h-44 rounded-2xl bg-gradient-to-b ${book.coverGradient || "from-[#8B4513] to-[#5C2E0B]"} p-3 flex flex-col justify-between shadow-xs border border-black/10`}
-                      >
-                        <span className="text-[8px] font-bold tracking-widest text-white/70 uppercase">
-                          WISHLIST
-                        </span>
-                        <div>
-                          <p className="text-xs font-bold text-white leading-tight truncate">
-                            {book.title}
-                          </p>
-                          <p className="text-[10px] text-white/80 truncate">
-                            {book.author}
-                          </p>
-                        </div>
-                      </div>
+                      <CoverBox
+                        coverUrl={book.coverUrl}
+                        title={book.title}
+                      />
                       <div className="text-xs">
                         <p className="font-bold text-[#1A1817] dark:text-[#F5F2EB] truncate">
                           {book.title}
@@ -304,15 +304,14 @@ export default function ProfileTabsView() {
                     key={b.id}
                     className="flex items-start gap-4 p-3 bg-[#FAF7F2] dark:bg-[#1A1816] border border-[#E8E0D5] dark:border-[#2C2825] rounded-2xl"
                   >
-                    <div
-                      className={`w-14 h-20 rounded-lg bg-gradient-to-b ${b.coverGradient} shrink-0 p-2 flex flex-col justify-between`}
-                    >
-                      <span className="text-[6px] font-bold text-white/70">
-                        BOOKSHELF
-                      </span>
-                      <p className="text-[8px] font-bold text-white leading-tight truncate">
-                        {b.title}
-                      </p>
+                    <div className="w-20 h-28 rounded-lg shrink-0 overflow-hidden bg-[#EFE8DF] dark:bg-[#2C2825] border border-black/10">
+                      {b.coverUrl && (
+                        <img
+                          src={b.coverUrl}
+                          alt={b.title}
+                          className="w-full h-full object-cover"
+                        />
+                      )}
                     </div>
                     <div className="space-y-1">
                       <h4 className="font-serif font-bold text-base text-[#1A1817] dark:text-[#F5F2EB]">
@@ -364,9 +363,15 @@ export default function ProfileTabsView() {
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <div
-                      className={`w-10 h-14 rounded-md bg-gradient-to-b ${rev.coverGradient} shrink-0`}
-                    />
+                    <div className="w-16 h-24 rounded-md shrink-0 overflow-hidden bg-[#EFE8DF] dark:bg-[#2C2825] border border-black/10">
+                      {rev.coverUrl && (
+                        <img
+                          src={rev.coverUrl}
+                          alt={rev.title}
+                          className="w-full h-full object-cover"
+                        />
+                      )}
+                    </div>
                     <div>
                       <h4 className="font-serif font-bold text-base text-[#1A1817] dark:text-[#F5F2EB]">
                         {rev.title}

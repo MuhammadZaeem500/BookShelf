@@ -7,14 +7,15 @@ import { Book, Settings } from "lucide-react";
 import { useRouter } from "next/navigation";
 import ProfileAvatarModal from "@/src/components/profile/ProfileAvatarModal";
 import NotificationDropdown from "@/src/components/layout/NotificationDropdown";
+import BookSearchBox from "@/src/components/search/BookSearchBox";
 import { useAuth } from "@/src/app/context/AuthContext";
 
 export default function Navbar() {
   const router = useRouter();
   const { user, logout } = useAuth();
-  const [searchQuery, setSearchQuery] = useState("");
   const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
 
   const userName = user?.name || user?.email?.split("@")[0] || "Book Reader";
   const userEmail = user?.email || "";
@@ -65,7 +66,11 @@ export default function Navbar() {
                 className="relative p-2.5 rounded-full bg-[#F2EAE0]/80 hover:bg-[#EFE3D8] text-[#524B45] transition-colors focus:outline-none cursor-pointer"
                 aria-label="Notifications"
               >
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#C85A2B] rounded-full ring-2 ring-[#FBF8F3]" />
+                {unreadCount > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 bg-[#C85A2B] text-white text-[9px] font-bold rounded-full ring-2 ring-[#FBF8F3] flex items-center justify-center">
+                    {unreadCount > 9 ? "9+" : unreadCount}
+                  </span>
+                )}
                 <svg
                   className="w-5 h-5"
                   fill="none"
@@ -83,6 +88,7 @@ export default function Navbar() {
               <NotificationDropdown
                 isOpen={isNotificationOpen}
                 onClose={() => setIsNotificationOpen(false)}
+                onUnreadCountChange={setUnreadCount}
               />
             </div>
 
@@ -107,13 +113,7 @@ export default function Navbar() {
 
         {/* Search Input */}
         <div className="relative w-full sm:flex-1 sm:max-w-md sm:mx-2">
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search books, authors, or ISBN..."
-            className="w-full pl-4 pr-4 py-2.5 bg-[#F2EAE0]/70 border border-[#E8DFC8]/60 rounded-2xl text-sm text-[#1A1817] placeholder-[#A0958B] focus:outline-none focus:ring-2 focus:ring-[#C85A2B]/40 focus:border-[#C85A2B] transition-all"
-          />
+          <BookSearchBox variant="navbar" />
         </div>
 
         {/* Desktop Actions */}
@@ -133,7 +133,11 @@ export default function Navbar() {
               className="relative p-2.5 rounded-full bg-[#F2EAE0]/80 hover:bg-[#EFE3D8] text-[#524B45] transition-colors focus:outline-none cursor-pointer"
               aria-label="Notifications"
             >
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#C85A2B] rounded-full ring-2 ring-[#FBF8F3]" />
+              {unreadCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 bg-[#C85A2B] text-white text-[9px] font-bold rounded-full ring-2 ring-[#FBF8F3] flex items-center justify-center">
+                  {unreadCount > 9 ? "9+" : unreadCount}
+                </span>
+              )}
               <svg
                 className="w-5 h-5"
                 fill="none"
@@ -152,6 +156,7 @@ export default function Navbar() {
             <NotificationDropdown
               isOpen={isNotificationOpen}
               onClose={() => setIsNotificationOpen(false)}
+              onUnreadCountChange={setUnreadCount}
             />
           </div>
 

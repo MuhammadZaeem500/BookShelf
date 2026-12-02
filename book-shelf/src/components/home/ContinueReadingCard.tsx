@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { fetchApi } from "@/src/app/lib/api";
 import { DynamicContinueReadingProps } from "@/src/types";
+import ReviewModal from "@/src/components/library/ReviewModal";
 
 export default function ContinueReadingCard({
   bookId,
@@ -22,10 +23,55 @@ export default function ContinueReadingCard({
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
   const [showCompletionMessage, setShowCompletionMessage] = useState(false);
+  const [showReviewModal, setShowReviewModal] = useState(false);
+  const [pageError, setPageError] = useState<string | null>(null);
 
-  const safeCurrent = Math.max(0, pages ?? 0);
+  // Finished: celebrate briefly, then ask for a rating + review.
+  // The dashboard refresh is deferred until the modal closes, otherwise the
+  // parent would unmount this card (and the modal) as soon as the book moves
+  // out of "currently reading".
+  const startFinishFlow = () => {
+    setShowInput(false);
+    setShowCompletionMessage(true);
+    setTimeout(() => {
+      setShowCompletionMessage(false);
+      setShowReviewModal(true);
+    }, 1800);
+  };
+
+  const finishAndRefresh = () => {
+    setShowReviewModal(false);
+    setIsCompleted(true);
+    if (onProgressUpdated) onProgressUpdated();
+  };
+
   const safeTotal = Math.max(1, totalPages ?? 100);
+  // Rows saved before the page cap existed may exceed the book's length
+  const safeCurrent = Math.min(safeTotal, Math.max(0, pages ?? 0));
   const percentage = Math.min(100, Math.round((safeCurrent / safeTotal) * 100));
+
+  // Pages left in the book; the quick "+10" button never goes past this
+  const pagesLeft = Math.max(0, safeTotal - safeCurrent);
+  const quickStep = Math.min(10, pagesLeft);
+
+  // Manual page entry: reject anything outside 0..total instead of silently
+  // changing what the user typed.
+  const handleSavePage = () => {
+    const raw = inputVal.trim();
+    const value = Number(raw);
+
+    if (raw === "" || !Number.isInteger(value) || value < 0) {
+      setPageError("Enter a whole page number, 0 or more.");
+      return;
+    }
+    if (value > safeTotal) {
+      setPageError(
+        `This book has only ${safeTotal.toLocaleString()} pages. Enter ${safeTotal.toLocaleString()} or less.`,
+      );
+      return;
+    }
+    handleUpdatePages(value);
+  };
 
   const handleUpdatePages = async (newPages: number) => {
     if (!bookId) return;
@@ -34,6 +80,7 @@ export default function ContinueReadingCard({
 
     try {
       setIsUpdating(true);
+      setPageError(null);
       await fetchApi(`/users/me/books/${bookId}/status`, {
         method: "PATCH",
         body: JSON.stringify({
@@ -42,18 +89,17 @@ export default function ContinueReadingCard({
         }),
       });
       setPages(clampedPages);
+      setInputVal(String(clampedPages));
       setShowInput(false);
 
       if (isBookComplete) {
-        setShowCompletionMessage(true);
-        setTimeout(() => {
-          setIsCompleted(true);
-        }, 2500);
+        startFinishFlow();
+      } else if (onProgressUpdated) {
+        onProgressUpdated();
       }
-
-      if (onProgressUpdated) onProgressUpdated();
-    } catch (err) {
+    } catch (err: any) {
       console.error("Failed to update progress:", err);
+      setPageError(err?.message || "Could not update your progress.");
     } finally {
       setIsUpdating(false);
     }
@@ -72,12 +118,7 @@ export default function ContinueReadingCard({
         }),
       });
       setPages(safeTotal);
-      setShowCompletionMessage(true);
-      setTimeout(() => {
-        setIsCompleted(true);
-      }, 2500);
-
-      if (onProgressUpdated) onProgressUpdated();
+      startFinishFlow();
     } catch (err) {
       console.error("Failed to mark book as read:", err);
       alert("Failed to mark book as read. Please try again.");
@@ -95,14 +136,21 @@ export default function ContinueReadingCard({
       <div className="w-full max-w-4xl font-sans">
         <div className="relative overflow-hidden rounded-3xl bg-linear-to-r from-[#2A160A] via-[#3B1F0E] to-[#4D2710] p-6 text-[#E6D7CB] shadow-xl">
           <div className="flex flex-col sm:flex-row gap-6 items-start sm:items-center">
-            <div className="relative shrink-0 w-36 h-52 rounded-xl overflow-hidden shadow-2xl bg-linear-to-b from-[#D4823A] to-[#6E3C14] border border-white/10 p-3 flex flex-col justify-between">
+            <div
+              className={`relative shrink-0 w-44 sm:w-52 h-64 sm:h-80 rounded-xl overflow-hidden shadow-2xl border border-white/10 ${
+                coverImage
+                  ? "bg-black/20"
+                  : "bg-white/10 p-3 flex flex-col justify-between"
+              }`}
+            >
               {coverImage ? (
                 <Image
                   src={coverImage}
                   alt={title}
                   fill
+                  unoptimized
                   className="object-cover"
-                  sizes="(max-width: 768px) 100vw, 150px"
+                  sizes="(max-width: 768px) 176px, 208px"
                 />
               ) : (
                 <>
@@ -127,7 +175,11 @@ export default function ContinueReadingCard({
                   </span>
                   {bookId && (
                     <button
-                      onClick={() => setShowInput(!showInput)}
+                      onClick={() => {
+                      setShowInput(!showInput);
+                      setPageError(null);
+                      setInputVal(String(safeCurrent));
+                    }}
                       className="text-xs font-medium text-[#E0A86A] hover:underline cursor-pointer"
                     >
                       {showInput ? "Cancel" : "Update Page"}
@@ -164,33 +216,58 @@ export default function ContinueReadingCard({
                 </div>
 
                 {showInput ? (
-                  <div className="flex items-center gap-2 pt-1">
-                    <input
-                      type="number"
-                      value={inputVal}
-                      onChange={(e) => setInputVal(e.target.value)}
-                      className="w-24 px-3 py-1.5 bg-black/30 border border-white/20 rounded-xl text-xs text-white focus:outline-none focus:ring-1 focus:ring-[#E0A86A]"
-                      placeholder="Page #"
-                    />
-                    <button
-                      disabled={isUpdating}
-                      onClick={() => handleUpdatePages(parseInt(inputVal) || 0)}
-                      className="px-4 py-1.5 bg-[#C86D31] text-white text-xs font-semibold rounded-xl hover:opacity-90 disabled:opacity-50 cursor-pointer"
-                    >
-                      {isUpdating ? "Saving..." : "Save Page"}
-                    </button>
+                  <div className="space-y-1.5 pt-1">
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="number"
+                        inputMode="numeric"
+                        min={0}
+                        max={safeTotal}
+                        step={1}
+                        value={inputVal}
+                        onChange={(e) => {
+                          setInputVal(e.target.value);
+                          setPageError(null);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") handleSavePage();
+                        }}
+                        aria-invalid={pageError ? true : undefined}
+                        className={`w-24 px-3 py-1.5 bg-black/30 border rounded-xl text-xs text-white focus:outline-none focus:ring-1 focus:ring-[#E0A86A] ${
+                          pageError ? "border-red-400" : "border-white/20"
+                        }`}
+                        placeholder="Page #"
+                      />
+                      <span className="text-xs text-[#8C7463]">
+                        of {safeTotal.toLocaleString()}
+                      </span>
+                      <button
+                        disabled={isUpdating}
+                        onClick={handleSavePage}
+                        className="px-4 py-1.5 bg-[#C86D31] text-white text-xs font-semibold rounded-xl hover:opacity-90 disabled:opacity-50 cursor-pointer"
+                      >
+                        {isUpdating ? "Saving..." : "Save Page"}
+                      </button>
+                    </div>
                   </div>
                 ) : null}
+                {pageError && (
+                  <p className="text-xs text-red-300 pt-1" role="alert">
+                    {pageError}
+                  </p>
+                )}
               </div>
 
               <div className="flex items-center gap-3 pt-2 flex-wrap">
-                {bookId && !showInput && (
+                {bookId && !showInput && quickStep > 0 && (
                   <button
-                    onClick={() => handleUpdatePages(safeCurrent + 10)}
+                    onClick={() => handleUpdatePages(safeCurrent + quickStep)}
                     disabled={isUpdating}
                     className="flex-1 min-w-max py-2.5 px-5 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 text-white text-sm font-medium transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                   >
-                    Read +10 Pages →
+                    {quickStep < 10
+                      ? `Read last ${quickStep} ${quickStep === 1 ? "Page" : "Pages"} →`
+                      : "Read +10 Pages →"}
                   </button>
                 )}
 
@@ -226,13 +303,25 @@ export default function ContinueReadingCard({
                   <span className="text-lg font-bold">{title}</span>
                 </p>
                 <p className="text-xs text-white/70 pt-2">
-                  Moving to your Read shelf...
+                  Let&apos;s rate it...
                 </p>
               </div>
             </div>
           )}
         </div>
       </div>
+
+      {showReviewModal && bookId && (
+        <ReviewModal
+          bookId={bookId}
+          title={title}
+          author={author}
+          coverUrl={coverImage}
+          mode="finish"
+          onClose={finishAndRefresh}
+          onSaved={finishAndRefresh}
+        />
+      )}
 
       {isDetailsOpen && (
         <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">

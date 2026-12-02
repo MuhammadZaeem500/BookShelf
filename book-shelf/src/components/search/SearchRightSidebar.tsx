@@ -33,6 +33,7 @@ export default function SearchRightSidebar() {
 
   return (
     <aside className="w-80 shrink-0 p-4 space-y-5 hidden xl:block bg-[#FAF7F2] dark:bg-[#1D1A18] border-l border-[#E8E0D5] dark:border-[#2E2926]">
+      {/* Trending section temporarily disabled - uncomment to restore
       {trendingItems.length > 0 && (
         <div className="bg-[#FFFFFF] dark:bg-[#1D1A18] border border-[#E8E0D5] dark:border-[#2E2926] rounded-3xl p-5">
           <h3 className="font-serif font-bold text-xl text-[#1A1817] dark:text-[#F5F2EB] mb-3">
@@ -47,6 +48,7 @@ export default function SearchRightSidebar() {
           </div>
         </div>
       )}
+      */}
       <PopularAuthorsCard authors={authors} />
     </aside>
   );

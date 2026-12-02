@@ -6,16 +6,8 @@ import ContinueReadingCard from "@/src/components/home/ContinueReadingCard";
 import FriendActivityCard from "@/src/components/home/FriendActivityCard";
 import RecommendedBookCard from "@/src/components/home/RecommendedBookCard";
 import { fetchApi } from "@/src/app/lib/api";
+import { LIBRARY_UPDATED_EVENT } from "@/src/app/lib/events";
 import { PopularBook, ActivityApiResponse } from "@/src/types";
-
-const coverGradients = [
-  "linear-gradient(135deg, #B25A00, #4A2000)",
-  "linear-gradient(135deg, #182848, #4B6CB7)",
-  "linear-gradient(135deg, #3A7BD5, #3A6073)",
-  "linear-gradient(135deg, #8E2DE2, #4A00E0)",
-  "linear-gradient(135deg, #2C3E50, #000000)",
-  "linear-gradient(135deg, #D4145A, #FBB03B)",
-];
 
 const avatarColors = [
   "#8C4611",
@@ -102,7 +94,7 @@ export default function Home() {
             bookTitle: act.metadata?.title || "Untitled Book",
             rating: act.metadata?.rating,
             timeAgo: formatTimeAgo(act.createdAt),
-            coverBg: coverGradients[index % coverGradients.length],
+            coverImage: act.metadata?.coverImage || null,
           };
         });
 
@@ -117,6 +109,11 @@ export default function Home() {
 
   useEffect(() => {
     loadDashboardData();
+
+    // A book was started / logged from the search bar
+    window.addEventListener(LIBRARY_UPDATED_EVENT, loadDashboardData);
+    return () =>
+      window.removeEventListener(LIBRARY_UPDATED_EVENT, loadDashboardData);
   }, []);
 
   const formatTimeAgo = (dateString: string) => {
@@ -193,6 +190,9 @@ export default function Home() {
       {/* 1. Continue Reading Section / Add Trigger */}
       {currentlyReading ? (
         <ContinueReadingCard
+          // Remount per book so page/progress state never leaks from the
+          // previous book when a new one is started from the search bar.
+          key={currentlyReading.book?.id}
           bookId={currentlyReading.book?.id}
           title={currentlyReading.book?.title || "Currently Reading"}
           author={currentlyReading.book?.author || "Unknown Author"}
@@ -200,6 +200,11 @@ export default function Home() {
             currentlyReading.book?.description || currentlyReading.book?.genre
               ? `Genre: ${currentlyReading.book.genre}`
               : "Keep up your reading momentum!"
+          }
+          coverImage={
+            currentlyReading.book?.coverImage ||
+            currentlyReading.book?.coverUrl ||
+            null
           }
           currentPage={currentlyReading.currentPage || 0}
           totalPages={currentlyReading.totalPages || 300}
@@ -323,7 +328,7 @@ export default function Home() {
                 className="shrink-0 w-50 sm:w-62.5 md:w-auto snap-center flex flex-col gap-2"
               >
                 <BooksCard
-                  imageSrc={card.coverUrl || "/next.svg"}
+                  imageSrc={card.coverUrl || card.coverImage || ""}
                   imageAlt={card.title}
                   title={card.title}
                   author={card.author}
@@ -417,7 +422,7 @@ export default function Home() {
                   title={book.title}
                   author={book.author}
                   rating={book.rating || 4}
-                  coverBg={coverGradients[index % coverGradients.length]}
+                  coverImage={book.coverImage || book.coverUrl || null}
                   onAdd={() => handleAddRecommended(book.title)}
                 />
               ))

@@ -242,15 +242,15 @@ function BookCover({
   title: string;
 }) {
   const [imageError, setImageError] = useState(false);
-  const safeGradient = fallbackGradient || "from-[#8B4513] to-[#5C2E0B]";
 
   if (coverUrl && !imageError) {
     return (
-      <div className="w-10 h-14 relative rounded-md overflow-hidden shrink-0 shadow-2xs border border-black/10">
+      <div className="w-14 h-20 relative rounded-md overflow-hidden shrink-0 shadow-2xs border border-black/10">
         <Image
           src={coverUrl}
           alt={title}
           fill
+          unoptimized
           className="object-cover"
           onError={() => setImageError(true)}
         />
@@ -258,9 +258,8 @@ function BookCover({
     );
   }
 
+  // No stored cover: neutral placeholder instead of a colored gradient
   return (
-    <div
-      className={`w-10 h-14 rounded-md bg-linear-to-b ${safeGradient} shrink-0 shadow-2xs border border-black/10`}
-    />
+    <div className="w-14 h-20 rounded-md bg-[#EFE8DF] shrink-0 shadow-2xs border border-black/10" />
   );
 }
