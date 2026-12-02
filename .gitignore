@@ -32,3 +32,6 @@ Thumbs.db
 .idea/.env.*
 !.env.example
 DOCKER_RESOLUTION_SUMMARY.md
+API_COMMUNICATION_FIX.md
+QUICK_REFERENCE.md
+CHANGES_SUMMARY.txt
