@@ -46,6 +46,9 @@ lerna-debug.log*
 .temp
 .tmp
 
+# Database backups written by the clean-up scripts (contain user data)
+/backups
+
 # Runtime data
 pids
 *.pid
