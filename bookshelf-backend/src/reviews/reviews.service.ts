@@ -308,7 +308,10 @@ export class ReviewsService {
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
 
     // Score every book by this week's activity across the whole app:
-    // finished = 3, reading = 2, shelved = 1, review = 2 (+1 for 4-5 stars)
+    // finished = 3, reading = 2, review = 2 (+1 for 4-5 stars).
+    // Saving a book to a Want to Read list doesn't count: it's a private
+    // wishlist, not reading activity, so it must not push a book into the
+    // "Popular this week" list.
     const scores = new Map<string, { score: number; users: Set<string> }>();
     const bump = (bookId: string, userId: string, points: number) => {
       const entry = scores.get(bookId) ?? { score: 0, users: new Set<string>() };
@@ -319,7 +322,10 @@ export class ReviewsService {
 
     const [userBooks, reviews] = await Promise.all([
       this.prisma.userBook.findMany({
-        where: { updatedAt: { gte: sevenDaysAgo } },
+        where: {
+          updatedAt: { gte: sevenDaysAgo },
+          status: { not: 'WANT_TO_READ' },
+        },
         select: { bookId: true, userId: true, status: true },
       }),
       this.prisma.review.findMany({
@@ -329,12 +335,7 @@ export class ReviewsService {
     ]);
 
     for (const ub of userBooks) {
-      const points =
-        ub.status === ReadingStatus.READ
-          ? 3
-          : ub.status === ReadingStatus.READING
-            ? 2
-            : 1;
+      const points = ub.status === ReadingStatus.READ ? 3 : 2;
       bump(ub.bookId, ub.userId, points);
     }
     for (const r of reviews) {

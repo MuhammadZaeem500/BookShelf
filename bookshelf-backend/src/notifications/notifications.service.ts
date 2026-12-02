@@ -38,6 +38,9 @@ export class NotificationsService {
           where: {
             userId,
             type: input.type,
+            // Same actor only: two different people following you within the
+            // window must both notify.
+            actorName: input.actorName,
             action: input.action,
             target,
             createdAt: { gte: since },

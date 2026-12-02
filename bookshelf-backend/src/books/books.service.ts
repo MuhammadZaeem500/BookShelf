@@ -235,22 +235,30 @@ export class BooksService {
         ? 'started reading'
         : 'added to want to read';
 
-    // Backdated imports (read before joining) shouldn't flood the feed or
-    // notifications as if they just happened today.
+    // Backdated imports (read before joining) are recorded for the reader's
+    // own activity, but as a separate type that is kept out of friends' feeds,
+    // and they don't send a notification, as if they just happened today.
     const isBackdated =
       isFinished &&
       explicitFinishedAt !== undefined &&
       now.getTime() - explicitFinishedAt.getTime() > 2 * DAY_MS;
 
-    if (!isBackdated && statusChanged) {
-      await this.activityFeedService.logActivity(userId, 'LOGGED_BOOK', {
-        title: book.title,
-        author: book.author,
-        actionText,
-        rating,
-        review: reviewText,
-      });
-      await this.notifications.bookStatus(userId, status, book.title);
+    if (statusChanged) {
+      await this.activityFeedService.logActivity(
+        userId,
+        isBackdated ? 'LOGGED_BOOK_PAST' : 'LOGGED_BOOK',
+        {
+          title: book.title,
+          author: book.author,
+          actionText: isBackdated ? 'added as read' : actionText,
+          rating,
+          review: reviewText,
+          ...(isBackdated ? { readOn: explicitFinishedAt?.toISOString() } : {}),
+        },
+      );
+      if (!isBackdated) {
+        await this.notifications.bookStatus(userId, status, book.title);
+      }
     }
 
     return userBook;
@@ -331,6 +339,11 @@ export class BooksService {
       title: item.book.title,
       author: item.book.author,
       coverUrl: item.book.coverImage,
+      coverImage: item.book.coverImage,
+      // Needed by the Want to Read page to add the book to the library
+      isbn: item.book.isbn ?? undefined,
+      genre: item.book.genre ?? undefined,
+      pageCount: item.book.pageCount ?? undefined,
       coverGradient: 'from-[#C85A2B] to-[#1A1817]',
     }));
 
@@ -668,7 +681,10 @@ export class BooksService {
     }
   }
 
-  async getRecommendedBooks(userId: string) {
+  async getRecommendedBooks(userId: string, limit = 10) {
+    // The homepage asks for a few; the Recommended page asks for more
+    const take = Number.isInteger(limit) && limit > 0 ? Math.min(limit, 50) : 10;
+
     // Everything already on the user's shelves is excluded
     const userBooks = await this.prisma.userBook.findMany({
       where: { userId },
@@ -710,6 +726,6 @@ export class BooksService {
     const matches = scored.filter((s) => s.score > 0).map((s) => s.book);
     const rest = scored.filter((s) => s.score === 0).map((s) => s.book);
     // Same author/genre first, then top up with other unread books
-    return [...matches, ...rest].slice(0, 10);
+    return [...matches, ...rest].slice(0, take);
   }
 }

@@ -187,10 +187,74 @@ export class UsersService {
     }));
   }
 
+  // People search for the navbar. Only name and username are searched and no
+  // email is ever returned; only verified accounts (the ones that can sign in)
+  // are listed.
+  async searchUsers(userId: string, query: string, limit = 6) {
+    const q = query?.trim();
+    if (!q || q.length < 2) return [];
+
+    const users = await this.prisma.user.findMany({
+      where: {
+        id: { not: userId },
+        isVerified: true,
+        OR: [
+          { name: { contains: q, mode: 'insensitive' } },
+          { username: { contains: q, mode: 'insensitive' } },
+        ],
+      },
+      orderBy: [{ name: 'asc' }, { username: 'asc' }],
+      take: limit,
+      select: {
+        id: true,
+        name: true,
+        username: true,
+        _count: {
+          select: { userBooks: { where: { status: ReadingStatus.READ } } },
+        },
+      },
+    });
+    if (users.length === 0) return [];
+
+    // Follows run from sender (the follower) to receiver (the followed)
+    const ids = users.map((u) => u.id);
+    const links = await this.prisma.friendship.findMany({
+      where: {
+        status: 'ACCEPTED',
+        OR: [
+          { senderId: userId, receiverId: { in: ids } },
+          { receiverId: userId, senderId: { in: ids } },
+        ],
+      },
+      select: { senderId: true, receiverId: true },
+    });
+    const following = new Set(
+      links.filter((l) => l.senderId === userId).map((l) => l.receiverId),
+    );
+    const followers = new Set(
+      links.filter((l) => l.receiverId === userId).map((l) => l.senderId),
+    );
+
+    return users.map((u) => ({
+      id: u.id,
+      name: u.name || u.username || 'Reader',
+      username: u.username,
+      booksRead: u._count.userBooks,
+      isFollowing: following.has(u.id),
+      followsYou: followers.has(u.id),
+    }));
+  }
+
   async followUser(followerId: string, targetId: string) {
     if (followerId === targetId) {
       throw new BadRequestException('You cannot follow yourself');
     }
+
+    const target = await this.prisma.user.findUnique({
+      where: { id: targetId },
+      select: { id: true },
+    });
+    if (!target) throw new NotFoundException('User not found');
 
     const alreadyFollowing = await this.prisma.friendship.findUnique({
       where: {
@@ -226,6 +290,8 @@ export class UsersService {
         actorName:
           follower?.name || follower?.username || follower?.email || 'Someone',
         action: 'started following you',
+        // Follow / unfollow / follow again shouldn't spam the other person
+        dedupeMinutes: 60,
       });
     }
 
@@ -267,15 +333,13 @@ export class UsersService {
     };
   }
 
+  // The reader's pinned favorites, newest first. They are chosen explicitly
+  // (see addFavoriteBook), not guessed from what was read.
   async getFavoriteBooks(userId: string) {
-    const favorites = await this.prisma.userBook.findMany({
-      where: {
-        userId,
-        status: 'READ',
-      },
+    const favorites = await this.prisma.favoriteBook.findMany({
+      where: { userId },
       include: { book: true },
-      take: 4,
-      orderBy: { updatedAt: 'desc' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
     });
 
     return favorites.map((fav) => ({
@@ -283,8 +347,34 @@ export class UsersService {
       title: fav.book.title,
       author: fav.book.author,
       coverUrl: fav.book.coverImage,
+      genre: fav.book.genre,
       coverGradient: 'from-[#8B4513] to-[#5C2E0B]',
     }));
+  }
+
+  async addFavoriteBook(userId: string, bookId: string) {
+    if (typeof bookId !== 'string' || !bookId.trim()) {
+      throw new BadRequestException('bookId is required');
+    }
+    const book = await this.prisma.book.findUnique({
+      where: { id: bookId },
+      select: { id: true },
+    });
+    if (!book) throw new NotFoundException('Book not found');
+
+    // Adding the same book twice is not an error
+    await this.prisma.favoriteBook.upsert({
+      where: { userId_bookId: { userId, bookId } },
+      update: {},
+      create: { userId, bookId },
+    });
+    return { success: true };
+  }
+
+  async removeFavoriteBook(userId: string, bookId: string) {
+    // Removing a book that isn't a favorite is not an error either
+    await this.prisma.favoriteBook.deleteMany({ where: { userId, bookId } });
+    return { success: true };
   }
 
   async getUserDiary(userId: string) {

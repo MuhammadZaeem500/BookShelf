@@ -8,6 +8,7 @@ import {
   UseGuards,
   Request,
   Query,
+  Delete,
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { UsersService } from './users.service';
@@ -56,6 +57,12 @@ export class UsersController {
     return this.usersService.getWeeklyStats(userId);
   }
 
+  @Get('search')
+  searchUsers(@Request() req: any, @Query('q') query?: string) {
+    const userId = this.extractUserId(req);
+    return this.usersService.searchUsers(userId, query ?? '');
+  }
+
   @Get('suggestions')
   getSuggestions(@Request() req: any) {
     const userId = this.extractUserId(req);
@@ -91,6 +98,24 @@ export class UsersController {
   async getFavoriteBooks(@Request() req: any) {
     const userId = this.extractUserId(req);
     return this.usersService.getFavoriteBooks(userId);
+  }
+
+  @Post('me/favorites')
+  async addFavoriteBook(
+    @Request() req: any,
+    @Body('bookId') bookId: string,
+  ) {
+    const userId = this.extractUserId(req);
+    return this.usersService.addFavoriteBook(userId, bookId);
+  }
+
+  @Delete('me/favorites/:bookId')
+  async removeFavoriteBook(
+    @Request() req: any,
+    @Param('bookId') bookId: string,
+  ) {
+    const userId = this.extractUserId(req);
+    return this.usersService.removeFavoriteBook(userId, bookId);
   }
 
   @Get('me/diary')

@@ -134,8 +134,12 @@ export class BooksController {
   }
   @Get('recommended')
   @UseGuards(JwtAuthGuard)
-  async getRecommendedBooks(@Req() req: any) {
+  async getRecommendedBooks(@Req() req: any, @Query('limit') limit?: string) {
     const userId = req.user.sub || req.user.id;
-    return this.booksService.getRecommendedBooks(userId);
+    const parsed = limit ? parseInt(limit, 10) : 10;
+    return this.booksService.getRecommendedBooks(
+      userId,
+      Number.isInteger(parsed) && parsed > 0 ? parsed : 10,
+    );
   }
 }
