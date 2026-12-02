@@ -41,6 +41,7 @@ export interface ActivityItem {
     rating?: number;
     review?: string;
     friendId?: string;
+    coverImage?: string;
   };
   createdAt: string;
   user: ActivityUser;

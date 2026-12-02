@@ -138,7 +138,8 @@ export interface BookGridItem {
   id: string;
   title: string;
   author: string;
-  coverGradient: string;
+  coverGradient?: string;
+  coverUrl?: string | null;
 }
 
 export interface LoggedBook {
@@ -162,5 +163,6 @@ export interface RecentReadingItem {
   author: string;
   rating: number;
   dateLabel: string;
-  coverGradient: string;
+  coverGradient?: string;
+  coverUrl?: string | null;
 }

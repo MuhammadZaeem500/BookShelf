@@ -128,10 +128,11 @@ export interface ReadingStats {
 
 export interface NotificationItem {
   id: string;
-  type: "like" | "follow" | "read";
+  type: "like" | "follow" | "read" | "reading" | "review" | "friend" | "security";
   user: string;
   action: string;
   target?: string;
   time: string;
+  createdAt?: string;
   unread: boolean;
 }

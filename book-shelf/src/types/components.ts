@@ -48,7 +48,7 @@ export interface RecommendedBookProps {
   title: string;
   author: string;
   rating: number;
-  coverBg: string;
+  coverImage?: string | null;
   onAdd?: () => void;
 }
 
@@ -102,7 +102,7 @@ export interface FriendActivityProps {
   bookTitle: string;
   rating?: number;
   timeAgo: string;
-  coverBg: string;
+  coverImage?: string | null;
 }
 
 // Search & Filter Components

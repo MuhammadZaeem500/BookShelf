@@ -90,7 +90,11 @@ export {
 } from "./activities";
 
 // Search
-export { type SearchBookResult } from "./search";
+export {
+  type BookSuggestion,
+  type LibraryBookResult,
+  type SearchBookResult,
+} from "./search";
 
 // Component Props
 export {

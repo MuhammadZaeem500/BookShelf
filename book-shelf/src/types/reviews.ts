@@ -50,8 +50,11 @@ export interface DiaryGroupItem {
     author: string;
     rating: number;
     pages: number;
+    bookId?: string;
+    review?: string;
     hasReview: boolean;
-    coverGradient: string;
+    coverGradient?: string;
+    coverUrl?: string | null;
   }>;
 }
 
@@ -62,5 +65,6 @@ export interface ReviewItem {
   rating: number;
   dateLabel: string;
   reviewText: string;
-  coverGradient: string;
+  coverGradient?: string;
+  coverUrl?: string | null;
 }
