@@ -89,6 +89,9 @@
     "transform": {
       "^.+\\.(t|j)s$": "ts-jest"
     },
+    "transformIgnorePatterns": [
+      "/node_modules/(?!(@nestjs/bullmq|bullmq|@nestjs/jwt|jose)/)"
+    ],
     "collectCoverageFrom": [
       "**/*.(t|j)s"
     ],

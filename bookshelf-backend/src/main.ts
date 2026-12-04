@@ -8,6 +8,7 @@ async function bootstrap() {
     'https://booksshelf.me',
     'https://www.booksshelf.me',
     process.env.FRONTEND_URL,
+    'http://localhost',
     'http://localhost:3000',
     'http://localhost:3001',
   ].filter(Boolean);
@@ -22,12 +23,17 @@ async function bootstrap() {
     },
     credentials: true,
   });
-process.on('unhandledRejection', (err) => console.error('unhandledRejection:', err));
-process.on('uncaughtException', (err) => console.error('uncaughtException:', err));
-process.on('exit', (code) => console.log('process exit code:', code));
 
-const port = process.env.PORT || 3000;
-console.log('Starting listener on port:', port);
-await app.listen(port);
+  process.on('unhandledRejection', (err) =>
+    console.error('unhandledRejection:', err),
+  );
+  process.on('uncaughtException', (err) =>
+    console.error('uncaughtException:', err),
+  );
+  process.on('exit', (code) => console.log('process exit code:', code));
+
+  const port = process.env.PORT || 3000;
+  console.log('Starting listener on port:', port);
+  await app.listen(port);
 }
 bootstrap();
