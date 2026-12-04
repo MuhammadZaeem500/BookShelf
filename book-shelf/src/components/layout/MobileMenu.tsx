@@ -99,7 +99,7 @@ export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
 
   return createPortal(
     <div
-      className="sheet-backdrop fixed inset-0 z-[100] bg-black/50 backdrop-blur-xs lg:hidden"
+      className="sheet-backdrop fixed inset-0 z-[100] bg-scrim/40 backdrop-blur-xs lg:hidden"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -109,11 +109,11 @@ export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
         role="dialog"
         aria-modal="true"
         aria-label="Menu"
-        className="drawer-in flex h-full w-[85vw] max-w-xs flex-col bg-canvas pb-[env(safe-area-inset-bottom)] shadow-2xl"
+        className="liquid-glass drawer-in flex h-full w-[85vw] max-w-xs flex-col bg-canvas pb-[env(safe-area-inset-bottom)] shadow-2xl"
       >
         <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
           <span className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-white shadow-sm">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-on-accent shadow-sm">
               <BookMarked className="h-5 w-5" />
             </span>
             <span className="font-serif text-xl font-semibold tracking-tight text-ink">
@@ -166,7 +166,7 @@ export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
             Settings
           </Link>
           <div className="flex items-center gap-3 px-4 py-2">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-white">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-on-accent">
               {initials}
             </span>
             <span className="min-w-0 truncate text-sm font-semibold text-ink">

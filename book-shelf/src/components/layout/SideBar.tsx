@@ -30,7 +30,7 @@ export default function Sidebar() {
           only the current tab shows its name, so eight tabs still fit. */}
       <nav
         aria-label="Primary"
-        className="fixed inset-x-0 bottom-0 z-40 flex items-stretch justify-around border-t border-line bg-surface/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
+        className="liquid-glass-bar fixed inset-x-0 bottom-0 z-40 flex items-stretch justify-around border-t border-line bg-surface/95 px-1 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden"
       >
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -43,21 +43,16 @@ export default function Sidebar() {
               title={item.label}
               aria-label={item.label}
               aria-current={isActive ? "page" : undefined}
-              className={`relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-start gap-0.5 rounded-xl px-0.5 pb-1.5 pt-2.5 transition-colors ${
-                isActive ? "text-accent" : "text-muted hover:text-ink"
+              className={`relative flex min-h-[44px] min-w-[44px] flex-1 items-center justify-center rounded-xl p-2 transition-colors ${
+                isActive
+                  ? "bg-accent/10 text-accent liquid-glass-active"
+                  : "text-muted hover:text-ink"
               }`}
             >
               {isActive && (
                 <span className="absolute top-0 h-0.5 w-8 rounded-full bg-accent" />
               )}
               <Icon className="h-5 w-5 shrink-0" />
-              <span
-                className={`whitespace-nowrap text-xs font-medium ${
-                  isActive ? "block" : "hidden min-[540px]:block"
-                }`}
-              >
-                {item.shortLabel}
-              </span>
             </Link>
           );
         })}
@@ -76,19 +71,35 @@ export default function Sidebar() {
                   key={item.label}
                   href={item.href}
                   aria-current={isActive ? "page" : undefined}
-                  className={`flex min-h-11 items-center justify-between rounded-xl px-4 py-2.5 text-sm font-medium transition-colors ${
+                  className={`flex min-h-11 items-center justify-between rounded-xl py-2.5 text-sm font-medium transition-colors ${
+                    item.href === "/recommended-for-you" ? "px-3" : "px-4"
+                  } ${
                     isActive
-                      ? "bg-subtle text-accent"
+                      ? "bg-accent/10 text-accent liquid-glass-active"
                       : "text-ink-soft hover:bg-subtle hover:text-ink"
                   }`}
                 >
-                  <div className="flex items-center gap-3.5">
+                  <div
+                    className={`flex min-w-0 items-center ${
+                      item.href === "/recommended-for-you"
+                        ? "flex-1 gap-2"
+                        : "gap-3.5"
+                    }`}
+                  >
                     <Icon
                       className={`h-5 w-5 ${
                         isActive ? "text-accent" : "text-muted"
                       }`}
                     />
-                    <span>{item.label}</span>
+                    <span
+                      className={
+                        item.href === "/recommended-for-you"
+                          ? "whitespace-nowrap"
+                          : undefined
+                      }
+                    >
+                      {item.label}
+                    </span>
                   </div>
 
                   {isActive && (
@@ -103,8 +114,11 @@ export default function Sidebar() {
         {/* User Card */}
         <div className="space-y-3 border-t border-line p-4">
           <div className="flex items-center gap-3 px-2 pt-2">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-white shadow-sm">
-              {initials}
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent text-sm font-semibold text-on-accent shadow-sm">
+              {user?.avatarUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={user.avatarUrl} alt="" className="h-full w-full object-cover" />
+              ) : initials}
             </div>
             <div className="flex min-w-0 flex-col">
               <span className="truncate text-sm font-semibold text-ink">

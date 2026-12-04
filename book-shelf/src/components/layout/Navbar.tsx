@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Bell, BookMarked, Moon, Settings, Sun } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -16,6 +16,11 @@ export default function Navbar() {
   const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
 
   const userName = user?.name || user?.email?.split("@")[0] || "Book Reader";
   const userEmail = user?.email || "";
@@ -29,8 +34,6 @@ export default function Navbar() {
       .slice(0, 2) || "U";
 
   const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
   const isDark = mounted && resolvedTheme === "dark";
 
   const handleSignOut = () => {
@@ -44,20 +47,20 @@ export default function Navbar() {
           header itself would trap the fixed modals and panels inside it. */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-canvas/85 backdrop-blur-md"
+        className="liquid-glass-bar absolute inset-0 -z-10 bg-canvas/90 backdrop-blur-md"
       />
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 md:px-8">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-2 px-2 py-2.5 sm:px-4 md:px-8">
         {/* Brand */}
         <div className="order-1 flex shrink-0 items-center">
           <Link
             href="/"
             aria-label="Bookshelf home"
-            className="flex items-center gap-2.5 rounded-xl"
+            className="flex min-w-0 items-center gap-1.5 rounded-xl sm:gap-2.5"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-white shadow-sm">
-              <BookMarked className="h-5 w-5" />
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-accent text-on-accent shadow-sm sm:h-9 sm:w-9">
+              <BookMarked className="h-4 w-4 sm:h-5 sm:w-5" />
             </span>
-            <span className="font-serif text-xl font-semibold tracking-tight text-ink">
+            <span className="truncate font-serif text-base font-semibold tracking-tight text-ink sm:text-xl">
               Bookshelf
             </span>
           </Link>
@@ -70,11 +73,11 @@ export default function Navbar() {
         </div>
 
         {/* Actions: one row for every screen size */}
-        <div className="order-2 ml-auto flex shrink-0 items-center gap-1.5 sm:order-3 sm:gap-2">
+        <div className="liquid-glass order-2 ml-auto flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-1 sm:gap-2 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none">
           <button
             type="button"
             onClick={() => setTheme(isDark ? "light" : "dark")}
-            className="btn btn-ghost"
+            className="btn btn-ghost h-9 w-9 shrink-0 p-0"
             aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
           >
             {isDark ? (
@@ -86,7 +89,7 @@ export default function Navbar() {
 
           <Link
             href="/settings"
-            className="btn btn-ghost"
+            className="btn btn-ghost h-9 w-9 shrink-0 p-0"
             aria-label="Settings"
           >
             <Settings className="h-5 w-5" />
@@ -96,7 +99,7 @@ export default function Navbar() {
             <button
               type="button"
               onClick={() => setIsNotificationOpen((prev) => !prev)}
-              className="btn btn-ghost relative"
+              className="btn btn-ghost relative h-9 w-9 shrink-0 p-0"
               aria-label={
                 unreadCount > 0
                   ? `Notifications, ${unreadCount} unread`
@@ -121,9 +124,12 @@ export default function Navbar() {
             type="button"
             onClick={() => setIsAvatarModalOpen(true)}
             aria-label="Open account menu"
-            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-accent text-sm font-semibold text-white shadow-sm ring-2 ring-line transition-opacity hover:opacity-90"
+            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-accent text-[11px] font-semibold text-on-accent shadow-sm ring-2 ring-line transition-opacity hover:opacity-90 sm:h-9 sm:w-9 sm:text-sm"
           >
-            {initials}
+            {user?.avatarUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={user.avatarUrl} alt="" className="h-full w-full object-cover" />
+            ) : mounted ? initials : "U"}
           </button>
         </div>
       </div>
