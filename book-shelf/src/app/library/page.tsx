@@ -222,7 +222,7 @@ export default function MyLibrary() {
                       </div>
 
                       {book.review ? (
-                        <p className="text-sm italic text-[#524B45] leading-relaxed pt-1 max-w-2xl break-words">
+                        <p className="text-sm italic text-[#524B45] leading-relaxed pt-1 max-w-2xl wrap-break-word">
                           &ldquo;{book.review}&rdquo;
                         </p>
                       ) : (

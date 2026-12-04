@@ -218,7 +218,7 @@ export default function Home() {
   const displayedRecommendations = recommendedBooks.slice(0, 4);
 
   return (
-    <div className="p-6 space-y-8 max-w-auto mx-auto bg-[#FAF7F2] dark:bg-[#141211] relative">
+    <div className="p-6 space-y-8 max-w-auto mx-auto relative">
       {/* 1. Continue Reading Section / Add Trigger */}
       {currentlyReading ? (
         <ContinueReadingCard

@@ -144,6 +144,86 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* A static, CSS-drawn sunset is the universal fallback. Capable desktop
+   browsers animate only compositor-friendly transform and opacity properties;
+   there is no JS scroll handler, image decode, or per-frame layout read. */
+.sunset-scroll-art {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+  opacity: 0.65;
+}
+.sunset-scroll-art::before {
+  position: absolute;
+  top: -16rem;
+  right: -12rem;
+  width: min(72vw, 44rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--accent) 15%, transparent) 0%,
+    color-mix(in srgb, #E7A66F 12%, transparent) 44%,
+    transparent 72%
+  );
+  content: "";
+}
+.sunset-scroll-sun {
+  position: absolute;
+  top: 12vh;
+  right: clamp(1.5rem, 13vw, 13rem);
+  display: block;
+  width: clamp(12rem, 29vw, 25rem);
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+  border-radius: 50%;
+  background: linear-gradient(155deg, #F3C58E 4%, #E7A66F 46%, #C85A2B 100%);
+  opacity: 0.36;
+  transform: translate3d(0, 0, 0);
+}
+.sunset-scroll-art::after {
+  position: absolute;
+  top: 50vh;
+  right: 0;
+  width: min(58vw, 48rem);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0.12;
+  content: "";
+}
+
+/* Phones keep the composed still scene, avoiding scroll-linked work. */
+@media (max-width: 767px), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .sunset-scroll-sun {
+    animation: none !important;
+    will-change: auto;
+  }
+}
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) and
+  (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .sunset-scroll-sun {
+      will-change: transform;
+      animation: sunset-scroll linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0% 100%;
+    }
+  }
+}
+@keyframes sunset-scroll {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.36;
+  }
+  to {
+    transform: translate3d(0, 42vh, 0) scale(0.78);
+    opacity: 0.18;
+  }
+}
+
 /* Base layer, so Tailwind utilities such as tracking-tight can override it */
 @layer base {
   h1,

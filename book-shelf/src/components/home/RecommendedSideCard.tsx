@@ -96,7 +96,7 @@ export default function RecommendedSideCard() {
         <ul aria-busy="true" aria-label="Loading recommendations" className="space-y-3">
           {Array.from({ length: 3 }).map((_, i) => (
             <li key={i} className="flex items-center gap-3">
-              <div className="skeleton aspect-[2/3] w-10 shrink-0" />
+              <div className="skeleton aspect-2/3 w-10 shrink-0" />
               <div className="flex-1 space-y-2">
                 <div className="skeleton h-4 w-3/4" />
                 <div className="skeleton h-3 w-1/2" />
