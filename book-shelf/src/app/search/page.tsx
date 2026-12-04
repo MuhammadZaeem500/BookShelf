@@ -134,7 +134,7 @@ export default function BookFinder() {
   }, [titleQuery, authorQuery, selectedAuthor, selectedGenre, fromYear, selectedLanguage, isbnQuery]);
 
   return (
-    <div className="mx-auto w-full max-w-4xl min-w-0 space-y-6 bg-canvas p-4 text-ink sm:p-6">
+    <div className="mx-auto w-full max-w-4xl min-w-0 space-y-6 p-4 text-ink sm:p-6 dark:bg-canvas">
       <div className="space-y-1">
         <h1 className="font-serif text-2xl font-semibold tracking-tight md:text-3xl">
           Find your next book

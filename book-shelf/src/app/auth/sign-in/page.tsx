@@ -77,7 +77,7 @@ export default function SignInPage() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-canvas dark:bg-canvas flex items-center justify-center p-4 sm:p-6 lg:p-8 text-ink dark:text-ink">
+    <div className="min-h-screen w-full dark:bg-canvas flex items-center justify-center p-4 sm:p-6 lg:p-8 text-ink dark:text-ink">
       <div className="w-full max-w-md space-y-6">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-accent flex items-center justify-center text-on-accent shadow-xs">

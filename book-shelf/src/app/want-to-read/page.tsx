@@ -47,7 +47,7 @@ export default function WantToReadPage() {
     setBooks((prev) => prev.filter((book) => book.id !== bookId));
 
   return (
-    <div className="w-full max-w-4xl mx-auto p-4 sm:p-6 space-y-6 text-ink dark:text-ink bg-canvas dark:bg-canvas">
+    <div className="w-full max-w-4xl mx-auto p-4 sm:p-6 space-y-6 text-ink dark:text-ink dark:bg-canvas">
       <div className="space-y-1">
         <div className="flex items-center gap-2.5">
           <Bookmark className="w-6 h-6 text-accent" />

@@ -29,7 +29,7 @@ export default function ClientLayout({
       <div
         className="relative isolate flex min-h-dvh flex-col overflow-x-clip bg-canvas font-sans text-ink antialiased transition-colors duration-200"
       >
-        {!isAuthPage && <SunsetScrollEffect />}
+        <SunsetScrollEffect />
         {!isAuthPage && <Navbar />}
 
         <div className="relative z-10 mx-auto flex w-full max-w-8xl flex-1">
@@ -40,7 +40,7 @@ export default function ClientLayout({
           </main>
 
           {!isAuthPage && (
-            <div className="bg-canvas transition-colors">
+            <div className="transition-colors">
               <RightSidebar />
             </div>
           )}

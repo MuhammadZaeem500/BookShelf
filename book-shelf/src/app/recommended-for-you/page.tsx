@@ -38,7 +38,7 @@ export default function RecommendedPage() {
   }, [loadBooks]);
 
   return (
-    <div className="w-full max-w-4xl mx-auto p-4 sm:p-6 space-y-6 text-ink dark:text-ink bg-canvas dark:bg-canvas">
+    <div className="w-full max-w-4xl mx-auto p-4 sm:p-6 space-y-6 text-ink dark:text-ink dark:bg-canvas">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="space-y-1">
           <h1 className="font-serif text-3xl sm:text-4xl font-bold text-ink dark:text-ink">
