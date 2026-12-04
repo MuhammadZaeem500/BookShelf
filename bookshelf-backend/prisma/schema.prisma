@@ -27,6 +27,7 @@ model User {
   username  String?  @unique
   bio       String?
   location  String?
+  avatarUrl String?  @db.Text
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   isVerified       Boolean  @default(false)
