@@ -4,6 +4,7 @@
  */
 
 import { apiClient } from "./apiClient";
+import type { User } from "@/src/types";
 
 interface PrivacySettings {
   publicProfile: boolean;
@@ -130,7 +131,7 @@ class SettingsService {
     username?: string;
     bio?: string;
     email?: string;
-  }): Promise<any> {
+  }): Promise<User> {
     return apiClient.patch("/users/me", {
       body: JSON.stringify(data),
     });
@@ -142,7 +143,7 @@ class SettingsService {
   async changePassword(
     currentPassword: string,
     newPassword: string
-  ): Promise<any> {
+  ): Promise<{ message: string }> {
     return apiClient.post("/auth/change-password", {
       body: JSON.stringify({ currentPassword, newPassword }),
     });

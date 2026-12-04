@@ -7,17 +7,23 @@ import { LIBRARY_UPDATED_EVENT } from "@/src/app/lib/events";
 import ReviewModal from "@/src/components/library/ReviewModal";
 import EntryMenu from "@/src/components/library/EntryMenu";
 import { useToast } from "@/src/components/ui/Toast";
+import type { DiaryGroupItem } from "@/src/types";
+
+interface BookToDelete {
+  bookId: string;
+  title: string;
+}
 
 export default function MyLibrary() {
   const toast = useToast();
   const [selectedMonth, setSelectedMonth] = useState<string>("All");
-  const [libraryGroups, setLibraryGroups] = useState<any[]>([]);
+  const [libraryGroups, setLibraryGroups] = useState<DiaryGroupItem[]>([]);
   const [availableMonths, setAvailableMonths] = useState<string[]>([]);
   const [totalBooksRead, setTotalBooksRead] = useState<number>(0);
   const [loading, setLoading] = useState<boolean>(true);
 
-  const [editingBook, setEditingBook] = useState<any | null>(null);
-  const [deletingBook, setDeletingBook] = useState<any | null>(null);
+  const [editingBook, setEditingBook] = useState<DiaryGroupItem["books"][0] | null>(null);
+  const [deletingBook, setDeletingBook] = useState<BookToDelete | null>(null);
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
@@ -32,8 +38,12 @@ export default function MyLibrary() {
       });
       setDeletingBook(null);
       await loadLibraryData();
-    } catch (err: any) {
-      setDeleteError(err?.message || "Could not delete this entry.");
+    } catch (err: unknown) {
+      const message =
+        err && typeof err === "object" && "message" in err
+          ? (err as { message: string }).message
+          : "Could not delete this entry.";
+      setDeleteError(message);
     } finally {
       setIsDeleting(false);
     }
@@ -42,7 +52,7 @@ export default function MyLibrary() {
   const loadLibraryData = async () => {
     try {
       setLoading(true);
-      const response = await fetchApi<any[]>("/users/me/diary");
+      const response = await fetchApi<DiaryGroupItem[]>("/users/me/diary");
       const diaryGroups = Array.isArray(response) ? response : [];
 
       let count = 0;
@@ -66,7 +76,7 @@ export default function MyLibrary() {
           : diaryGroups.filter((group) => group.dateLabel === selectedMonth);
 
       setLibraryGroups(filteredGroups);
-    } catch (err) {
+    } catch (err: unknown) {
       console.error("Failed to fetch library data:", err);
       setLibraryGroups([]);
     } finally {
@@ -81,6 +91,7 @@ export default function MyLibrary() {
     window.addEventListener(LIBRARY_UPDATED_EVENT, loadLibraryData);
     return () =>
       window.removeEventListener(LIBRARY_UPDATED_EVENT, loadLibraryData);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedMonth]);
 
   return (
@@ -151,7 +162,7 @@ export default function MyLibrary() {
               </div>
 
               <div className="space-y-6">
-                {group.books?.map((book: any, bookIndex: number) => (
+                {group.books?.map((book: DiaryGroupItem["books"][0], bookIndex: number) => (
                   <div
                     key={book.id || bookIndex}
                     className="flex items-start gap-4 sm:gap-6 group"
@@ -184,7 +195,10 @@ export default function MyLibrary() {
                           onEdit={() => setEditingBook(book)}
                           onDelete={() => {
                             setDeleteError(null);
-                            setDeletingBook(book);
+                            const targetId = book.bookId ?? book.id;
+                            if (targetId) {
+                              setDeletingBook({ bookId: targetId, title: book.title });
+                            }
                           }}
                         />
                       </div>

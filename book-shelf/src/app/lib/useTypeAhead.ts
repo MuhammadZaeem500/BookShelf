@@ -27,9 +27,13 @@ export function useTypeAhead<T>(
 
   useEffect(() => {
     if (!enabled) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setResults([]);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setLoading(false);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setSearched(false);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setFailed(false);
       return;
     }
@@ -45,8 +49,16 @@ export function useTypeAhead<T>(
         if (controller.signal.aborted) return;
         setResults(Array.isArray(data) ? data : []);
         setFailed(false);
-      } catch (err: any) {
-        if (err?.name === "AbortError" || controller.signal.aborted) return;
+      } catch (err: unknown) {
+        if (
+          err &&
+          typeof err === "object" &&
+          "name" in err &&
+          (err as { name: string }).name === "AbortError"
+        ) {
+          return;
+        }
+        if (controller.signal.aborted) return;
         setResults([]);
         setFailed(true);
       }

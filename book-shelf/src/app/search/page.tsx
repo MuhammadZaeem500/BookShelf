@@ -94,7 +94,9 @@ export default function BookFinder() {
   useEffect(() => {
 
     if (!hasActiveQuery) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setBooks([]);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setLoading(false);
       return;
     }

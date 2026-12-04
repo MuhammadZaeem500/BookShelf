@@ -15,6 +15,7 @@ import {
   type Notification,
   type UpdateProfileRequest,
 } from "@/types/users";
+import type { DiaryEntry, Review } from "@/types/reviews";
 
 class UsersService {
   /**
@@ -98,14 +99,14 @@ class UsersService {
   /**
    * Get user diary (reviews)
    */
-  async getUserDiary(): Promise<any[]> {
+  async getUserDiary(): Promise<DiaryEntry[]> {
     return apiClient.get("/users/me/diary");
   }
 
   /**
    * Get user reviews
    */
-  async getUserReviews(): Promise<any[]> {
+  async getUserReviews(): Promise<Review[]> {
     return apiClient.get("/users/me/reviews");
   }
 
@@ -117,7 +118,7 @@ class UsersService {
     status: ReadingStatus,
     pagesRead?: number
   ): Promise<Book> {
-    const body: any = { status };
+    const body: { status: ReadingStatus; pagesRead?: number } = { status };
     if (pagesRead !== undefined) {
       body.pagesRead = pagesRead;
     }

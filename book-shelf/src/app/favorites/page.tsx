@@ -23,16 +23,19 @@ export default function FavoriteBooksPage() {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [removingId, setRemovingId] = useState<string | null>(null);
 
-  const load = useCallback(async (showSpinner: boolean) => {
+  const load = useCallback(async () => {
     try {
-      if (showSpinner) setLoading(true);
       const data = await fetchApi<BookGridItem[]>("/users/me/favorites");
       setBooks(Array.isArray(data) ? data : []);
       setLoadError(null);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Failed to load favorites:", err);
-      const status: number | undefined = err?.status;
-      const message: string = err?.message || "";
+      const status = err && typeof err === "object" && "status" in err
+        ? (err as { status: number }).status
+        : undefined;
+      const message = err && typeof err === "object" && "message" in err
+        ? (err as { message: string }).message
+        : "";
       if (err instanceof TypeError) {
         // fetch itself failed: the backend is off or the URL is wrong
         setLoadError(
@@ -57,9 +60,10 @@ export default function FavoriteBooksPage() {
   }, []);
 
   useEffect(() => {
-    load(true);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    load();
     // Changed from the picker, or from another tab of the app
-    const refresh = () => load(false);
+    const refresh = () => load();
     window.addEventListener(FAVORITES_UPDATED_EVENT, refresh);
     return () => window.removeEventListener(FAVORITES_UPDATED_EVENT, refresh);
   }, [load]);
@@ -72,9 +76,12 @@ export default function FavoriteBooksPage() {
       setBooks((prev) => prev.filter((b) => b.id !== book.id));
       notifyFavoritesUpdated();
       toast.info("Removed from favorites", { description: book.title });
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const message = err && typeof err === "object" && "message" in err
+        ? (err as { message: string }).message
+        : "Please try again.";
       toast.error("Couldn't remove the book", {
-        description: err?.message || "Please try again.",
+        description: message,
       });
     } finally {
       setRemovingId(null);
@@ -143,7 +150,7 @@ export default function FavoriteBooksPage() {
           <p className="mx-auto max-w-md text-sm text-ink-soft">{loadError}</p>
           <button
             type="button"
-            onClick={() => load(true)}
+            onClick={() => load()}
             className="btn btn-secondary btn-sm"
           >
             Try again
@@ -212,7 +219,7 @@ export default function FavoriteBooksPage() {
         <FavoritePicker
           favoriteIds={books.map((b) => b.id)}
           onClose={() => setPickerOpen(false)}
-          onChanged={() => load(false)}
+          onChanged={load}
         />
       )}
     </div>

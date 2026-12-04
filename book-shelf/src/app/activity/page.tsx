@@ -69,14 +69,13 @@ export default function ActivityPage() {
       }
     }
 
-    setActivities([]);
-    loadFeed(true);
-
     // Books started / logged or people followed from the search bar show up
     // here without a page refresh.
     const refresh = () => loadFeed(false);
     window.addEventListener(LIBRARY_UPDATED_EVENT, refresh);
     window.addEventListener(FOLLOWING_UPDATED_EVENT, refresh);
+    loadFeed(true);
+
     return () => {
       cancelled = true;
       window.removeEventListener(LIBRARY_UPDATED_EVENT, refresh);
@@ -91,7 +90,11 @@ export default function ActivityPage() {
       ? activities.filter((a) => !isFollowActivity(a.type))
       : activities;
 
-  const formatActionText = (type: string, isMy: boolean, metadata?: any) => {
+  const formatActionText = (
+    type: string,
+    isMy: boolean,
+    metadata?: ActivityItem["metadata"]
+  ) => {
     if (
       (type === "LOGGED_BOOK" || type === "LOGGED_BOOK_PAST") &&
       metadata?.actionText
@@ -180,7 +183,7 @@ export default function ActivityPage() {
             const author = item.metadata?.author || "Unknown Author";
             const rating = item.metadata?.rating;
             const review =
-              item.metadata?.review || (item.metadata as any)?.contentSnippet;
+              item.metadata?.review || item.metadata?.content || "";
             const coverImage = item.metadata?.coverImage;
             const readOn = formatReadDate(item.metadata?.readOn);
 

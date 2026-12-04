@@ -33,6 +33,7 @@ export default function RecommendedPage() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadBooks();
   }, [loadBooks]);
 

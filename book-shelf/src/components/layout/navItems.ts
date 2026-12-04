@@ -31,9 +31,9 @@ export const navItems: NavItem[] = [
     icon: Bookmark,
   },
   {
-    label: "Recommended",
+    label: "Recommended for You",
     shortLabel: "For You",
-    href: "/recommended",
+    href: "/recommended-for-you",
     icon: Sparkles,
   },
   {

@@ -40,6 +40,7 @@ export interface ActivityItem {
     author?: string;
     rating?: number;
     review?: string;
+    content?: string;
     friendId?: string;
     coverImage?: string;
     // "started reading" | "finished reading" | "added to want to read" |

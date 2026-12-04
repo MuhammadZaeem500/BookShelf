@@ -95,8 +95,11 @@ export default function EditProfilePage() {
       }
 
       router.push("/profile");
-    } catch (err: any) {
-      setError(err.message || "Failed to update profile. Please try again.");
+    } catch (err: unknown) {
+      const message = err && typeof err === "object" && "message" in err
+        ? (err as { message: string }).message
+        : "Failed to update profile. Please try again.";
+      setError(message);
     } finally {
       setLoading(false);
     }

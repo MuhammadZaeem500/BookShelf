@@ -57,6 +57,7 @@ export interface RecommendedBook {
   genre?: string | null;
   isbn?: string | null;
   pageCount?: number | null;
+  rating?: number;
 }
 
 export interface CurrentlyReading {

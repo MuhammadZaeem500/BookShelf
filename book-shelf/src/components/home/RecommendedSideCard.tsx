@@ -82,10 +82,10 @@ export default function RecommendedSideCard() {
           className="flex items-center gap-2 text-lg font-semibold tracking-tight text-ink"
         >
           <Sparkles className="h-4 w-4 text-accent" />
-          Recommended
+            
         </h3>
         <Link
-          href="/recommended"
+          href="/recommended-for-you"
           className="shrink-0 whitespace-nowrap text-sm font-semibold text-accent hover:underline"
         >
           See all →

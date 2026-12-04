@@ -16,6 +16,9 @@ import {
   PopularBook,
   ActivityApiResponse,
   FriendActivityProps,
+  CurrentlyReading,
+  RecommendedBook,
+  BookGridItem,
 } from "@/src/types";
 
 const avatarColors = [
@@ -27,17 +30,28 @@ const avatarColors = [
   "#9E2A2B",
 ];
 
+const formatTimeAgo = (dateString: string) => {
+  const diffInSeconds = Math.floor(
+    (new Date().getTime() - new Date(dateString).getTime()) / 1000,
+  );
+  if (diffInSeconds < 3600)
+    return `${Math.max(1, Math.floor(diffInSeconds / 60))}m ago`;
+  if (diffInSeconds < 86400)
+    return `${Math.floor(diffInSeconds / 3600)}h ago`;
+  return `${Math.floor(diffInSeconds / 86400)}d ago`;
+};
+
 export default function Home() {
   const toast = useToast();
-  const [currentlyReading, setCurrentlyReading] = useState<any>(null);
+  const [currentlyReading, setCurrentlyReading] = useState<CurrentlyReading | null>(null);
   const [popularBooks, setPopularBooks] = useState<PopularBook[]>([]);
-  const [recommendedBooks, setRecommendedBooks] = useState<any[]>([]);
-  const [friendsActivity, setFriendsActivity] = useState<any[]>([]);
+  const [recommendedBooks, setRecommendedBooks] = useState<RecommendedBook[]>([]);
+  const [friendsActivity, setFriendsActivity] = useState<FriendActivityProps[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
 
   // States for database books modal
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
-  const [databaseBooks, setDatabaseBooks] = useState<any[]>([]);
+  const [databaseBooks, setDatabaseBooks] = useState<BookGridItem[]>([]);
   const [loadingBooks, setLoadingBooks] = useState<boolean>(false);
 
   const loadDashboardData = async () => {
@@ -46,10 +60,10 @@ export default function Home() {
 
       const [readingRes, popularRes, activityRes, recommendedRes] =
         await Promise.allSettled([
-          fetchApi<any>("/users/me/currently-reading"),
+          fetchApi<CurrentlyReading>("/users/me/currently-reading"),
           fetchApi<PopularBook[]>("/reviews/popular?limit=8"),
           fetchApi<ActivityApiResponse>("/activities?limit=10&page=1"),
-          fetchApi<any[]>("/books/recommended"),
+          fetchApi<RecommendedBook[]>("/books/recommended"),
         ]);
 
       if (readingRes.status === "fulfilled" && readingRes.value) {
@@ -121,6 +135,7 @@ export default function Home() {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadDashboardData();
 
     // A book was started / logged, or someone was followed, from the search bar
@@ -131,17 +146,6 @@ export default function Home() {
       window.removeEventListener(FOLLOWING_UPDATED_EVENT, loadDashboardData);
     };
   }, []);
-
-  const formatTimeAgo = (dateString: string) => {
-    const diffInSeconds = Math.floor(
-      (new Date().getTime() - new Date(dateString).getTime()) / 1000,
-    );
-    if (diffInSeconds < 3600)
-      return `${Math.max(1, Math.floor(diffInSeconds / 60))}m ago`;
-    if (diffInSeconds < 86400)
-      return `${Math.floor(diffInSeconds / 3600)}h ago`;
-    return `${Math.floor(diffInSeconds / 86400)}d ago`;
-  };
 
   const handleAddRecommended = async (book: { id?: string; title: string }) => {
     if (!book.id) return;
@@ -157,10 +161,13 @@ export default function Home() {
         action: { label: "View list", href: "/want-to-read" },
       });
       loadDashboardData();
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Failed to add book:", err);
+      const message = err && typeof err === "object" && "message" in err
+        ? (err as { message: string }).message
+        : "Please try again.";
       toast.error("Couldn't add the book", {
-        description: err?.message || "Please try again.",
+        description: message,
       });
     }
   };
@@ -169,7 +176,7 @@ export default function Home() {
     setIsSearchOpen(true);
     try {
       setLoadingBooks(true);
-      const response = await fetchApi<any>("/books/search?limit=50");
+      const response = await fetchApi<BookGridItem[] | { data: BookGridItem[] }>("/books/search?limit=50");
       const booksList = Array.isArray(response)
         ? response
         : response?.data || [];
@@ -196,10 +203,13 @@ export default function Home() {
       toast.success("Now reading", { description: book.title });
       setIsSearchOpen(false);
       loadDashboardData();
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Failed to set active book:", err);
+      const message = err && typeof err === "object" && "message" in err
+        ? (err as { message: string }).message
+        : "Please try again.";
       toast.error("Couldn't start the book", {
-        description: err?.message || "Please try again.",
+        description: message,
       });
     }
   };
@@ -219,12 +229,9 @@ export default function Home() {
           title={currentlyReading.book?.title || "Currently Reading"}
           author={currentlyReading.book?.author || "Unknown Author"}
           description={
-            currentlyReading.book?.description || currentlyReading.book?.genre
-              ? `Genre: ${currentlyReading.book.genre}`
-              : "Keep up your reading momentum!"
+            currentlyReading.book?.description || "Keep up your reading momentum!"
           }
           coverImage={
-            currentlyReading.book?.coverImage ||
             currentlyReading.book?.coverUrl ||
             null
           }
@@ -284,9 +291,9 @@ export default function Home() {
                     className="pt-3 flex items-center justify-between gap-4"
                   >
                     <div className="flex items-center gap-3 overflow-hidden">
-                      {book.coverImage ? (
+                      {book.coverUrl ? (
                         <img
-                          src={book.coverImage}
+                          src={book.coverUrl}
                           alt={book.title}
                           className="w-10 h-14 object-cover rounded-md shrink-0"
                         />

@@ -22,29 +22,70 @@ interface PenguinApiResponse {
   page: number;
 }
 
+interface RawPenguinAuthor {
+  name?: string;
+}
+
+interface RawPenguinBook {
+  isbn?: string;
+  isbn13?: string;
+  title?: string;
+  author?: string;
+  authors?: RawPenguinAuthor[];
+  description?: string;
+  synopsis?: string;
+  cover_image_url?: string;
+  image_url?: string;
+  publisher?: string;
+  publication_date?: string;
+  pages?: number;
+  genre?: string;
+  category?: string;
+  language?: string;
+}
+
+interface RawPenguinSearchResponse {
+  results?: RawPenguinBook[];
+}
+
 // Cache to avoid excessive API calls
-const requestCache = new Map<string, { data: any; timestamp: number }>();
+const requestCache = new Map<string, { data: unknown; timestamp: number }>();
 const CACHE_DURATION = 1000 * 60 * 60; // 1 hour
 
-function getCacheKey(endpoint: string, params: Record<string, any>): string {
+function getCacheKey(endpoint: string, params: Record<string, unknown>): string {
   return `${endpoint}:${JSON.stringify(params)}`;
 }
 
-function getFromCache(key: string): any | null {
+function getFromCache(key: string): unknown | null {
   const cached = requestCache.get(key);
   if (!cached) return null;
-  
+
   const now = Date.now();
   if (now - cached.timestamp > CACHE_DURATION) {
     requestCache.delete(key);
     return null;
   }
-  
+
   return cached.data;
 }
 
-function setCache(key: string, data: any): void {
+function setCache(key: string, data: unknown): void {
   requestCache.set(key, { data, timestamp: Date.now() });
+}
+
+function mapRawPenguinBook(book: RawPenguinBook): PenguinBook {
+  return {
+    isbn: book.isbn || book.isbn13 || "",
+    title: book.title || "",
+    author: book.author || book.authors?.[0]?.name || "Unknown",
+    description: book.description || book.synopsis || "",
+    coverImage: book.cover_image_url || book.image_url || "",
+    publisher: book.publisher || "",
+    publicationDate: book.publication_date || "",
+    pageCount: book.pages || 0,
+    genre: book.genre || book.category || "",
+    language: book.language || "English",
+  };
 }
 
 export const penguinApiService = {
@@ -56,19 +97,19 @@ export const penguinApiService = {
     options: {
       limit?: number;
       offset?: number;
-      sort?: 'relevance' | 'publication_date' | 'title';
+      sort?: "relevance" | "publication_date" | "title";
     } = {}
   ): Promise<PenguinBook[]> {
-    const { limit = 20, offset = 0, sort = 'relevance' } = options;
+    const { limit = 20, offset = 0, sort = "relevance" } = options;
 
-    const cacheKey = getCacheKey('/search', { query, limit, offset, sort });
+    const cacheKey = getCacheKey("/search", { query, limit, offset, sort });
     const cached = getFromCache(cacheKey);
-    if (cached) return cached;
+    if (cached) return cached as PenguinBook[];
 
     try {
       const apiKey = process.env.NEXT_PUBLIC_PENGUIN_API_KEY;
       if (!apiKey) {
-        console.warn('Penguin API key not configured');
+        console.warn("Penguin API key not configured");
         return [];
       }
 
@@ -83,36 +124,27 @@ export const penguinApiService = {
       const response = await fetch(
         `https://api.penguin.co.uk/books/search?${params}`,
         {
-          method: 'GET',
+          method: "GET",
           headers: {
-            'Accept': 'application/json',
+            Accept: "application/json",
           },
         }
       );
 
       if (!response.ok) {
-        console.error('Penguin API error:', response.status);
+        console.error("Penguin API error:", response.status);
         return [];
       }
 
-      const data = await response.json();
-      const books = data.results?.map((book: any) => ({
-        isbn: book.isbn || book.isbn13 || '',
-        title: book.title || '',
-        author: book.author || book.authors?.[0]?.name || 'Unknown',
-        description: book.description || book.synopsis || '',
-        coverImage: book.cover_image_url || book.image_url || '',
-        publisher: book.publisher || '',
-        publicationDate: book.publication_date || '',
-        pageCount: book.pages || 0,
-        genre: book.genre || book.category || '',
-        language: book.language || 'English',
-      })) || [];
+      const data = (await response.json()) as RawPenguinSearchResponse;
+      const books: PenguinBook[] = Array.isArray(data.results)
+        ? data.results.map(mapRawPenguinBook)
+        : [];
 
       setCache(cacheKey, books);
       return books;
     } catch (error) {
-      console.error('Failed to fetch from Penguin API:', error);
+      console.error("Failed to fetch from Penguin API:", error);
       return [];
     }
   },
@@ -121,14 +153,14 @@ export const penguinApiService = {
    * Get book details by ISBN
    */
   async getBookByIsbn(isbn: string): Promise<PenguinBook | null> {
-    const cacheKey = getCacheKey('/isbn', { isbn });
+    const cacheKey = getCacheKey("/isbn", { isbn });
     const cached = getFromCache(cacheKey);
-    if (cached) return cached;
+    if (cached) return cached as PenguinBook;
 
     try {
       const apiKey = process.env.NEXT_PUBLIC_PENGUIN_API_KEY;
       if (!apiKey) {
-        console.warn('Penguin API key not configured');
+        console.warn("Penguin API key not configured");
         return null;
       }
 
@@ -140,33 +172,22 @@ export const penguinApiService = {
       const response = await fetch(
         `https://api.penguin.co.uk/books/isbn?${params}`,
         {
-          method: 'GET',
+          method: "GET",
           headers: {
-            'Accept': 'application/json',
+            Accept: "application/json",
           },
         }
       );
 
       if (!response.ok) return null;
 
-      const book = await response.json();
-      const result: PenguinBook = {
-        isbn: book.isbn || book.isbn13 || '',
-        title: book.title || '',
-        author: book.author || book.authors?.[0]?.name || 'Unknown',
-        description: book.description || book.synopsis || '',
-        coverImage: book.cover_image_url || book.image_url || '',
-        publisher: book.publisher || '',
-        publicationDate: book.publication_date || '',
-        pageCount: book.pages || 0,
-        genre: book.genre || book.category || '',
-        language: book.language || 'English',
-      };
+      const book = (await response.json()) as RawPenguinBook;
+      const result: PenguinBook = mapRawPenguinBook(book);
 
       setCache(cacheKey, result);
       return result;
     } catch (error) {
-      console.error('Failed to fetch book by ISBN:', error);
+      console.error("Failed to fetch book by ISBN:", error);
       return null;
     }
   },
@@ -180,14 +201,14 @@ export const penguinApiService = {
   ): Promise<PenguinBook[]> {
     const { limit = 20, offset = 0 } = options;
 
-    const cacheKey = getCacheKey('/genre', { genre, limit, offset });
+    const cacheKey = getCacheKey("/genre", { genre, limit, offset });
     const cached = getFromCache(cacheKey);
-    if (cached) return cached;
+    if (cached) return cached as PenguinBook[];
 
     try {
       const apiKey = process.env.NEXT_PUBLIC_PENGUIN_API_KEY;
       if (!apiKey) {
-        console.warn('Penguin API key not configured');
+        console.warn("Penguin API key not configured");
         return [];
       }
 
@@ -201,33 +222,24 @@ export const penguinApiService = {
       const response = await fetch(
         `https://api.penguin.co.uk/books/genre?${params}`,
         {
-          method: 'GET',
+          method: "GET",
           headers: {
-            'Accept': 'application/json',
+            Accept: "application/json",
           },
         }
       );
 
       if (!response.ok) return [];
 
-      const data = await response.json();
-      const books = data.results?.map((book: any) => ({
-        isbn: book.isbn || book.isbn13 || '',
-        title: book.title || '',
-        author: book.author || book.authors?.[0]?.name || 'Unknown',
-        description: book.description || book.synopsis || '',
-        coverImage: book.cover_image_url || book.image_url || '',
-        publisher: book.publisher || '',
-        publicationDate: book.publication_date || '',
-        pageCount: book.pages || 0,
-        genre: book.genre || book.category || '',
-        language: book.language || 'English',
-      })) || [];
+      const data = (await response.json()) as RawPenguinSearchResponse;
+      const books: PenguinBook[] = Array.isArray(data.results)
+        ? data.results.map(mapRawPenguinBook)
+        : [];
 
       setCache(cacheKey, books);
       return books;
     } catch (error) {
-      console.error('Failed to fetch books by genre:', error);
+      console.error("Failed to fetch books by genre:", error);
       return [];
     }
   },
