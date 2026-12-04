@@ -321,6 +321,7 @@ export class AuthService {
     email: string;
     name?: string | null;
     username?: string | null;
+    avatarUrl?: string | null;
   }) {
     const payload = { sub: user.id, email: user.email };
     const token = await this.jwtService.signAsync(payload);
@@ -332,6 +333,7 @@ export class AuthService {
         email: user.email,
         name: user.name ?? undefined,
         username: user.username ?? undefined,
+        avatarUrl: user.avatarUrl ?? undefined,
       },
     };
   }

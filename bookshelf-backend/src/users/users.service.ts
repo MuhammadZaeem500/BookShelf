@@ -3,6 +3,7 @@ import {
   NotFoundException,
   InternalServerErrorException,
   BadRequestException,
+  HttpException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { ReadingStatus } from '@prisma/client';
@@ -28,6 +29,7 @@ export class UsersService {
         name: true,
         username: true,
         bio: true,
+        avatarUrl: true,
       },
     });
     if (!user) throw new NotFoundException('User not found');
@@ -106,6 +108,7 @@ export class UsersService {
       bio?: string;
       location?: string;
       email?: string;
+      avatarUrl?: string | null;
     },
   ) {
     try {
@@ -116,12 +119,23 @@ export class UsersService {
       if (dto.bio !== undefined) dataToUpdate.bio = dto.bio;
       if (dto.location !== undefined) dataToUpdate.location = dto.location;
       if (dto.email !== undefined) dataToUpdate.email = dto.email;
+      if (dto.avatarUrl !== undefined) {
+        if (
+          dto.avatarUrl !== null &&
+          (!/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(dto.avatarUrl) ||
+            dto.avatarUrl.length > 2_000_000)
+        ) {
+          throw new BadRequestException('Invalid or oversized profile picture.');
+        }
+        dataToUpdate.avatarUrl = dto.avatarUrl;
+      }
 
       return await this.prisma.user.update({
         where: { id },
         data: dataToUpdate,
       });
     } catch (error) {
+      if (error instanceof HttpException) throw error;
       console.error('Prisma Profile Update Error:', error);
       throw new InternalServerErrorException('Could not update user profile');
     }
@@ -540,37 +554,19 @@ export class UsersService {
   }
 
   async getNotifications(userId: string) {
-    const notifications = await this.prisma.notification.findMany({
-      where: {
-        userId,
-        unread: true, // 👈 This ensures only unread notifications are returned from the database
-      },
-      orderBy: { createdAt: 'desc' },
-      take: 20,
-    });
-
-    return notifications.map((n) => ({
-      id: n.id,
-      type: n.type,
-      user: n.actorName,
-      action: n.action,
-      target: n.target || undefined,
-      createdAt: n.createdAt.toISOString(),
-      time: new Date(n.createdAt).toLocaleTimeString([], {
-        hour: '2-digit',
-        minute: '2-digit',
-      }),
-      unread: n.unread,
-    }));
+    return this.notifications.listAllForUser(userId);
   }
 
   async markNotificationsRead(userId: string) {
-    await this.prisma.notification.updateMany({
-      where: { userId, unread: true },
-      data: { unread: false },
-    });
+    return this.notifications.markAllRead(userId);
+  }
 
-    return { success: true, message: 'Notifications marked as read' };
+  async markNotificationRead(userId: string, notificationId: string) {
+    return this.notifications.markOneRead(userId, notificationId);
+  }
+
+  async deleteNotification(userId: string, notificationId: string) {
+    return this.notifications.deleteForUser(userId, notificationId);
   }
 
   async updateReadingProgress(

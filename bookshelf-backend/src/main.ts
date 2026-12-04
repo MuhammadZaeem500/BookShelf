@@ -1,8 +1,11 @@
 import { NestFactory } from '@nestjs/core';
+import { json, urlencoded } from 'express';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule, { bodyParser: false });
+  app.use(json({ limit: '3mb' }));
+  app.use(urlencoded({ limit: '3mb', extended: true }));
 
   const allowedOrigins = [
     'https://booksshelf.me',

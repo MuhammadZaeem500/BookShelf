@@ -167,6 +167,34 @@ export class UsersController {
     return this.usersService.markNotificationsRead(userId);
   }
 
+  @Patch('me/notifications/read-all')
+  async markAllNotificationsRead(@Request() req: any) {
+    const userId = this.extractUserId(req);
+    return this.usersService.markNotificationsRead(userId);
+  }
+
+  @Patch('me/notifications/:id/read')
+  async markNotificationRead(
+    @Request() req: any,
+    @Param('id') notificationId: string,
+  ) {
+    return this.usersService.markNotificationRead(
+      this.extractUserId(req),
+      notificationId,
+    );
+  }
+
+  @Delete('me/notifications/:id')
+  async deleteNotification(
+    @Request() req: any,
+    @Param('id') notificationId: string,
+  ) {
+    return this.usersService.deleteNotification(
+      this.extractUserId(req),
+      notificationId,
+    );
+  }
+
   @Post('me/notifications/seed')
   async seedNotification() {
     // Automatically find the first user in the database to guarantee a valid foreign key
