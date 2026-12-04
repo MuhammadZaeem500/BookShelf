@@ -1,4 +1,8 @@
-import { Injectable, Logger } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 
 export type NotificationType =
@@ -18,6 +22,77 @@ export class NotificationsService {
   private readonly logger = new Logger(NotificationsService.name);
 
   constructor(private readonly prisma: PrismaService) {}
+
+  async listForUser(
+    userId: string,
+    options: { unread?: boolean; offset?: number; limit?: number } = {},
+  ) {
+    const requestedLimit = Number.isFinite(options.limit) ? options.limit! : 20;
+    const requestedOffset = Number.isFinite(options.offset) ? options.offset! : 0;
+    const limit = Math.min(100, Math.max(1, Math.trunc(requestedLimit)));
+    const offset = Math.max(0, Math.trunc(requestedOffset));
+    const where = {
+      userId,
+      ...(options.unread === undefined ? {} : { unread: options.unread }),
+    };
+    const [rows, total, unreadCount] = await Promise.all([
+      this.prisma.notification.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        skip: offset,
+        take: limit + 1,
+      }),
+      this.prisma.notification.count({ where }),
+      this.prisma.notification.count({ where: { userId, unread: true } }),
+    ]);
+    const hasMore = rows.length > limit;
+    const items = rows.slice(0, limit).map((n) => ({
+      id: n.id,
+      type: n.type,
+      user: n.actorName,
+      action: n.action,
+      target: n.target || undefined,
+      createdAt: n.createdAt.toISOString(),
+      time: n.createdAt.toISOString(),
+      unread: n.unread,
+    }));
+    return {
+      items,
+      nextOffset: hasMore ? offset + limit : null,
+      total,
+      unreadCount,
+    };
+  }
+
+  async listAllForUser(userId: string) {
+    const result = await this.listForUser(userId, { limit: 100 });
+    return result.items;
+  }
+
+  async markOneRead(userId: string, notificationId: string) {
+    const result = await this.prisma.notification.updateMany({
+      where: { id: notificationId, userId },
+      data: { unread: false },
+    });
+    if (!result.count) throw new NotFoundException('Notification not found');
+    return { success: true };
+  }
+
+  async markAllRead(userId: string) {
+    await this.prisma.notification.updateMany({
+      where: { userId, unread: true },
+      data: { unread: false },
+    });
+    return { success: true };
+  }
+
+  async deleteForUser(userId: string, notificationId: string) {
+    const result = await this.prisma.notification.deleteMany({
+      where: { id: notificationId, userId },
+    });
+    if (!result.count) throw new NotFoundException('Notification not found');
+    return { success: true };
+  }
 
   /**
    * Create a notification. Never throws: a notification failure must not
