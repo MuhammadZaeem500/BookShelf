@@ -43,6 +43,11 @@ export class NotificationsController {
     return this.notifications.markAllRead(this.userId(req));
   }
 
+  @Delete()
+  clearAll(@Request() req: any) {
+    return this.notifications.deleteAllForUser(this.userId(req));
+  }
+
   @Patch(':id/read')
   markRead(@Request() req: any, @Param('id') id: string) {
     if (!id) throw new NotFoundException('Notification not found');

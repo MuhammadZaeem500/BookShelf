@@ -94,6 +94,13 @@ export class NotificationsService {
     return { success: true };
   }
 
+  async deleteAllForUser(userId: string) {
+    const result = await this.prisma.notification.deleteMany({
+      where: { userId },
+    });
+    return { success: true, deletedCount: result.count };
+  }
+
   /**
    * Create a notification. Never throws: a notification failure must not
    * break the action (login, logging a book, ...) that triggered it.
