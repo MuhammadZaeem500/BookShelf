@@ -1,20 +1,12 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import TrendingSearchesCard from "@/src/components/search/TrendingSearchesCard";
 import PopularAuthorsCard from "@/src/components/search/PopularAuthorsCard";
 import { fetchApi } from "@/src/app/lib/api";
 
-type AuthorItem = React.ComponentProps<typeof PopularAuthorsCard>["authors"][number];
-
-const DEFAULT_AUTHORS: AuthorItem[] = [
-  { name: "Colson Whitehead", initials: "CW", bg: "#2D3748", booksCount: 9 },
-  { name: "Zadie Smith", initials: "ZS", bg: "#6B2D39", booksCount: 7 },
-];
-
 export default function SearchRightSidebar() {
   const [trendingItems, setTrendingItems] = useState<string[]>([]);
-  const [authors] = useState<AuthorItem[]>(DEFAULT_AUTHORS);
   const [loadingTrending, setLoadingTrending] = useState(false);
 
   useEffect(() => {
@@ -49,7 +41,7 @@ export default function SearchRightSidebar() {
         </div>
       )}
       */}
-      <PopularAuthorsCard authors={authors} />
+      <PopularAuthorsCard />
     </aside>
   );
 }

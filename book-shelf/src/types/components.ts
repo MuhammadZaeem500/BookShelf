@@ -132,7 +132,6 @@ export interface TrendingSearchesCardProps {
 }
 
 export interface PopularAuthorsCardProps {
-  authors: AuthorItem[];
   onSelectAuthor?: (author: AuthorItem) => void;
 }
 
