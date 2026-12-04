@@ -106,8 +106,8 @@ export default function BrowseByGenreCard({
 
   return (
     <>
-      <div className="bg-[#FAF7F2] border border-[#EFE8DF] rounded-3xl p-5 space-y-4 shadow-2xs">
-        <h3 className="font-serif font-bold text-xl text-[#1A1817]">
+      <div className="liquid-glass bg-surface border border-line rounded-3xl p-5 space-y-4 shadow-2xs">
+        <h3 className="font-serif font-bold text-xl text-ink">
           Browse by Genre
         </h3>
 
@@ -116,7 +116,7 @@ export default function BrowseByGenreCard({
             {[1, 2, 3, 4, 5].map((i) => (
               <div
                 key={i}
-                className="h-7 w-16 bg-[#EFE8DF] rounded-full"
+                className="h-7 w-16 bg-subtle rounded-full"
               />
             ))}
           </div>
@@ -126,7 +126,7 @@ export default function BrowseByGenreCard({
               <button
                 key={genre}
                 onClick={() => handleGenreClick(genre)}
-                className="px-3.5 py-1.5 rounded-full border border-[#E0D8CE] bg-white/60 text-[#524B45] text-xs font-medium hover:bg-[#EFE3D8] hover:text-[#C85A2B] hover:border-[#C85A2B] transition-colors cursor-pointer"
+                className="px-3.5 py-1.5 rounded-full border border-line bg-surface/60 text-ink-soft text-xs font-medium hover:bg-subtle hover:text-accent hover:border-accent transition-colors cursor-pointer"
               >
                 {genre}
               </button>
@@ -137,21 +137,21 @@ export default function BrowseByGenreCard({
 
       {/* Genre Books Modal */}
       {selectedGenre && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="bg-[#FAF7F2] border border-[#E8E0D5] rounded-3xl max-w-lg w-full max-h-[80vh] flex flex-col shadow-xl overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/40 backdrop-blur-xs p-4">
+          <div className="liquid-glass bg-surface border border-line rounded-3xl max-w-lg w-full max-h-[90dvh] flex flex-col shadow-xl overflow-hidden">
             {/* Modal Header */}
-            <div className="flex items-center justify-between p-5 border-b border-[#EFE8DF]">
+            <div className="flex items-center justify-between p-5 border-b border-line">
               <div>
-                <h2 className="font-serif font-bold text-2xl text-[#1A1817]">
+                <h2 className="font-serif font-bold text-2xl text-ink">
                   {selectedGenre}
                 </h2>
-                <p className="text-xs text-[#8C837A]">
+                <p className="text-xs text-muted">
                   Books categorized under {selectedGenre}
                 </p>
               </div>
               <button
                 onClick={closeModal}
-                className="w-8 h-8 flex items-center justify-center rounded-full bg-[#EFE8DF] text-[#524B45] hover:bg-[#E0D8CE] transition-colors cursor-pointer"
+                className="w-8 h-8 flex items-center justify-center rounded-full bg-subtle text-ink-soft hover:bg-subtle transition-colors cursor-pointer"
               >
                 ✕
               </button>
@@ -164,7 +164,7 @@ export default function BrowseByGenreCard({
                   {[1, 2, 3].map((i) => (
                     <div
                       key={i}
-                      className="h-16 bg-[#EFE8DF] rounded-2xl w-full"
+                      className="h-16 bg-subtle rounded-2xl w-full"
                     />
                   ))}
                 </div>
@@ -177,7 +177,7 @@ export default function BrowseByGenreCard({
                     return (
                       <div
                         key={book.id}
-                        className="flex items-center justify-between gap-4 p-3 bg-white/80 border border-[#E0D8CE] rounded-2xl hover:border-[#C85A2B] transition-colors"
+                        className="flex items-center justify-between gap-4 p-3 bg-surface/80 border border-line rounded-2xl hover:border-accent transition-colors"
                       >
                         <div className="flex items-center gap-3">
                           {book.coverImage ? (
@@ -187,15 +187,15 @@ export default function BrowseByGenreCard({
                               className="w-12 h-16 object-cover rounded-md shrink-0"
                             />
                           ) : (
-                            <div className="w-12 h-16 bg-[#EFE8DF] rounded-md flex items-center justify-center text-xs text-[#8C837A] font-serif font-bold shrink-0">
+                            <div className="w-12 h-16 bg-subtle rounded-md flex items-center justify-center text-xs text-muted font-serif font-bold shrink-0">
                               📖
                             </div>
                           )}
                           <div>
-                            <h4 className="font-serif font-bold text-[#1A1817] text-base">
+                            <h4 className="font-serif font-bold text-ink text-base">
                               {book.title}
                             </h4>
-                            <p className="text-xs text-[#6B5D4F]">
+                            <p className="text-xs text-ink-soft">
                               by {book.author}
                             </p>
                           </div>
@@ -208,7 +208,7 @@ export default function BrowseByGenreCard({
                           className={`px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 transition-colors cursor-pointer ${
                             isAdded
                               ? "bg-green-100 text-green-700 border border-green-300"
-                              : "bg-[#C85A2B] text-white hover:bg-[#A84820] disabled:opacity-50"
+                              : "bg-accent text-on-accent hover:bg-accent-hover disabled:opacity-50"
                           }`}
                         >
                           {isAdding
@@ -222,7 +222,7 @@ export default function BrowseByGenreCard({
                   })}
                 </div>
               ) : (
-                <div className="py-8 text-center text-[#8C837A] text-sm">
+                <div className="py-8 text-center text-muted text-sm">
                   No books found under <strong>{selectedGenre}</strong>.
                 </div>
               )}

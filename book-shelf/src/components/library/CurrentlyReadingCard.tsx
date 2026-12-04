@@ -19,7 +19,7 @@ export default function CurrentlyReadingCard({
   author,
   currentPage = 0,
   totalPages = 100,
-  coverGradient = "from-[#C85A2B] to-[#8C4611]",
+  coverGradient = "from-accent to-accent-hover",
   onProgressUpdated,
 }: CurrentlyReadingCardProps) {
   const [loading, setLoading] = useState(false);
@@ -57,16 +57,16 @@ export default function CurrentlyReadingCard({
   };
 
   return (
-    <div className="bg-[#FAF7F2] border border-[#E8E0D5] rounded-3xl p-5 space-y-4">
+    <div className="liquid-glass bg-surface border border-line rounded-3xl p-5 space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="font-serif font-bold text-xl text-[#1A1817]">
+        <h3 className="font-serif font-bold text-xl text-ink">
           Currently Reading
         </h3>
         <div className="flex gap-2">
           <button
             disabled={loading}
             onClick={() => handleAddPages(10)}
-            className="px-2.5 py-1 bg-white border border-[#E0D8CE] text-xs font-semibold text-[#C85A2B] rounded-lg hover:bg-[#C85A2B] hover:text-white transition-colors cursor-pointer disabled:opacity-50"
+            className="px-2.5 py-1 bg-surface border border-line text-xs font-semibold text-accent rounded-lg hover:bg-accent hover:text-on-accent transition-colors cursor-pointer disabled:opacity-50"
           >
             +10 Pages
           </button>
@@ -80,22 +80,22 @@ export default function CurrentlyReadingCard({
 
         <div className="flex-1 min-w-0 space-y-2">
           <div>
-            <h4 className="font-serif font-bold text-base text-[#1A1817] truncate">
+            <h4 className="font-serif font-bold text-base text-ink truncate">
               {title || "Untitled Book"}
             </h4>
-            <p className="text-xs text-[#736B63] truncate">
+            <p className="text-xs text-ink-soft truncate">
               {author || "Unknown Author"}
             </p>
           </div>
 
           <div className="space-y-1">
-            <div className="w-full h-2 bg-[#EFE8DF] rounded-full overflow-hidden">
+            <div className="w-full h-2 bg-subtle rounded-full overflow-hidden">
               <div
-                className="h-full bg-linear-to-r from-[#C85A2B] to-[#E07A49] rounded-full transition-all duration-300"
+                className="h-full bg-linear-to-r from-accent to-accent-hover rounded-full transition-all duration-300"
                 style={{ width: `${percentage}%` }}
               />
             </div>
-            <p className="text-[11px] text-[#8C837A]">
+            <p className="text-[13px] text-muted">
               Page {displayPages.toLocaleString()} of{" "}
               {safeTotal.toLocaleString()} · {percentage}%
             </p>

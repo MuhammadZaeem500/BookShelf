@@ -70,7 +70,7 @@ export default function ReviewModal({
 
   return (
     <div
-      className="sheet-backdrop fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-xs sm:items-center sm:p-4"
+      className="sheet-backdrop fixed inset-0 z-50 flex items-end justify-center bg-scrim/40 backdrop-blur-xs sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="review-modal-title"
@@ -78,7 +78,7 @@ export default function ReviewModal({
         if (e.target === e.currentTarget && !saving) handleDismiss();
       }}
     >
-      <div className="sheet-panel w-full max-h-[92dvh] max-w-lg space-y-5 overflow-y-auto rounded-b-none rounded-t-2xl border border-line bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-2xl sm:p-6">
+      <div className="liquid-glass sheet-panel w-full max-h-[90dvh] max-w-lg space-y-5 overflow-y-auto rounded-b-none rounded-t-2xl border border-line bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-2xl sm:p-6">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h2

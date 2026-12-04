@@ -93,10 +93,10 @@ export default function LibraryRightSidebar() {
   };
 
   return (
-    <aside className="w-80 shrink-0 p-4 space-y-5 hidden xl:block bg-[#F2EDE5]/30 border-l border-[#EFE8DF]">
+    <aside className="w-80 shrink-0 p-4 space-y-5 hidden xl:block bg-subtle/30 border-l border-line">
       {/* 1. Currently Reading Section */}
       {loadingCurrent ? (
-        <div className="bg-[#FAF7F2] border border-[#E8E0D5] rounded-3xl p-5 h-36 animate-pulse" />
+        <div className="bg-surface border border-line rounded-3xl p-5 h-36 animate-pulse" />
       ) : currentlyReading ? (
         <CurrentlyReadingCard
           bookId={currentlyReading.book?.id || ""} // 👈 Safely fallback to empty string if undefined
@@ -104,14 +104,14 @@ export default function LibraryRightSidebar() {
           author={currentlyReading.book?.author || "Unknown Author"}
           currentPage={currentlyReading.currentPage ?? 0}
           totalPages={currentlyReading.totalPages ?? 100}
-          coverGradient="from-[#C85A2B] to-[#8C4611]"
+          coverGradient="from-accent to-accent-hover"
         />
       ) : (
-        <div className="bg-[#FAF7F2] border border-[#E8E0D5] rounded-3xl p-5 text-center space-y-1">
-          <h4 className="font-serif font-bold text-sm text-[#1A1817]">
+        <div className="bg-surface border border-line rounded-3xl p-5 text-center space-y-1">
+          <h4 className="font-serif font-bold text-sm text-ink">
             No active reading
           </h4>
-          <p className="text-xs text-[#736B63]">
+          <p className="text-xs text-ink-soft">
             Start logging a book to track progress.
           </p>
         </div>
@@ -129,7 +129,7 @@ export default function LibraryRightSidebar() {
 
       {/* 3. Reading Goal Progress (Dynamic) */}
       {loadingGoal ? (
-        <div className="bg-[#FAF7F2] border border-[#E8E0D5] rounded-3xl p-5 h-36 animate-pulse" />
+        <div className="bg-surface border border-line rounded-3xl p-5 h-36 animate-pulse" />
       ) : (
         <ReadingGoalCard
           year={readingGoal.year}

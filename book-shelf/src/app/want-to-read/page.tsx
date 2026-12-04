@@ -47,15 +47,15 @@ export default function WantToReadPage() {
     setBooks((prev) => prev.filter((book) => book.id !== bookId));
 
   return (
-    <div className="w-full max-w-4xl mx-auto p-4 sm:p-6 space-y-6 text-[#1A1817] dark:text-[#F5F2EB] bg-[#FAF7F2] dark:bg-[#141211]">
+    <div className="w-full max-w-4xl mx-auto p-4 sm:p-6 space-y-6 text-ink dark:text-ink bg-canvas dark:bg-canvas">
       <div className="space-y-1">
         <div className="flex items-center gap-2.5">
-          <Bookmark className="w-6 h-6 text-[#C85A2B]" />
-          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#1A1817] dark:text-[#F5F2EB]">
+          <Bookmark className="w-6 h-6 text-accent" />
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-ink dark:text-ink">
             Want to Read
           </h1>
         </div>
-        <p className="text-sm text-[#736B63]">
+        <p className="text-sm text-ink-soft">
           {loading
             ? "Loading your list..."
             : `${books.length} ${books.length === 1 ? "book" : "books"} saved for later`}
@@ -64,21 +64,21 @@ export default function WantToReadPage() {
 
       {loading ? (
         <div className="flex flex-col items-center justify-center py-16 space-y-3">
-          <Loader2 className="w-8 h-8 animate-spin text-[#C85A2B]" />
-          <p className="text-xs text-[#8C837A]">Loading your list...</p>
+          <Loader2 className="w-8 h-8 animate-spin text-accent" />
+          <p className="text-xs text-muted">Loading your list...</p>
         </div>
       ) : loadFailed ? (
-        <div className="p-10 text-center text-sm text-red-600 bg-[#FAF7F2] border border-[#EFE8DF] rounded-3xl">
+        <div className="p-10 text-center text-sm text-danger bg-surface border border-line rounded-3xl">
           Couldn&apos;t load your Want to Read list. Please try again.
         </div>
       ) : books.length === 0 ? (
-        <div className="p-12 text-center bg-[#FAF7F2] border border-[#EFE8DF] rounded-3xl space-y-2">
-          <h3 className="font-serif font-bold text-lg text-[#1A1817]">
+        <div className="p-12 text-center bg-surface border border-line rounded-3xl space-y-2">
+          <h3 className="font-serif font-bold text-lg text-ink">
             Your list is empty
           </h3>
-          <p className="text-xs text-[#736B63]">
+          <p className="text-xs text-ink-soft">
             Press + on a recommended book, or{" "}
-            <Link href="/search" className="text-[#C85A2B] hover:underline">
+            <Link href="/search" className="text-accent hover:underline">
               search for a book
             </Link>{" "}
             to save it here.

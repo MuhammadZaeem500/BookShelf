@@ -74,7 +74,7 @@ export default function WantToReadRow({ book, onMoved }: WantToReadRowProps) {
     run("remove", () => fetchApi(`/books/${book.id}`, { method: "DELETE" }));
 
   return (
-    <div className="flex min-w-0 gap-4 rounded-2xl border border-line bg-surface p-4 shadow-sm">
+    <div className="liquid-glass flex min-w-0 gap-4 rounded-2xl border border-line bg-surface p-4 shadow-sm">
       <BookCover
         title={book.title}
         author={book.author}

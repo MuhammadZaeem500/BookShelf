@@ -95,13 +95,13 @@ export default function MyLibrary() {
   }, [selectedMonth]);
 
   return (
-    <div className="w-full max-w-5xl mx-auto p-4 sm:p-8 space-y-8 text-[#1A1817]">
+    <div className="w-full max-w-5xl mx-auto p-4 sm:p-8 space-y-8 text-ink">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#1A1817]">
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-ink">
             My Library
           </h1>
-          <p className="text-sm text-[#736B63]">
+          <p className="text-sm text-ink-soft">
             {totalBooksRead} books logged · reading diary
           </p>
         </div>
@@ -109,23 +109,23 @@ export default function MyLibrary() {
         <button
           type="button"
           onClick={loadLibraryData}
-          className="self-start sm:self-auto flex items-center gap-2 px-4 py-2.5 bg-[#FAF7F2] border border-[#E0D8CE] rounded-full text-xs font-semibold text-[#524B45] hover:bg-[#EFE3D8] transition-colors cursor-pointer"
+          className="self-start sm:self-auto flex min-h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-line bg-surface px-4 py-2.5 text-xs font-semibold text-ink-soft transition-colors hover:bg-subtle"
         >
-          <SlidersHorizontal className="w-3.5 h-3.5 text-[#524B45]" />
+          <SlidersHorizontal className="w-3.5 h-3.5 text-ink-soft" />
           Refresh library
         </button>
       </div>
 
       {availableMonths.length > 1 && (
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+        <div className="flex min-w-0 items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
           {availableMonths.map((month) => (
             <button
               key={month}
               onClick={() => setSelectedMonth(month)}
               className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all shrink-0 cursor-pointer ${
                 selectedMonth === month
-                  ? "bg-[#C85A2B] text-white shadow-xs"
-                  : "bg-[#FAF7F2] text-[#524B45] border border-[#E0D8CE] hover:bg-[#EFE3D8]"
+                  ? "bg-accent text-on-accent shadow-xs"
+                  : "bg-canvas text-ink-soft border border-line hover:bg-subtle"
               }`}
             >
               {month}
@@ -136,17 +136,17 @@ export default function MyLibrary() {
 
       {loading ? (
         <div className="flex flex-col items-center justify-center py-16 space-y-3">
-          <Loader2 className="w-8 h-8 animate-spin text-[#C85A2B]" />
-          <p className="text-xs text-[#8C837A]">
+          <Loader2 className="w-8 h-8 animate-spin text-accent" />
+          <p className="text-xs text-muted">
             Loading your reading history...
           </p>
         </div>
       ) : libraryGroups.length === 0 ? (
-        <div className="p-12 text-center bg-[#FAF7F2] border border-[#EFE8DF] rounded-3xl space-y-2">
-          <h3 className="font-serif font-bold text-lg text-[#1A1817]">
+        <div className="p-12 text-center bg-surface border border-line rounded-3xl space-y-2">
+          <h3 className="font-serif font-bold text-lg text-ink">
             No books found
           </h3>
-          <p className="text-xs text-[#736B63]">
+          <p className="text-xs text-ink-soft">
             You haven&apos;t logged any books for this selection yet.
           </p>
         </div>
@@ -155,10 +155,10 @@ export default function MyLibrary() {
           {libraryGroups.map((group, groupIndex) => (
             <div key={group.dateLabel || groupIndex} className="space-y-4">
               <div className="flex items-center gap-4">
-                <span className="text-xs font-bold tracking-wider text-[#C85A2B] uppercase shrink-0">
+                <span className="text-xs font-bold tracking-wider text-accent uppercase shrink-0">
                   {group.dateLabel}
                 </span>
-                <div className="h-px w-full bg-[#EFE8DF]" />
+                <div className="h-px w-full bg-subtle" />
               </div>
 
               <div className="space-y-6">
@@ -174,8 +174,8 @@ export default function MyLibrary() {
                         className="w-28 sm:w-36 h-40 sm:h-52 object-cover rounded-lg shadow-md border border-black/10 shrink-0"
                       />
                     ) : (
-                      <div className="relative w-28 sm:w-36 h-40 sm:h-52 rounded-lg bg-[#EFE8DF] p-2 flex items-center justify-center shrink-0 shadow-md border border-black/10">
-                        <span className="text-[8px] font-semibold text-[#8C837A] text-center leading-tight">
+                      <div className="relative w-28 sm:w-36 h-40 sm:h-52 rounded-lg bg-subtle p-2 flex items-center justify-center shrink-0 shadow-md border border-black/10">
+                        <span className="text-[13px] font-semibold text-muted text-center leading-tight">
                           No cover
                         </span>
                       </div>
@@ -184,10 +184,10 @@ export default function MyLibrary() {
                     <div className="flex-1 min-w-0 space-y-1.5 pt-1">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <h3 className="font-serif font-bold text-lg sm:text-xl text-[#1A1817] group-hover:text-[#C85A2B] transition-colors leading-tight">
+                          <h3 className="font-serif font-bold text-lg sm:text-xl text-ink group-hover:text-accent transition-colors leading-tight">
                             {book.title}
                           </h3>
-                          <p className="text-xs sm:text-sm text-[#736B63]">
+                          <p className="text-xs sm:text-sm text-ink-soft">
                             {book.author}
                           </p>
                         </div>
@@ -203,15 +203,15 @@ export default function MyLibrary() {
                         />
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-[#8C837A]">
+                      <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-muted">
                         <div className="flex items-center gap-0.5">
                           {[...Array(5)].map((_, i) => (
                             <Star
                               key={i}
                               className={`w-4 h-4 ${
                                 i < (book.rating || 0)
-                                  ? "text-[#C85A2B] fill-[#C85A2B]"
-                                  : "text-[#E0D8CE] fill-[#E0D8CE]"
+                                  ? "text-accent fill-accent-secondary"
+                                  : "text-line fill-subtle"
                               }`}
                             />
                           ))}
@@ -222,14 +222,14 @@ export default function MyLibrary() {
                       </div>
 
                       {book.review ? (
-                        <p className="text-sm italic text-[#524B45] leading-relaxed pt-1 max-w-2xl wrap-break-word">
+                        <p className="text-sm italic text-ink-soft leading-relaxed pt-1 max-w-2xl wrap-break-word">
                           &ldquo;{book.review}&rdquo;
                         </p>
                       ) : (
                         <button
                           type="button"
                           onClick={() => setEditingBook(book)}
-                          className="text-xs font-semibold text-[#C85A2B] hover:underline pt-1 cursor-pointer"
+                          className="text-xs font-semibold text-accent hover:underline pt-1 cursor-pointer"
                         >
                           + Add a review
                         </button>
@@ -262,21 +262,21 @@ export default function MyLibrary() {
 
       {deletingBook && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/50 backdrop-blur-xs p-4"
           role="alertdialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-sm bg-[#FAF7F2] border border-[#E8E0D5] rounded-3xl p-6 space-y-4 shadow-2xl">
-            <h3 className="font-serif font-bold text-xl text-[#1A1817]">
+          <div className="w-full max-w-sm bg-surface border border-line rounded-3xl p-6 space-y-4 shadow-2xl">
+            <h3 className="font-serif font-bold text-xl text-ink">
               Delete this entry?
             </h3>
-            <p className="text-sm text-[#736B63] leading-relaxed">
-              <strong className="text-[#1A1817]">{deletingBook.title}</strong>{" "}
+            <p className="text-sm text-ink-soft leading-relaxed">
+              <strong className="text-ink">{deletingBook.title}</strong>{" "}
               will be removed from your library, along with your rating and
               review. This can&apos;t be undone.
             </p>
             {deleteError && (
-              <div className="p-3 text-xs bg-red-50 text-red-600 border border-red-200 rounded-xl">
+              <div className="p-3 text-xs bg-danger-soft text-danger border border-danger/30 rounded-xl">
                 {deleteError}
               </div>
             )}
@@ -285,7 +285,7 @@ export default function MyLibrary() {
                 type="button"
                 onClick={() => setDeletingBook(null)}
                 disabled={isDeleting}
-                className="flex-1 py-2.5 border border-[#E0D8CE] text-[#736B63] text-sm font-semibold rounded-xl hover:bg-[#EFE8DF] disabled:opacity-50 cursor-pointer"
+                className="flex-1 py-2.5 border border-line text-ink-soft text-sm font-semibold rounded-xl hover:bg-subtle disabled:opacity-50 cursor-pointer"
               >
                 Cancel
               </button>
@@ -293,7 +293,7 @@ export default function MyLibrary() {
                 type="button"
                 onClick={handleConfirmDelete}
                 disabled={isDeleting}
-                className="flex-1 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-xl disabled:opacity-50 cursor-pointer"
+                className="flex-1 py-2.5 bg-danger hover:bg-danger-hover text-white text-sm font-semibold rounded-xl disabled:opacity-50 cursor-pointer"
               >
                 {isDeleting ? "Deleting..." : "Delete"}
               </button>

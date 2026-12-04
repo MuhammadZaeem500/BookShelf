@@ -65,29 +65,29 @@ export default function AddBookModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-      <div className="bg-[#FAF7F2] border border-[#E8E0D5] rounded-3xl p-6 w-full max-w-md space-y-5 shadow-xl">
-        <div className="flex items-center justify-between border-b border-[#E8E0D5] pb-3">
-          <h2 className="font-serif font-bold text-xl text-[#1A1817]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/40 backdrop-blur-xs p-4">
+      <div className="liquid-glass bg-surface border border-line rounded-3xl p-6 w-full max-w-md max-h-[90dvh] overflow-y-auto space-y-5 shadow-xl">
+        <div className="flex items-center justify-between border-b border-line pb-3">
+          <h2 className="font-serif font-bold text-xl text-ink">
             Add Book to Want to Read
           </h2>
           <button
             onClick={onClose}
-            className="text-[#736B63] hover:text-[#1A1817] font-semibold text-sm"
+            className="text-ink-soft hover:text-ink font-semibold text-sm"
           >
             ✕
           </button>
         </div>
 
         {error && (
-          <div className="p-3 text-xs bg-red-50 text-red-600 rounded-xl border border-red-200">
+          <div className="p-3 text-xs bg-danger-soft text-danger rounded-xl border border-danger/30">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-[#736B63] mb-1">
+            <label className="block text-xs font-semibold text-ink-soft mb-1">
               Book Title *
             </label>
             <input
@@ -95,13 +95,13 @@ export default function AddBookModal({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Clear Thinking"
-              className="w-full bg-white border border-[#E8E0D5] rounded-xl px-3 py-2 text-sm text-[#1A1817] focus:outline-hidden focus:border-[#C85A2B]"
+              className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-sm text-ink focus:outline-hidden focus:border-accent"
               required
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#736B63] mb-1">
+            <label className="block text-xs font-semibold text-ink-soft mb-1">
               Author *
             </label>
             <input
@@ -109,19 +109,19 @@ export default function AddBookModal({
               value={author}
               onChange={(e) => setAuthor(e.target.value)}
               placeholder="e.g. Shane Parrish"
-              className="w-full bg-white border border-[#E8E0D5] rounded-xl px-3 py-2 text-sm text-[#1A1817] focus:outline-hidden focus:border-[#C85A2B]"
+              className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-sm text-ink focus:outline-hidden focus:border-accent"
               required
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#736B63] mb-1">
+            <label className="block text-xs font-semibold text-ink-soft mb-1">
               Genre
             </label>
             <select
               value={genre}
               onChange={(e) => setGenre(e.target.value)}
-              className="w-full bg-white border border-[#E8E0D5] rounded-xl px-3 py-2 text-sm text-[#1A1817] focus:outline-hidden focus:border-[#C85A2B]"
+              className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-sm text-ink focus:outline-hidden focus:border-accent"
             >
               <option value="Self-Help">Self-Help</option>
               <option value="Fiction">Fiction</option>
@@ -135,14 +135,14 @@ export default function AddBookModal({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-2 border border-[#E8E0D5] text-[#736B63] rounded-xl text-xs font-semibold hover:bg-[#F2ECE4] transition-colors"
+              className="flex-1 px-4 py-2 border border-line text-ink-soft rounded-xl text-xs font-semibold hover:bg-subtle transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex-1 px-4 py-2 bg-[#C85A2B] text-white rounded-xl text-xs font-semibold hover:bg-[#b04d23] disabled:opacity-50 transition-colors"
+              className="flex-1 px-4 py-2 bg-accent text-on-accent rounded-xl text-xs font-semibold hover:bg-accent-hover disabled:opacity-50 transition-colors"
             >
               {isSubmitting ? "Adding..." : "Add Book"}
             </button>
