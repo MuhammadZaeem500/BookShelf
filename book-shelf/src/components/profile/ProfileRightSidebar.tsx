@@ -34,12 +34,12 @@ export default function ProfileRightSidebar() {
   const targetBooks = stats?.annualGoal ?? 60;
 
   return (
-    <aside className="w-80 shrink-0 p-4 space-y-5 hidden xl:block bg-[#F2EDE5]/30 dark:bg-[#1A1816]/30 border-l border-[#EFE8DF] dark:border-[#2E2926] transition-colors">
+    <aside className="w-80 shrink-0 p-4 space-y-5 hidden xl:block bg-subtle/30 dark:bg-surface/30 border-l border-line dark:border-line transition-colors">
       {isLoading ? (
-        <div className="bg-[#FAF7F2] dark:bg-[#1D1A18] border border-[#E8E0D5] dark:border-[#2E2926] rounded-3xl p-5 space-y-4 animate-pulse">
-          <div className="h-5 bg-[#EFE8DF] dark:bg-[#2E2926] rounded w-1/2" />
-          <div className="h-3 bg-[#EFE8DF] dark:bg-[#2E2926] rounded w-3/4" />
-          <div className="h-2.5 bg-[#EFE8DF] dark:bg-[#2E2926] rounded-full w-full" />
+        <div className="bg-canvas dark:bg-surface border border-line dark:border-line rounded-3xl p-5 space-y-4 animate-pulse">
+          <div className="h-5 bg-subtle dark:bg-subtle rounded w-1/2" />
+          <div className="h-3 bg-subtle dark:bg-subtle rounded w-3/4" />
+          <div className="h-2.5 bg-subtle dark:bg-subtle rounded-full w-full" />
         </div>
       ) : (
         <ReadingGoalCard

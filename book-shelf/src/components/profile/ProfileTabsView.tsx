@@ -216,7 +216,7 @@ export default function ProfileTabsView() {
               onClick={() => setActiveTab(tab)}
               className={`inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full px-4 text-sm font-semibold capitalize transition-colors ${
                 active
-                  ? "bg-accent text-white shadow-sm"
+                  ? "bg-accent text-on-accent shadow-sm"
                   : "bg-subtle text-ink-soft hover:text-ink"
               }`}
             >
@@ -237,25 +237,25 @@ export default function ProfileTabsView() {
       {activeTab === "library" &&
         (isLoadingLibrary ? (
           <div className="space-y-6 animate-pulse">
-            <div className="h-40 bg-[#EFE8DF] dark:bg-[#2C2825] rounded-3xl" />
-            <div className="h-40 bg-[#EFE8DF] dark:bg-[#2C2825] rounded-3xl" />
+            <div className="h-40 bg-subtle dark:bg-subtle rounded-3xl" />
+            <div className="h-40 bg-subtle dark:bg-subtle rounded-3xl" />
           </div>
         ) : (
           <div className="space-y-8">
             {/* Finished Books Section */}
             <div className="space-y-3">
-              <h4 className="font-serif font-bold text-lg text-[#1A1817] dark:text-[#F5F2EB]">
+              <h4 className="font-serif font-bold text-lg text-ink dark:text-ink">
                 Finished Books
               </h4>
               {diaryBooks.length === 0 ? (
-                <p className="text-xs text-[#736B63]">
+                <p className="text-xs text-ink-soft">
                   No finished books logged yet.
                 </p>
               ) : (
                 <div className="space-y-4">
                   {diaryBooks.map((group) => (
                     <div key={group.dateLabel} className="space-y-2">
-                      <span className="text-[10px] font-bold tracking-wider text-[#C85A2B] uppercase">
+                      <span className="text-[13px] font-bold tracking-wider text-accent uppercase">
                         {group.dateLabel}
                       </span>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -266,10 +266,10 @@ export default function ProfileTabsView() {
                               title={book.title}
                             />
                             <div className="text-xs">
-                              <p className="font-bold text-[#1A1817] dark:text-[#F5F2EB] truncate">
+                              <p className="font-bold text-ink dark:text-ink truncate">
                                 {book.title}
                               </p>
-                              <p className="text-[#736B63] dark:text-[#A89F91] truncate">
+                              <p className="text-ink-soft dark:text-muted truncate">
                                 {book.author}
                               </p>
                             </div>
@@ -283,12 +283,12 @@ export default function ProfileTabsView() {
             </div>
 
             {/* Want to Read Section */}
-            <div className="space-y-3 pt-4 border-t border-[#EFE8DF] dark:border-[#2C2825]">
-              <h4 className="font-serif font-bold text-lg text-[#1A1817] dark:text-[#F5F2EB]">
+            <div className="space-y-3 pt-4 border-t border-line dark:border-line">
+              <h4 className="font-serif font-bold text-lg text-ink dark:text-ink">
                 Want to Read ({wantToReadBooks.length})
               </h4>
               {wantToReadBooks.length === 0 ? (
-                <p className="text-xs text-[#736B63]">
+                <p className="text-xs text-ink-soft">
                   No wishlist books added yet.
                 </p>
               ) : (
@@ -300,10 +300,10 @@ export default function ProfileTabsView() {
                         title={book.title}
                       />
                       <div className="text-xs">
-                        <p className="font-bold text-[#1A1817] dark:text-[#F5F2EB] truncate">
+                        <p className="font-bold text-ink dark:text-ink truncate">
                           {book.title}
                         </p>
-                        <p className="text-[#736B63] dark:text-[#A89F91] truncate">
+                        <p className="text-ink-soft dark:text-muted truncate">
                           {book.author}
                         </p>
                       </div>
@@ -322,13 +322,13 @@ export default function ProfileTabsView() {
             {[...Array(3)].map((_, i) => (
               <div
                 key={i}
-                className="h-24 bg-[#EFE8DF] dark:bg-[#2C2825] rounded-2xl"
+                className="h-24 bg-subtle dark:bg-subtle rounded-2xl"
               />
             ))}
           </div>
         ) : diaryData.length === 0 ? (
-          <div className="p-8 text-center bg-[#FAF7F2] dark:bg-[#1A1816] border border-[#E8E0D5] dark:border-[#2C2825] rounded-3xl">
-            <p className="text-xs text-[#736B63]">
+          <div className="p-8 text-center bg-canvas dark:bg-surface border border-line dark:border-line rounded-3xl">
+            <p className="text-xs text-ink-soft">
               No reading diary entries found.
             </p>
           </div>
@@ -337,18 +337,18 @@ export default function ProfileTabsView() {
             {diaryData.map((group) => (
               <div key={group.dateLabel} className="space-y-3">
                 <div className="flex items-center gap-4">
-                  <span className="text-xs font-bold tracking-wider text-[#C85A2B] uppercase shrink-0">
+                  <span className="text-xs font-bold tracking-wider text-accent uppercase shrink-0">
                     {group.dateLabel}
                   </span>
-                  <div className="h-[1px] w-full bg-[#EFE8DF] dark:bg-[#2C2825]" />
+                  <div className="h-[1px] w-full bg-subtle dark:bg-subtle" />
                 </div>
 
                 {group.books.map((b) => (
                   <div
                     key={b.id}
-                    className="flex items-start gap-4 p-3 bg-[#FAF7F2] dark:bg-[#1A1816] border border-[#E8E0D5] dark:border-[#2C2825] rounded-2xl"
+                    className="flex items-start gap-4 p-3 bg-canvas dark:bg-surface border border-line dark:border-line rounded-2xl"
                   >
-                    <div className="w-20 h-28 rounded-lg shrink-0 overflow-hidden bg-[#EFE8DF] dark:bg-[#2C2825] border border-black/10">
+                    <div className="w-20 h-28 rounded-lg shrink-0 overflow-hidden bg-subtle dark:bg-subtle border border-black/10">
                       {b.coverUrl && (
                         <img
                           src={b.coverUrl}
@@ -358,18 +358,18 @@ export default function ProfileTabsView() {
                       )}
                     </div>
                     <div className="space-y-1">
-                      <h4 className="font-serif font-bold text-base text-[#1A1817] dark:text-[#F5F2EB]">
+                      <h4 className="font-serif font-bold text-base text-ink dark:text-ink">
                         {b.title}
                       </h4>
-                      <p className="text-xs text-[#736B63] dark:text-[#A89F91]">
+                      <p className="text-xs text-ink-soft dark:text-muted">
                         {b.author}
                       </p>
-                      <div className="flex items-center gap-1 text-xs text-[#8C837A] pt-1">
-                        <div className="flex text-[#C85A2B]">
+                      <div className="flex items-center gap-1 text-xs text-muted pt-1">
+                        <div className="flex text-accent">
                           {[...Array(5)].map((_, i) => (
                             <Star
                               key={i}
-                              className={`w-3 h-3 ${i < b.rating ? "fill-[#C85A2B]" : "text-[#E0D8CE]"}`}
+                              className={`w-3 h-3 ${i < b.rating ? "fill-accent-secondary" : "text-line"}`}
                             />
                           ))}
                         </div>
@@ -390,24 +390,24 @@ export default function ProfileTabsView() {
             {[...Array(3)].map((_, i) => (
               <div
                 key={i}
-                className="h-32 bg-[#EFE8DF] dark:bg-[#2C2825] rounded-3xl"
+                className="h-32 bg-subtle dark:bg-subtle rounded-3xl"
               />
             ))}
           </div>
         ) : reviewsData.length === 0 ? (
-          <div className="p-8 text-center bg-[#FAF7F2] dark:bg-[#1A1816] border border-[#E8E0D5] dark:border-[#2C2825] rounded-3xl">
-            <p className="text-xs text-[#736B63]">No reviews logged yet.</p>
+          <div className="p-8 text-center bg-canvas dark:bg-surface border border-line dark:border-line rounded-3xl">
+            <p className="text-xs text-ink-soft">No reviews logged yet.</p>
           </div>
         ) : (
           <div className="space-y-4">
             {reviewsData.map((rev) => (
               <div
                 key={rev.id}
-                className="p-5 bg-[#FAF7F2] dark:bg-[#1A1816] border border-[#E8E0D5] dark:border-[#2C2825] rounded-3xl space-y-3"
+                className="p-5 bg-canvas dark:bg-surface border border-line dark:border-line rounded-3xl space-y-3"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-16 h-24 rounded-md shrink-0 overflow-hidden bg-[#EFE8DF] dark:bg-[#2C2825] border border-black/10">
+                    <div className="w-16 h-24 rounded-md shrink-0 overflow-hidden bg-subtle dark:bg-subtle border border-black/10">
                       {rev.coverUrl && (
                         <img
                           src={rev.coverUrl}
@@ -417,27 +417,27 @@ export default function ProfileTabsView() {
                       )}
                     </div>
                     <div>
-                      <h4 className="font-serif font-bold text-base text-[#1A1817] dark:text-[#F5F2EB]">
+                      <h4 className="font-serif font-bold text-base text-ink dark:text-ink">
                         {rev.title}
                       </h4>
-                      <p className="text-xs text-[#736B63] dark:text-[#A89F91]">
+                      <p className="text-xs text-ink-soft dark:text-muted">
                         {rev.author}
                       </p>
-                      <div className="flex text-[#C85A2B] pt-0.5">
+                      <div className="flex text-accent pt-0.5">
                         {[...Array(5)].map((_, i) => (
                           <Star
                             key={i}
-                            className={`w-3 h-3 ${i < rev.rating ? "fill-[#C85A2B]" : "text-[#E0D8CE]"}`}
+                            className={`w-3 h-3 ${i < rev.rating ? "fill-accent-secondary" : "text-line"}`}
                           />
                         ))}
                       </div>
                     </div>
                   </div>
-                  <span className="text-xs text-[#8C837A]">
+                  <span className="text-xs text-muted">
                     {rev.dateLabel}
                   </span>
                 </div>
-                <p className="text-xs italic text-[#524B45] dark:text-[#C5BCB3] leading-relaxed">
+                <p className="text-xs italic text-ink-soft dark:text-ink-soft leading-relaxed">
                   {rev.reviewText}
                 </p>
               </div>

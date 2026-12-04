@@ -1,10 +1,10 @@
 const AVATAR_COLORS = [
-  "#8C4611",
-  "#2B546A",
-  "#2A4B17",
-  "#5C1D2E",
-  "#341352",
-  "#9E2A2B",
+  "var(--avatar-1)",
+  "var(--avatar-2)",
+  "var(--avatar-3)",
+  "var(--avatar-4)",
+  "var(--avatar-5)",
+  "var(--avatar-6)",
 ];
 
 // The same person always gets the same colour

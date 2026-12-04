@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/src/app/context/AuthContext";
 import { ProfileAvatarModalProps } from "@/src/types";
+import ProfileAvatarPicker from "@/src/components/profile/ProfileAvatarPicker";
 
 export default function ProfileAvatarModal({
   isOpen,
@@ -41,7 +42,7 @@ export default function ProfileAvatarModal({
 
   return (
     <div
-      className="sheet-backdrop fixed inset-0 z-[100] flex items-end justify-center bg-black/50 backdrop-blur-xs sm:items-center sm:p-4"
+      className="sheet-backdrop fixed inset-0 z-[100] flex items-end justify-center bg-scrim/40 backdrop-blur-xs sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="account-modal-title"
@@ -49,16 +50,9 @@ export default function ProfileAvatarModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="sheet-panel w-full max-w-sm rounded-b-none rounded-t-2xl border border-line bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-2xl sm:p-6">
+      <div className="liquid-glass sheet-panel w-full max-w-sm max-h-[90dvh] overflow-y-auto rounded-b-none rounded-t-2xl border border-line bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-2xl sm:p-6">
         <div className="flex items-center gap-3 border-b border-line pb-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent text-base font-semibold text-white">
-            {name
-              .split(" ")
-              .map((n) => n[0])
-              .join("")
-              .toUpperCase()
-              .slice(0, 2)}
-          </div>
+          <ProfileAvatarPicker name={name} sizeClassName="h-12 w-12" showActions={false} />
           <div className="min-w-0 flex-1">
             <h3
               id="account-modal-title"
@@ -72,6 +66,36 @@ export default function ProfileAvatarModal({
 
         {/* Modal Actions */}
         <div className="space-y-2 pt-4">
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              router.push("/profile/edit");
+            }}
+            className="btn btn-secondary w-full"
+          >
+            Upload Profile Picture
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              router.push("/profile");
+            }}
+            className="btn btn-secondary w-full"
+          >
+            View Profile
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              router.push("/settings");
+            }}
+            className="btn btn-secondary w-full"
+          >
+            Settings
+          </button>
           <button
             type="button"
             onClick={handleAddAccount}

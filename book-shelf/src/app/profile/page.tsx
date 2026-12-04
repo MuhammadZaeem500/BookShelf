@@ -95,14 +95,14 @@ export default function ProfilePage() {
     name: displayName,
     handle,
     avatarInitials: initials,
-    avatarBg: "#A65B17",
+    avatarBg: "var(--avatar-3)",
     bio: profile?.bio || "",
     stats,
   };
 
   if (loading) {
     return (
-      <div className="flex w-full min-h-full items-center justify-center p-12 text-sm text-[#8C837A]">
+      <div className="flex w-full min-h-full items-center justify-center p-12 text-sm text-muted">
         Loading profile data...
       </div>
     );
@@ -117,15 +117,15 @@ export default function ProfilePage() {
 
       {/* Followers / Following List Modal */}
       {activeModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="bg-[#FAF7F2] border border-[#E8E0D5] rounded-3xl max-w-md w-full max-h-[75vh] flex flex-col shadow-xl overflow-hidden">
-            <div className="flex items-center justify-between p-5 border-b border-[#EFE8DF]">
-              <h2 className="font-serif font-bold text-xl text-[#1A1817] capitalize">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/40 backdrop-blur-xs p-4">
+          <div className="liquid-glass bg-surface border border-line rounded-3xl max-w-md w-full max-h-[90dvh] flex flex-col shadow-xl overflow-hidden">
+            <div className="flex items-center justify-between p-5 border-b border-line">
+              <h2 className="font-serif font-bold text-xl text-ink capitalize">
                 {activeModal}
               </h2>
               <button
                 onClick={() => setActiveModal(null)}
-                className="w-8 h-8 flex items-center justify-center rounded-full bg-[#EFE8DF] text-[#524B45] hover:bg-[#E0D8CE] cursor-pointer"
+                className="w-8 h-8 flex items-center justify-center rounded-full bg-subtle text-ink-soft hover:bg-subtle cursor-pointer"
               >
                 ✕
               </button>
@@ -135,24 +135,24 @@ export default function ProfilePage() {
               {modalLoading ? (
                 <div className="space-y-3 animate-pulse">
                   {[1, 2, 3].map((i) => (
-                    <div key={i} className="h-14 bg-[#EFE8DF] rounded-2xl w-full" />
+                    <div key={i} className="h-14 bg-subtle rounded-2xl w-full" />
                   ))}
                 </div>
               ) : modalUsers.length > 0 ? (
                 modalUsers.map((u) => (
                   <div
                     key={u.id}
-                    className="flex items-center justify-between p-3 bg-white/80 border border-[#E0D8CE] rounded-2xl"
+                    className="flex items-center justify-between p-3 bg-surface/80 border border-line rounded-2xl"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-[#A65B17] text-white flex items-center justify-center font-bold text-sm">
+                      <div className="w-10 h-10 rounded-full bg-accent text-on-accent flex items-center justify-center font-bold text-sm">
                         {(u.name || u.email)[0].toUpperCase()}
                       </div>
                       <div>
-                        <h4 className="font-bold text-[#1A1817] text-sm">
+                        <h4 className="font-bold text-ink text-sm">
                           {u.name || "Book Reader"}
                         </h4>
-                        <p className="text-xs text-[#8C837A]">
+                        <p className="text-xs text-muted">
                           @{u.username || u.email.split("@")[0]}
                         </p>
                       </div>
@@ -161,7 +161,7 @@ export default function ProfilePage() {
                     {activeModal === "following" && (
                       <button
                         onClick={() => handleUnfollow(u.id)}
-                        className="px-3 py-1 rounded-full border border-[#E0D8CE] text-xs font-semibold text-[#524B45] hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-colors cursor-pointer"
+                        className="px-3 py-1 rounded-full border border-line text-xs font-semibold text-ink-soft hover:bg-danger-soft hover:text-danger hover:border-danger/30 transition-colors cursor-pointer"
                       >
                         Unfollow
                       </button>
@@ -169,7 +169,7 @@ export default function ProfilePage() {
                   </div>
                 ))
               ) : (
-                <div className="py-8 text-center text-[#8C837A] text-sm">
+                <div className="py-8 text-center text-muted text-sm">
                   No {activeModal} found.
                 </div>
               )}
