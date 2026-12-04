@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Bell, BookMarked, Moon, Settings, Sun } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -16,6 +16,18 @@ export default function Navbar() {
   const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
+  useEffect(() => {
+    const syncUnreadCount = (event: Event) => {
+      const count = (event as CustomEvent<number>).detail;
+      if (Number.isFinite(count)) setUnreadCount(Math.max(0, count));
+    };
+    window.addEventListener("notifications:unread-count", syncUnreadCount);
+    return () => window.removeEventListener("notifications:unread-count", syncUnreadCount);
+  }, []);
+  const handleUnreadCountChange = useCallback((count: number) => {
+    setUnreadCount(count);
+    window.dispatchEvent(new CustomEvent("notifications:unread-count", { detail: count }));
+  }, []);
   const mounted = useSyncExternalStore(
     () => () => {},
     () => true,
@@ -116,7 +128,7 @@ export default function Navbar() {
             <NotificationDropdown
               isOpen={isNotificationOpen}
               onClose={() => setIsNotificationOpen(false)}
-              onUnreadCountChange={setUnreadCount}
+              onUnreadCountChange={handleUnreadCountChange}
             />
           </div>
 

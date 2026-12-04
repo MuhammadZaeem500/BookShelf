@@ -2,12 +2,22 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/src/app/context/AuthContext";
 import { isNavActive, navItems } from "@/src/components/layout/navItems";
 
 export default function Sidebar() {
   const pathname = usePathname();
   const { user } = useAuth();
+  const [unreadCount, setUnreadCount] = useState(0);
+  useEffect(() => {
+    const syncUnreadCount = (event: Event) => {
+      const count = (event as CustomEvent<number>).detail;
+      if (Number.isFinite(count)) setUnreadCount(Math.max(0, count));
+    };
+    window.addEventListener("notifications:unread-count", syncUnreadCount);
+    return () => window.removeEventListener("notifications:unread-count", syncUnreadCount);
+  }, []);
 
   const displayName = user?.name || user?.email?.split("@")[0] || "User";
   const rawUsername =
@@ -43,7 +53,7 @@ export default function Sidebar() {
               title={item.label}
               aria-label={item.label}
               aria-current={isActive ? "page" : undefined}
-              className={`relative flex min-h-[44px] min-w-[44px] flex-1 items-center justify-center rounded-xl p-2 transition-colors ${
+              className={`relative flex min-h-[44px] min-w-0 flex-1 items-center justify-center rounded-xl p-1.5 transition-colors ${
                 isActive
                   ? "bg-accent/10 text-accent liquid-glass-active"
                   : "text-muted hover:text-ink"
@@ -53,13 +63,19 @@ export default function Sidebar() {
                 <span className="absolute top-0 h-0.5 w-8 rounded-full bg-accent" />
               )}
               <Icon className="h-5 w-5 shrink-0" />
+              {item.href === "/notifications" && unreadCount > 0 && (
+                <span
+                  aria-label={`${unreadCount} unread`}
+                  className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-accent ring-2 ring-surface"
+                />
+              )}
             </Link>
           );
         })}
       </nav>
 
       {/* Desktop Left Sidebar */}
-      <aside className="sticky top-16.25 left-0 bottom-0 z-30 hidden h-[calc(100dvh-65px)] w-64 shrink-0 flex-col justify-between border-r border-line bg-canvas transition-colors lg:flex">
+      <aside className="sticky top-16.25 left-0 bottom-0 z-30 hidden h-[calc(100dvh-65px)] w-64 shrink-0 flex-col justify-between border-r border-line transition-colors lg:flex">
         <div className="p-4 space-y-4">
           <nav className="flex flex-col gap-1.5 pt-2">
             {navItems.map((item) => {
@@ -81,7 +97,7 @@ export default function Sidebar() {
                 >
                   <div
                     className={`flex min-w-0 items-center ${
-                      item.href === "/recommended-for-you"
+                        item.href === "/recommended-for-you" || item.href === "/notifications"
                         ? "flex-1 gap-2"
                         : "gap-3.5"
                     }`}
@@ -93,7 +109,7 @@ export default function Sidebar() {
                     />
                     <span
                       className={
-                        item.href === "/recommended-for-you"
+                        item.href === "/recommended-for-you" || item.href === "/notifications"
                           ? "whitespace-nowrap"
                           : undefined
                       }
@@ -101,6 +117,12 @@ export default function Sidebar() {
                       {item.label}
                     </span>
                   </div>
+
+                  {item.href === "/notifications" && unreadCount > 0 && (
+                    <span className="mr-2 shrink-0 rounded-full bg-accent/10 px-2 py-0.5 text-[11px] font-semibold leading-none text-accent">
+                      {unreadCount > 99 ? "99+" : unreadCount}
+                    </span>
+                  )}
 
                   {isActive && (
                     <span className="h-1.5 w-1.5 rounded-full bg-accent" />

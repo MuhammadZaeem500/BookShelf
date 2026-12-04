@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, type MouseEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
   Bell, BookMarked, Check, CheckCircle2, Heart, MessageSquare,
@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { fetchApi } from "@/src/app/lib/api";
 import { NotificationDropdownProps, NotificationItem } from "@/src/types";
+import { useToast } from "@/src/components/ui/Toast";
 
 type NotificationPage = {
   items: NotificationItem[];
@@ -19,6 +20,7 @@ export default function NotificationDropdown({
   isOpen, onClose, onUnreadCountChange,
 }: NotificationDropdownProps) {
   const router = useRouter();
+  const toast = useToast();
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [unreadOnly, setUnreadOnly] = useState(false);
@@ -57,9 +59,13 @@ export default function NotificationDropdown({
   const markRead = async (id: string) => {
     const previous = notifications;
     const wasUnread = previous.find((item) => item.id === id)?.unread;
-    setNotifications((items) => items.map((item) => item.id === id ? { ...item, unread: false } : item));
+    setNotifications((items) => unreadOnly
+      ? items.filter((item) => item.id !== id)
+      : items.map((item) => item.id === id ? { ...item, unread: false } : item));
     if (wasUnread) {
-      setUnreadCount((count) => { const next = Math.max(0, count - 1); onUnreadCountChange?.(next); return next; });
+      const next = Math.max(0, unreadCount - 1);
+      setUnreadCount(next);
+      onUnreadCountChange?.(next);
     }
     try {
       await fetchApi(`/notifications/${encodeURIComponent(id)}/read`, { method: "PATCH" });
@@ -72,7 +78,7 @@ export default function NotificationDropdown({
   const markAllRead = async () => {
     const previous = notifications;
     const oldCount = unreadCount;
-    setNotifications((items) => items.map((item) => ({ ...item, unread: false })));
+    setNotifications((items) => unreadOnly ? [] : items.map((item) => ({ ...item, unread: false })));
     setUnreadCount(0);
     onUnreadCountChange?.(0);
     try {
@@ -85,17 +91,40 @@ export default function NotificationDropdown({
     }
   };
 
-  const dismiss = async (id: string) => {
+  const dismiss = async (id: string, event?: MouseEvent<HTMLButtonElement>) => {
+    event?.preventDefault();
+    event?.stopPropagation();
     const previous = notifications;
     const wasUnread = previous.find((item) => item.id === id)?.unread;
     setNotifications((items) => items.filter((item) => item.id !== id));
     if (wasUnread) {
-      setUnreadCount((count) => { const next = Math.max(0, count - 1); onUnreadCountChange?.(next); return next; });
+      const next = Math.max(0, unreadCount - 1);
+      setUnreadCount(next);
+      onUnreadCountChange?.(next);
     }
     try {
       await fetchApi(`/notifications/${encodeURIComponent(id)}`, { method: "DELETE" });
     } catch {
       setNotifications(previous);
+      toast.error("Could not delete notification", { description: "Please try again." });
+      await load();
+    }
+  };
+
+  const clearAll = async () => {
+    const previous = notifications;
+    const previousCount = unreadCount;
+    setNotifications([]);
+    setUnreadCount(0);
+    onUnreadCountChange?.(0);
+    try {
+      await fetchApi("/notifications", { method: "DELETE" });
+      setNextOffset(null);
+    } catch {
+      setNotifications(previous);
+      setUnreadCount(previousCount);
+      onUnreadCountChange?.(previousCount);
+      toast.error("Could not clear notifications", { description: "Please try again." });
       await load();
     }
   };
@@ -145,7 +174,10 @@ export default function NotificationDropdown({
         <div className="flex gap-1">
           {(["All", "Unread"] as const).map((label) => <button key={label} type="button" onClick={() => setUnreadOnly(label === "Unread")} className={`rounded-full px-3 py-1.5 text-xs font-semibold ${unreadOnly === (label === "Unread") ? "bg-accent/10 text-accent" : "text-ink-soft"}`}>{label}</button>)}
         </div>
-        <button type="button" disabled={!unreadCount} onClick={() => void markAllRead()} className="flex items-center gap-1 whitespace-nowrap text-xs font-medium text-accent disabled:opacity-50"><Check className="h-3.5 w-3.5" />Mark all read</button>
+        <div className="flex items-center gap-2">
+          <button type="button" disabled={!unreadCount} onClick={() => void markAllRead()} className="flex items-center gap-1 whitespace-nowrap text-xs font-medium text-accent disabled:opacity-50"><Check className="h-3.5 w-3.5" />Mark all read</button>
+          {notifications.length > 0 && <button type="button" onClick={() => void clearAll()} className="whitespace-nowrap text-xs font-medium text-ink-soft opacity-70 hover:text-danger hover:opacity-100 focus-visible:text-danger">Clear all</button>}
+        </div>
       </div>
       <div className="max-h-[60dvh] divide-y divide-line overflow-y-auto">
         {notifications.length === 0 && !loading ? <div className="px-5 py-10 text-center text-sm text-muted">{unreadOnly ? "You’re all caught up." : "No notifications yet."}</div> : notifications.map((item) => <article key={item.id} className={`flex items-start gap-3 p-3 ${item.unread ? "bg-subtle/70" : ""}`}>
@@ -157,7 +189,7 @@ export default function NotificationDropdown({
           {item.unread && <span aria-label="Unread" className="mt-2 h-2 w-2 shrink-0 rounded-full bg-accent" />}
           <div className="flex shrink-0">
             {item.unread && <button type="button" title="Mark as read" aria-label="Mark as read" onClick={() => void markRead(item.id)} className="flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:text-accent"><Check className="h-4 w-4" /></button>}
-            <button type="button" title="Dismiss" aria-label="Dismiss notification" onClick={() => void dismiss(item.id)} className="flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:text-danger"><Trash2 className="h-4 w-4" /></button>
+            <button type="button" title="Delete notification" aria-label="Delete notification" onClick={(event) => void dismiss(item.id, event)} className="flex h-9 w-9 items-center justify-center rounded-lg text-muted opacity-70 transition-opacity hover:text-red-500 hover:opacity-100 focus-visible:text-red-500"><Trash2 className="h-4 w-4" /></button>
           </div>
         </article>)}
         {loading && <p className="p-4 text-center text-xs text-muted">Loading notifications…</p>}
