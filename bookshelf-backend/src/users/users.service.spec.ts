@@ -82,7 +82,7 @@ describe('UsersService people search and follow', () => {
   });
 
   describe('favorite books', () => {
-    it('lists only the reader\'s pinned favorites, newest first', async () => {
+    it("lists only the reader's pinned favorites, newest first", async () => {
       prisma.favoriteBook.findMany.mockResolvedValue([
         {
           book: {
@@ -120,9 +120,9 @@ describe('UsersService people search and follow', () => {
 
     it('returns 404 for a book that does not exist', async () => {
       prisma.book.findUnique.mockResolvedValue(null);
-      await expect(service.addFavoriteBook('me', 'ghost')).rejects.toBeInstanceOf(
-        NotFoundException,
-      );
+      await expect(
+        service.addFavoriteBook('me', 'ghost'),
+      ).rejects.toBeInstanceOf(NotFoundException);
       expect(prisma.favoriteBook.upsert).not.toHaveBeenCalled();
     });
 
@@ -142,7 +142,7 @@ describe('UsersService people search and follow', () => {
       expect(args.create).toEqual({ userId: 'me', bookId: 'b1' });
     });
 
-    it('removes only this reader\'s favorite', async () => {
+    it("removes only this reader's favorite", async () => {
       prisma.favoriteBook.deleteMany.mockResolvedValue({ count: 1 });
 
       expect(await service.removeFavoriteBook('me', 'b1')).toEqual({

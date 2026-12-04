@@ -111,7 +111,9 @@ export function planCleanup(
   }
 
   const withoutCover = afterMerge.filter((book) => !hasCover(book));
-  const remove = withoutCover.filter((book) => includeInUse || book.usage === 0);
+  const remove = withoutCover.filter(
+    (book) => includeInUse || book.usage === 0,
+  );
   const keptWithoutCover = withoutCover.filter(
     (book) => !includeInUse && book.usage > 0,
   );

@@ -68,7 +68,9 @@ export class ReviewsService {
 
         targetBookId = book.id;
       } else {
-        book = await this.prisma.book.findUnique({ where: { id: targetBookId } });
+        book = await this.prisma.book.findUnique({
+          where: { id: targetBookId },
+        });
       }
 
       const targetStatus = dto.status || ReadingStatus.WANT_TO_READ;
@@ -150,7 +152,7 @@ export class ReviewsService {
         });
       }
 
-      const stats = await this.getBookRatingStats(targetBookId as string);
+      const stats = await this.getBookRatingStats(targetBookId);
 
       return { message: 'Book logged successfully', review, ...stats };
     } catch (error) {
@@ -314,7 +316,10 @@ export class ReviewsService {
     // "Popular this week" list.
     const scores = new Map<string, { score: number; users: Set<string> }>();
     const bump = (bookId: string, userId: string, points: number) => {
-      const entry = scores.get(bookId) ?? { score: 0, users: new Set<string>() };
+      const entry = scores.get(bookId) ?? {
+        score: 0,
+        users: new Set<string>(),
+      };
       entry.score += points;
       entry.users.add(userId);
       scores.set(bookId, entry);

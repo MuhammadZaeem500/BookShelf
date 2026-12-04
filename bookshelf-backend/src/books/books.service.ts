@@ -232,8 +232,8 @@ export class BooksService {
       status === ReadingStatus.READ
         ? 'finished reading'
         : status === ReadingStatus.READING
-        ? 'started reading'
-        : 'added to want to read';
+          ? 'started reading'
+          : 'added to want to read';
 
     // Backdated imports (read before joining) are recorded for the reader's
     // own activity, but as a separate type that is kept out of friends' feeds,
@@ -441,7 +441,11 @@ export class BooksService {
 
     const norm = (s?: string | null) => (s ?? '').trim().toLowerCase();
     const seen = new Set<string>();
-    const markSeen = (isbn?: string | null, title?: string, author?: string) => {
+    const markSeen = (
+      isbn?: string | null,
+      title?: string,
+      author?: string,
+    ) => {
       if (isbn) seen.add(`isbn:${norm(isbn)}`);
       seen.add(`ta:${norm(title)}|${norm(author)}`);
     };
@@ -683,7 +687,8 @@ export class BooksService {
 
   async getRecommendedBooks(userId: string, limit = 10) {
     // The homepage asks for a few; the Recommended page asks for more
-    const take = Number.isInteger(limit) && limit > 0 ? Math.min(limit, 50) : 10;
+    const take =
+      Number.isInteger(limit) && limit > 0 ? Math.min(limit, 50) : 10;
 
     // Everything already on the user's shelves is excluded
     const userBooks = await this.prisma.userBook.findMany({

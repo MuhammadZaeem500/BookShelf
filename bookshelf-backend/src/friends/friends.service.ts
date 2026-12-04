@@ -48,7 +48,9 @@ export class FriendsService {
       throw new BadRequestException('Cannot send friend request to yourself');
     }
 
-    const targetUser = await this.prisma.user.findUnique({ where: { id: receiverId } });
+    const targetUser = await this.prisma.user.findUnique({
+      where: { id: receiverId },
+    });
     if (!targetUser) throw new NotFoundException('User not found');
 
     const existing = await this.prisma.friendship.findFirst({
@@ -61,7 +63,9 @@ export class FriendsService {
     });
 
     if (existing) {
-      throw new ConflictException(`Friend request already exists with status: ${existing.status}`);
+      throw new ConflictException(
+        `Friend request already exists with status: ${existing.status}`,
+      );
     }
 
     const friendship = await this.prisma.friendship.create({
@@ -78,14 +82,18 @@ export class FriendsService {
   }
 
   async respondToRequest(userId: string, requestId: string, accept: boolean) {
-    const request = await this.prisma.friendship.findUnique({ where: { id: requestId } });
+    const request = await this.prisma.friendship.findUnique({
+      where: { id: requestId },
+    });
 
     if (!request || request.receiverId !== userId) {
       throw new NotFoundException('Friend request not found');
     }
 
     // Use Prisma enum values instead of raw strings
-    const updatedStatus = accept ? FriendshipStatus.ACCEPTED : FriendshipStatus.REJECTED;
+    const updatedStatus = accept
+      ? FriendshipStatus.ACCEPTED
+      : FriendshipStatus.REJECTED;
 
     const updated = await this.prisma.friendship.update({
       where: { id: requestId },
@@ -123,7 +131,9 @@ export class FriendsService {
       },
     });
 
-    return friendships.map((f) => (f.senderId === userId ? f.receiver : f.sender));
+    return friendships.map((f) =>
+      f.senderId === userId ? f.receiver : f.sender,
+    );
   }
 
   async getPendingRequests(userId: string) {

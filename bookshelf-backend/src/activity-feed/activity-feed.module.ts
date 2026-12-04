@@ -7,6 +7,6 @@ import { PrismaModule } from '../prisma/prisma.module';
   imports: [PrismaModule],
   controllers: [ActivityFeedController],
   providers: [ActivityFeedService],
-  exports: [ActivityFeedService], 
+  exports: [ActivityFeedService],
 })
 export class ActivityFeedModule {}

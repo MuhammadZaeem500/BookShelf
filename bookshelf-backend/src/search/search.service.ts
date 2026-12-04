@@ -51,7 +51,7 @@ export class SearchService {
 
       return results;
     } catch (error) {
-      console.error('OPEN_LIBRARY_ERROR:', (error as any)?.message);
+      console.error('OPEN_LIBRARY_ERROR:', error?.message);
       throw new InternalServerErrorException(
         'Failed to fetch books from Open Library',
       );

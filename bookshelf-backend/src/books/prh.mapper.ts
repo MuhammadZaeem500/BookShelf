@@ -99,6 +99,7 @@ export function mapPrhTitle(item: any): MappedPrhBook | null {
 // Same book, different casing/spacing => same key. Used to avoid duplicate
 // records when several editions (hardcover, paperback...) share a title.
 export function bookKey(title: string, author: string): string {
-  const norm = (value: string) => value.trim().toLowerCase().replace(/\s+/g, ' ');
+  const norm = (value: string) =>
+    value.trim().toLowerCase().replace(/\s+/g, ' ');
   return `${norm(title)}|${norm(author)}`;
 }

@@ -78,7 +78,7 @@ describe('ActivityFeedService timelines', () => {
       });
     });
 
-    it('never puts anyone\'s email on a follow entry', async () => {
+    it("never puts anyone's email on a follow entry", async () => {
       prisma.activity.findMany.mockResolvedValue([]);
       prisma.friendship.findMany.mockResolvedValue([]);
       prisma.activity.count.mockResolvedValue(0);

@@ -36,7 +36,7 @@ describe('BooksService.getRecommendedBooks', () => {
     expect(await service.getRecommendedBooks('me', NaN)).toHaveLength(10);
   });
 
-  it('never recommends a book already on the reader\'s shelves', async () => {
+  it("never recommends a book already on the reader's shelves", async () => {
     prisma.userBook.findMany.mockResolvedValue([
       {
         bookId: 'shelved',

@@ -101,10 +101,7 @@ export class UsersController {
   }
 
   @Post('me/favorites')
-  async addFavoriteBook(
-    @Request() req: any,
-    @Body('bookId') bookId: string,
-  ) {
+  async addFavoriteBook(@Request() req: any, @Body('bookId') bookId: string) {
     const userId = this.extractUserId(req);
     return this.usersService.addFavoriteBook(userId, bookId);
   }

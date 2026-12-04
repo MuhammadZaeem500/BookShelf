@@ -188,9 +188,7 @@ export class ActivityFeedService {
         meta && typeof meta.title === 'string'
           ? coverByTitle.get(meta.title.toLowerCase())
           : undefined;
-      return cover
-        ? ({ ...a, metadata: { ...meta, coverImage: cover } } as T)
-        : a;
+      return cover ? { ...a, metadata: { ...meta, coverImage: cover } } : a;
     });
   }
 

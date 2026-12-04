@@ -9,7 +9,10 @@ const SAMPLE = {
   pages: 656,
   language: 'E',
   subjects: [
-    { code: 'HIS036070', description: 'History - United States - 21St Century' },
+    {
+      code: 'HIS036070',
+      description: 'History - United States - 21St Century',
+    },
   ],
   _links: [
     {

@@ -2,12 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 
 export type NotificationType =
-  | 'reading'
-  | 'read'
-  | 'review'
-  | 'follow'
-  | 'friend'
-  | 'security';
+  'reading' | 'read' | 'review' | 'follow' | 'friend' | 'security';
 
 interface NotifyInput {
   type: NotificationType;

@@ -54,7 +54,11 @@ describe('planCleanup duplicates', () => {
   });
 
   it('never overwrites what the survivor already has', () => {
-    const keep = book({ usage: 2, pageCount: 300, coverImage: 'https://img/a.jpg' });
+    const keep = book({
+      usage: 2,
+      pageCount: 300,
+      coverImage: 'https://img/a.jpg',
+    });
     const other = book({ pageCount: 999, coverImage: 'https://img/b.jpg' });
 
     const [group] = planCleanup([keep, other]).groups;
@@ -63,10 +67,7 @@ describe('planCleanup duplicates', () => {
   });
 
   it('leaves books without duplicates alone', () => {
-    const plan = planCleanup([
-      book({ title: 'A' }),
-      book({ title: 'B' }),
-    ]);
+    const plan = planCleanup([book({ title: 'A' }), book({ title: 'B' })]);
     expect(plan.groups).toEqual([]);
   });
 });
