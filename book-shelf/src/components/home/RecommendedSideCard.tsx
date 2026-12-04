@@ -74,7 +74,7 @@ export default function RecommendedSideCard() {
   return (
     <section
       aria-labelledby="recommended-side-title"
-      className="rounded-2xl border border-line bg-surface p-5"
+      className="liquid-glass rounded-2xl border border-line bg-surface p-5"
     >
       <div className="mb-3 flex items-center justify-between gap-3">
         <h3

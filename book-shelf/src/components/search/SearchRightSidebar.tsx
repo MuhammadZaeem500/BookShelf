@@ -27,13 +27,13 @@ export default function SearchRightSidebar() {
     <aside className="hidden w-80 shrink-0 space-y-5 border-l border-line bg-canvas p-4 xl:sticky xl:top-24 xl:block xl:self-start">
       {/* Trending section temporarily disabled - uncomment to restore
       {trendingItems.length > 0 && (
-        <div className="bg-[#FFFFFF] dark:bg-[#1D1A18] border border-[#E8E0D5] dark:border-[#2E2926] rounded-3xl p-5">
-          <h3 className="font-serif font-bold text-xl text-[#1A1817] dark:text-[#F5F2EB] mb-3">
+        <div className="bg-surface dark:bg-surface border border-line dark:border-line rounded-3xl p-5">
+          <h3 className="font-serif font-bold text-xl text-ink dark:text-ink mb-3">
             Trending
           </h3>
           <div className="space-y-2">
             {trendingItems.map((item, i) => (
-              <div key={i} className="text-sm text-[#524B45] dark:text-[#A0958B] hover:text-[#C85A2B] cursor-pointer">
+              <div key={i} className="text-sm text-ink-soft dark:text-muted hover:text-accent cursor-pointer">
                 {item}
               </div>
             ))}

@@ -25,30 +25,30 @@ export default function ChangeEmailModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-[#FAF7F2] border border-[#E8E0D5] rounded-2xl p-6 space-y-4 shadow-xl">
+    <div className="fixed inset-0 z-50 bg-scrim/40 backdrop-blur-xs flex items-center justify-center p-4">
+      <div className="liquid-glass w-full max-w-md max-h-[90dvh] overflow-y-auto bg-surface border border-line rounded-2xl p-6 space-y-4 shadow-xl">
         {/* Header */}
         <div className="flex items-center justify-between">
-          <h3 className="font-serif text-xl   text-[#1A1817]">
+          <h3 className="font-serif text-xl   text-ink">
             Change Email Address
           </h3>
           <button
             type="button"
             onClick={onClose}
-            className="text-[#736B63] hover:text-[#1A1817] transition-colors"
+            className="text-ink-soft hover:text-ink transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <p className="text-xs text-[#736B63]">
-          Current email: <span className="font-semibold text-[#1A1817]">{currentEmail}</span>
+        <p className="text-xs text-ink-soft">
+          Current email: <span className="font-semibold text-ink">{currentEmail}</span>
         </p>
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="block text-xs   text-[#1A1817]">
+            <label className="block text-xs   text-ink">
               New Email Address
             </label>
             <input
@@ -57,12 +57,12 @@ export default function ChangeEmailModal({
               value={newEmail}
               onChange={(e) => setNewEmail(e.target.value)}
               placeholder="newemail@example.com"
-              className="w-full px-4 py-2.5 rounded-xl bg-[#EFE8DF] border border-[#E4DBCF] text-xs text-[#1A1817] focus:outline-none focus:border-[#C85A2B]"
+              className="w-full px-4 py-2.5 rounded-xl bg-subtle border border-line text-xs text-ink focus:outline-none focus:border-accent"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs   text-[#1A1817]">
+            <label className="block text-xs   text-ink">
               Current Password
             </label>
             <input
@@ -71,22 +71,22 @@ export default function ChangeEmailModal({
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full px-4 py-2.5 rounded-xl bg-[#EFE8DF] border border-[#E4DBCF] text-xs text-[#1A1817] focus:outline-none focus:border-[#C85A2B]"
+              className="w-full px-4 py-2.5 rounded-xl bg-subtle border border-line text-xs text-ink focus:outline-none focus:border-accent"
             />
           </div>
 
           {/* Actions */}
-          <div className="flex items-center justify-end gap-3 pt-2 border-t border-[#E8E0D5]">
+          <div className="flex items-center justify-end gap-3 pt-2 border-t border-line">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold text-[#736B63] hover:text-[#1A1817]"
+              className="px-4 py-2 text-xs font-semibold text-ink-soft hover:text-ink"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-2 bg-[#B85024] hover:bg-[#A3431D] text-white font-semibold text-xs rounded-xl transition-colors"
+              className="px-4 py-2 bg-accent hover:bg-accent-hover text-on-accent font-semibold text-xs rounded-xl transition-colors"
             >
               Save Email
             </button>

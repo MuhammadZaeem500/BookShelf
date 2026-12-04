@@ -22,7 +22,7 @@ export default function HomePageRightSidebar() {
   };
 
   return (
-    <aside className="w-80 shrink-0 p-4 space-y-5 hidden xl:block bg-[#F2EDE5] dark:bg-[#1D1A18] transition-colors">
+    <aside className="w-80 shrink-0 p-4 space-y-5 hidden xl:block bg-surface dark:bg-surface transition-colors">
       <ReadingStatsCard />
 
       <RecommendedSideCard />

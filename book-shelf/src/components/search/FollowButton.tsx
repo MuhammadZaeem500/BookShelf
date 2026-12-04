@@ -54,10 +54,10 @@ export default function FollowButton({
         onClick={toggle}
         disabled={busy}
         aria-pressed={following}
-        className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-semibold transition-colors disabled:opacity-60 cursor-pointer ${
+        className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap px-3.5 py-1.5 rounded-full text-[13px] font-semibold transition-colors disabled:opacity-60 cursor-pointer ${
           following
-            ? "border border-[#E0D8CE] bg-white hover:bg-[#EFE8DF] text-[#524B45]"
-            : "bg-[#C85A2B] hover:bg-[#b04d23] text-white"
+            ? "border border-line bg-surface hover:bg-subtle text-ink-soft"
+            : "bg-accent hover:bg-accent-hover text-on-accent"
         }`}
       >
         {busy ? (
@@ -70,7 +70,7 @@ export default function FollowButton({
         {following ? "Following" : followsYou ? "Follow back" : "Follow"}
       </button>
       {error && (
-        <p className="text-[10px] text-red-600 max-w-36 text-right">{error}</p>
+        <p className="text-[13px] text-danger max-w-36 text-right">{error}</p>
       )}
     </div>
   );

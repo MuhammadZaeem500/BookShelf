@@ -18,15 +18,15 @@ export default function UserSearchRow({ user }: { user: UserSearchResult }) {
       </div>
 
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-[#1A1817] dark:text-[#F5F2EB] truncate">
+        <p className="text-sm font-semibold text-ink dark:text-ink truncate">
           {user.name}
         </p>
-        <p className="text-xs text-[#736B63] truncate">
+        <p className="text-xs text-ink-soft truncate">
           {user.username ? `@${user.username} · ` : ""}
           {user.booksRead} {user.booksRead === 1 ? "book" : "books"} read
         </p>
         {user.followsYou && (
-          <span className="inline-block mt-1 px-1.5 py-0.5 rounded bg-[#EFE8DF] text-[#524B45] text-[10px] font-semibold">
+          <span className="inline-block mt-1 px-1.5 py-0.5 rounded bg-subtle text-ink-soft text-[13px] font-semibold">
             Follows you
           </span>
         )}

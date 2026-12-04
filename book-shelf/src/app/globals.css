@@ -5,28 +5,42 @@
 
 /* 2. Light Theme Variables */
 :root {
-  /* Surfaces: warm paper and ink */
-  --bg-canvas: #FAF8F5;
+  color-scheme: light;
+  --bg-canvas: #FFFFFF;
   --bg-surface: #FFFFFF;
-  --bg-subtle: #F3EFEA;
-  --border-subtle: #E6E0D6;
-  --text-primary: #1C1917;
-  --text-secondary: #57534E;
-  --text-muted: #78716C;
+  --bg-subtle: #F7F6F4;
+  --border-subtle: #E6E2DC;
+  --border-strong: #CFC8BE;
+  --text-primary: #1F1915;
+  --text-secondary: #5C5248;
+  --text-muted: #8C8278;
+  --text-muted-readable: #806F60;
 
-  /* Brand + status accents */
-  --accent: #C2410C;
-  --accent-hover: #9A3412;
-  --done: #15803D;
-  --done-soft: #DCFCE7;
-  --want: #B45309;
-  --want-soft: #FEF3C7;
-  --reading: #1D4ED8;
-  --reading-soft: #DBEAFE;
+  --accent-primary: #B85A3A;
+  --accent-primary-hover: #9E482B;
+  --accent-secondary: #C88A36;
+  --star: var(--accent-secondary);
+  --accent-contrast: #FFFDF9;
+  --danger-contrast: #FFFDF9;
+  --accent-sage: #4E6E52;
+  --accent-sage-readable: #4E6E52;
+  --accent: var(--accent-primary);
+  --accent-hover: var(--accent-primary-hover);
+  --done: var(--accent-sage-readable);
+  --done-soft: #E8EEE4;
+  --want: #8B6129;
+  --want-soft: #F4EBDD;
+  --reading: #72553E;
+  --reading-soft: #EFE6DB;
   --danger: #DC2626;
   --danger-hover: #B91C1C;
   --danger-soft: #FEE2E2;
-  --star: #F59E0B;
+  --avatar-1: #7A3D2B;
+  --avatar-2: #4E6E52;
+  --avatar-3: #72553E;
+  --avatar-4: #6A493A;
+  --avatar-5: #5F3E4B;
+  --avatar-6: #3F5F5A;
 
   /* Legacy names, kept so existing utilities keep working */
   --background: var(--bg-canvas);
@@ -38,26 +52,42 @@
 
 /* 3. Dark Theme Variables */
 .dark {
-  --bg-canvas: #121110;
-  --bg-surface: #1C1A18;
-  --bg-subtle: #262320;
-  --border-subtle: #2E2A26;
-  --text-primary: #F5F2EB;
-  --text-secondary: #A8A29E;
-  --text-muted: #78716C;
+  color-scheme: dark;
+  --bg-canvas: #171310;
+  --bg-surface: #211B16;
+  --bg-subtle: #2B231D;
+  --border-subtle: #3B3027;
+  --border-strong: #524336;
+  --text-primary: #F5EFE6;
+  --text-secondary: #C2B3A3;
+  --text-muted: #8A7B6C;
+  --text-muted-readable: #A09080;
 
-  --accent: #EA580C;
-  --accent-hover: #F97316;
-  /* Status text is lightened in dark mode so it stays readable on the tints */
-  --done: #4ADE80;
-  --done-soft: rgba(21, 128, 61, 0.18);
-  --want: #FBBF24;
-  --want-soft: rgba(180, 83, 9, 0.18);
-  --reading: #60A5FA;
-  --reading-soft: rgba(29, 78, 216, 0.18);
+  --accent-primary: #D6714F;
+  --accent-primary-hover: #E38261;
+  --accent-secondary: #E0A348;
+  --star: var(--accent-secondary);
+  --accent-contrast: #171310;
+  --danger-contrast: #171310;
+  --accent-sage: #739978;
+  --accent-sage-readable: #8DAE91;
+  --accent: var(--accent-primary);
+  --accent-hover: var(--accent-primary-hover);
+  --done: var(--accent-sage-readable);
+  --done-soft: #293329;
+  --want: #D5A45D;
+  --want-soft: #382D20;
+  --reading: #C29A72;
+  --reading-soft: #342A20;
   --danger: #F87171;
   --danger-hover: #FCA5A5;
   --danger-soft: rgba(220, 38, 38, 0.16);
+  --avatar-1: #5C3025;
+  --avatar-2: #3B523F;
+  --avatar-3: #55412E;
+  --avatar-4: #563B30;
+  --avatar-5: #4A3540;
+  --avatar-6: #344A47;
 }
 
 /* 4. Map Variables to Tailwind Utilities */
@@ -74,11 +104,16 @@
   --color-surface: var(--bg-surface);
   --color-subtle: var(--bg-subtle);
   --color-line: var(--border-subtle);
+  --color-line-strong: var(--border-strong);
   --color-ink: var(--text-primary);
   --color-ink-soft: var(--text-secondary);
-  --color-muted: var(--text-muted);
+  --color-muted: var(--text-secondary);
+  --color-scrim: #2B2118;
   --color-accent: var(--accent);
+  --color-accent-primary: var(--accent-primary);
+  --color-accent-primary-hover: var(--accent-primary-hover);
   --color-accent-hover: var(--accent-hover);
+  --color-accent-sage: var(--accent-sage-readable);
   --color-done: var(--done);
   --color-done-soft: var(--done-soft);
   --color-want: var(--want);
@@ -89,41 +124,91 @@
   --color-danger-hover: var(--danger-hover);
   --color-danger-soft: var(--danger-soft);
   --color-star: var(--star);
+  --color-accent-secondary: var(--accent-secondary);
+  --color-on-accent: var(--accent-contrast);
+  --color-on-danger: var(--danger-contrast);
 
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-sans: "Montserrat", var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-lora), Georgia, "Times New Roman", serif;
+  --font-montserrat-alternates: "Montserrat Alternates", sans-serif;
+  --font-cairo-play: "Cairo Play", sans-serif;
+  --font-rubik-storm: "Rubik Storm", sans-serif;
+  --font-science-gothic: "Science Gothic", sans-serif;
   --font-mono: var(--font-geist-mono);
 }
 
-/* 4b. Type scale. Tailwind's defaults (12px / 14px / 16px) read small with this
-   wide font, so the small and medium sizes are a little larger, and fluid:
-   they grow gently from phones to desktops. Every text-xs / text-sm /
-   text-base / text-lg / text-xl in the app follows this, so tune it here.
-   Sizes stay in rem, so the browser's own font-size setting still applies. */
+/* Standardized editorial type scale */
 @theme {
-  --text-xs: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
-  --text-xs--line-height: 1.5;
-  --text-sm: clamp(0.875rem, 0.83rem + 0.15vw, 0.9375rem);
-  --text-sm--line-height: 1.5;
-  --text-base: clamp(1rem, 0.95rem + 0.2vw, 1.0625rem);
-  --text-base--line-height: 1.55;
-  --text-lg: clamp(1.125rem, 1.07rem + 0.2vw, 1.1875rem);
-  --text-lg--line-height: 1.5;
-  --text-xl: clamp(1.25rem, 1.19rem + 0.25vw, 1.3125rem);
-  --text-xl--line-height: 1.4;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.45;
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.4;
+  --text-lg: 1.0625rem;
+  --text-lg--line-height: 1.3;
+  --text-xl: 1.0625rem;
+  --text-xl--line-height: 1.3;
+  --text-2xl: 28px;
+  --text-2xl--line-height: 1.2;
+  --text-3xl: 28px;
+  --text-3xl--line-height: 1.2;
 }
 
-/* 4c. Floor for tiny text. Many components hard-code 8-11px sizes
-   (text-[10px] and similar), which are hard to read. Until each one is
-   replaced with a text-xs class, they are raised here, in one place. This
-   rule is outside Tailwind's layers, so it wins over those utilities. */
-[class~="text-[8px]"],
-[class~="text-[9px]"] {
-  font-size: 0.625rem;
+/* Responsive semantic type scale is shared by every route. */
+h1 {
+  font-size: 1.25rem;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
-[class~="text-[10px]"],
-[class~="text-[11px]"] {
-  font-size: 0.75rem;
+h2,
+h3 {
+  font-size: 15px;
+  line-height: 1.375;
+  font-weight: 600;
+}
+h4 {
+  font-size: 14px;
+  line-height: 1.375;
+  font-weight: 600;
+}
+@media (min-width: 640px) {
+  h1 {
+    font-size: 1.5rem;
+  }
+  h2,
+  h3 {
+    font-size: 16px;
+  }
+  h4,
+  .line-clamp-2.font-serif {
+    font-size: 14.5px;
+  }
+}
+@media (min-width: 1024px) {
+  h1 {
+    font-size: 26px;
+  }
+}
+aside nav a {
+  font-size: 0.875rem;
+  line-height: 1.4;
+  font-weight: 500;
+}
+[class~="text-[13px]"] {
+  font-size: 13px;
+  line-height: 1.45;
+}
+.line-clamp-2.font-serif {
+  font-size: 14px;
+  line-height: 1.375;
+  font-weight: 600;
+}
+@media (min-width: 640px) {
+  .line-clamp-2.font-serif {
+    font-size: 14.5px;
+  }
 }
 
 /* 5. Base Styles */
@@ -166,7 +251,7 @@ body {
   background: radial-gradient(
     circle,
     color-mix(in srgb, var(--accent) 15%, transparent) 0%,
-    color-mix(in srgb, #E7A66F 12%, transparent) 44%,
+    color-mix(in srgb, var(--accent-secondary) 12%, transparent) 44%,
     transparent 72%
   );
   content: "";
@@ -180,9 +265,120 @@ body {
   aspect-ratio: 1;
   border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
   border-radius: 50%;
-  background: linear-gradient(155deg, #F3C58E 4%, #E7A66F 46%, #C85A2B 100%);
+  background: linear-gradient(
+    155deg,
+    var(--accent-secondary) 4%,
+    color-mix(in srgb, var(--accent-secondary) 60%, var(--accent-primary)) 46%,
+    var(--accent-primary) 100%
+  );
   opacity: 0.36;
   transform: translate3d(0, 0, 0);
+}
+:root:not(.dark) .sunset-scroll-art {
+  opacity: 1;
+}
+:root:not(.dark) .sunset-scroll-art::before {
+  inset: 0;
+  width: auto;
+  border-radius: 0;
+  background: radial-gradient(
+    circle at 88% 8%,
+    rgba(245, 166, 75, 0.22) 0%,
+    rgba(217, 119, 54, 0.10) 32%,
+    rgba(255, 255, 255, 0) 68%
+  );
+}
+:root:not(.dark) .sunset-scroll-art::after {
+  inset: 0;
+  width: auto;
+  height: auto;
+  background: conic-gradient(
+    from 205deg at 88% 8%,
+    transparent 0deg,
+    rgba(245, 176, 86, 0.14) 10deg,
+    transparent 22deg,
+    rgba(217, 119, 54, 0.11) 34deg,
+    transparent 48deg,
+    rgba(245, 176, 86, 0.12) 60deg,
+    transparent 75deg
+  );
+  filter: blur(40px);
+  mask-image: radial-gradient(circle at 88% 8%, #000 15%, transparent 72%);
+  opacity: 1;
+}
+:root:not(.dark) .sunset-scroll-sun {
+  background: radial-gradient(
+    circle at 88% 8%,
+    rgba(245, 166, 75, 0.18),
+    rgba(217, 119, 54, 0.08) 48%,
+    transparent 75%
+  );
+  border-color: transparent;
+  mix-blend-mode: multiply;
+}
+
+/* Light-only glass treatments; dark theme surfaces retain their existing tokens. */
+:root:not(.dark) .liquid-glass {
+  background-color: transparent;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.66), rgba(255, 255, 255, 0.66));
+  border-image: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.85) 0%,
+    rgba(223, 211, 195, 0.45) 50%,
+    rgba(255, 255, 255, 0.15) 100%
+  ) 1;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.85),
+    inset 0 -1px 2px rgba(35, 25, 18, 0.06),
+    0 10px 30px -8px rgba(35, 25, 18, 0.08),
+    0 2px 6px -1px rgba(35, 25, 18, 0.04);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+}
+:root:not(.dark) .liquid-glass-bar {
+  background-color: transparent;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.72));
+  border-image: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.85) 0%,
+    rgba(223, 211, 195, 0.45) 50%,
+    rgba(255, 255, 255, 0.15) 100%
+  ) 1;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.85),
+    inset 0 -1px 2px rgba(35, 25, 18, 0.06),
+    0 10px 30px -8px rgba(35, 25, 18, 0.08),
+    0 2px 6px -1px rgba(35, 25, 18, 0.04);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+}
+:root:not(.dark) .liquid-glass-active {
+  background-color: transparent;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.72));
+  border-image: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.85) 0%,
+    rgba(223, 211, 195, 0.45) 50%,
+    rgba(255, 255, 255, 0.15) 100%
+  ) 1;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.85),
+    inset 0 -1px 2px rgba(35, 25, 18, 0.06),
+    0 10px 30px -8px rgba(35, 25, 18, 0.08),
+    0 2px 6px -1px rgba(35, 25, 18, 0.04);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root:not(.dark) .liquid-glass {
+    background-color: rgba(255, 255, 255, 0.94);
+    background-image: none;
+  }
+  :root:not(.dark) .liquid-glass-bar,
+  :root:not(.dark) .liquid-glass-active {
+    background-color: rgba(255, 255, 255, 0.97);
+    background-image: none;
+  }
 }
 .sunset-scroll-art::after {
   position: absolute;
@@ -230,6 +426,7 @@ body {
   h2,
   h3 {
     letter-spacing: -0.01em;
+    font-family: var(--font-lora), Georgia, "Times New Roman", serif;
   }
 
   /* Visible keyboard focus everywhere, none for mouse clicks */
@@ -253,6 +450,8 @@ body {
     font-size: 0.875rem;
     font-weight: 500;
     line-height: 1.25;
+    white-space: nowrap;
+    flex-shrink: 0;
     cursor: pointer;
     transition: background-color 0.15s, color 0.15s, border-color 0.15s,
       box-shadow 0.15s, transform 0.15s;
@@ -271,7 +470,7 @@ body {
   }
   .btn-primary {
     background: var(--accent);
-    color: #fff;
+    color: var(--accent-contrast);
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
   }
   .btn-primary:hover {
@@ -298,7 +497,7 @@ body {
   }
   .btn-danger {
     background: var(--danger);
-    color: #fff;
+    color: var(--danger-contrast);
   }
   .btn-danger:hover {
     background: var(--danger-hover);
@@ -335,7 +534,7 @@ body {
     transition: border-color 0.15s, box-shadow 0.15s;
   }
   .field::placeholder {
-    color: var(--text-muted);
+    color: var(--text-muted-readable);
   }
   .field:focus {
     outline: none;
@@ -345,11 +544,12 @@ body {
 
   /* Small label for dates, page counts and other metadata */
   .meta {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
+    line-height: 1.45;
     font-weight: 500;
     letter-spacing: 0.05em;
     text-transform: uppercase;
-    color: var(--text-muted);
+    color: var(--text-secondary);
   }
 
   /* Status pills */
@@ -361,7 +561,7 @@ body {
     border-radius: 9999px;
     font-size: 0.75rem;
     font-weight: 600;
-    line-height: 1.5;
+    line-height: 1;
   }
   .pill-done {
     background: var(--done-soft);
@@ -481,7 +681,7 @@ body {
 /* 7. Custom Desktop Scrollbars */
 @media (hover: hover) and (pointer: fine) {
   html {
-    scrollbar-color: #C85A2B transparent;
+    scrollbar-color: var(--accent-primary) transparent;
     scrollbar-width: thin;
   }
 
@@ -497,14 +697,14 @@ body {
   }
 
   ::-webkit-scrollbar-thumb {
-    background-color: #C85A2B;
+    background-color: var(--accent-primary);
     border-radius: 9999px;
     border: 3px solid transparent;
     background-clip: content-box;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background-color: #B24E23;
+    background-color: var(--accent-primary-hover);
   }
 }
 

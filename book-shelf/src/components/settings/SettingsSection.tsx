@@ -10,8 +10,8 @@ export default function SettingsSection({
   return (
     <div className="space-y-2.5">
       <h2
-        className={`text-[11px]   tracking-wider uppercase px-0.5 ${
-          isDanger ? "text-[#9E3A34]" : "text-[#B85024]"
+        className={`text-[13px]   tracking-wider uppercase px-0.5 ${
+          isDanger ? "text-danger" : "text-accent"
         }`}
       >
         {title}
@@ -19,8 +19,8 @@ export default function SettingsSection({
       <div
         className={`border rounded-2xl p-4 sm:p-5 shadow-2xs space-y-4 ${
           isDanger
-            ? "bg-[#FFF8F7] border-[#FCD8D4]"
-            : "bg-[#F5F0EB] border-[#E8E0D5]"
+            ? "bg-danger-soft border-danger/30"
+            : "bg-subtle border-line"
         }`}
       >
         {children}

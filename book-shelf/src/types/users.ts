@@ -10,6 +10,7 @@ export interface UserProfile {
   username?: string;
   bio?: string;
   avatar?: string;
+  avatarUrl?: string | null;
   createdAt?: string;
   updatedAt?: string;
   followerCount?: number;
@@ -26,6 +27,7 @@ export interface UserProfileData {
   bio?: string;
   location?: string;
   email?: string;
+  avatarUrl?: string | null;
 }
 
 export interface UserStats {

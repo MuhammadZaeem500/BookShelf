@@ -8,7 +8,8 @@ import AuthorBooksModal from "@/src/components/home/AuthorBooksModal";
 import { DiaryGroupItem } from "@/src/types";
 
 const AVATAR_COLORS = [
-  "#2C3E50", "#7B3F00", "#1B4F72", "#4A235A", "#145A32", "#78281F",
+  "var(--avatar-1)", "var(--avatar-2)", "var(--avatar-3)",
+  "var(--avatar-4)", "var(--avatar-5)", "var(--avatar-6)",
 ];
 
 export default function PopularAuthorsCard({
@@ -113,7 +114,7 @@ export default function PopularAuthorsCard({
 
   return (
     <>
-      <div className="rounded-2xl border border-line bg-surface p-5">
+      <div className="liquid-glass rounded-2xl border border-line bg-surface p-5">
         <h3 className="mb-4 text-base sm:text-lg font-semibold tracking-tight text-ink">
           Popular Authors
         </h3>
@@ -136,7 +137,7 @@ export default function PopularAuthorsCard({
               <button
                 type="button"
                 key={author.name}
-                className="flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-xl p-3 text-left transition-colors hover:bg-[#EFE8DF] dark:hover:bg-[#2E2926] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C85A2B]"
+                className="flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-xl p-3 text-left transition-colors hover:bg-subtle dark:hover:bg-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/30"
                 onClick={() => handleAuthorClick(author)}
               >
                 <div
@@ -148,9 +149,6 @@ export default function PopularAuthorsCard({
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold text-sm sm:text-base text-ink" title={author.name}>
                     {author.name}
-                  </p>
-                  <p className="text-xs sm:text-sm text-ink-soft">
-                    {author.booksCount} book{author.booksCount !== 1 ? "s" : ""}
                   </p>
                 </div>
                 <ChevronRight className="h-5 w-5 shrink-0 text-accent" />

@@ -230,13 +230,13 @@ export default function SettingsPage() {
   ];
 
   return (
-    <div className="w-full bg-[#FFFFFF] dark:bg-[#141211] p-4 sm:p-6 lg:p-8 text-[#1A1817] dark:text-[#F5F2EB] transition-colors">
+    <div className="w-full bg-surface dark:bg-canvas p-4 sm:p-6 lg:p-8 text-ink dark:text-ink transition-colors">
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Header */}
         <div className="flex items-center gap-4">
           <Link
             href="/profile"
-            className="w-10 h-10 rounded-xl bg-[#EFE8DF] dark:bg-[#2E2926] flex items-center justify-center text-[#524B45] dark:text-[#A0958B] hover:bg-[#E4DBCF] dark:hover:bg-[#3D3733] transition-colors"
+            className="w-10 h-10 rounded-xl bg-subtle dark:bg-subtle flex items-center justify-center text-ink-soft dark:text-muted hover:bg-subtle dark:hover:bg-subtle transition-colors"
           >
             <ArrowLeft className="w-5 h-5" />
           </Link>
@@ -251,14 +251,14 @@ export default function SettingsPage() {
               <button
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
-                className={`shrink-0 text-left px-3 py-1.5 md:px-4 md:py-3 rounded-xl md:rounded-2xl text-xs md:text-sm font-semibold flex items-center gap-2 transition-all cursor-pointer ${
+                className={`min-h-9 shrink-0 whitespace-nowrap text-left px-3 py-1.5 md:px-4 md:py-3 rounded-xl md:rounded-2xl text-xs md:text-sm font-semibold flex items-center gap-2 transition-all cursor-pointer ${
                   activeTab === item.id
-                    ? "bg-[#EFE8DF] dark:bg-[#2E2926] text-[#C85A2B] border border-[#C85A2B]/20"
-                    : "text-[#524B45] dark:text-[#A0958B] hover:bg-[#EFE8DF]/50 dark:hover:bg-[#2E2926]/50"
+                    ? "bg-subtle dark:bg-subtle text-accent border border-accent/20"
+                    : "text-ink-soft dark:text-muted hover:bg-subtle/50 dark:hover:bg-subtle/50"
                 }`}
               >
                 {activeTab === item.id && (
-                  <span className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-[#C85A2B] shrink-0" />
+                  <span className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-accent shrink-0" />
                 )}
                 <span className="whitespace-nowrap">{item.label}</span>
               </button>
@@ -273,7 +273,7 @@ export default function SettingsPage() {
                 <SettingsRow title="Password" isLast>
                   <button
                     onClick={() => setIsPasswordModalOpen(true)}
-                    className="text-xs font-semibold text-[#C85A2B] hover:underline cursor-pointer"
+                    className="text-xs font-semibold text-accent hover:underline cursor-pointer"
                   >
                     Update
                   </button>
@@ -388,17 +388,17 @@ export default function SettingsPage() {
               <SettingsSection title="APPEARANCE">
                 <SettingsRow title="Theme" isLast>
                   {!mounted ? (
-                    <div className="bg-[#EFE8DF] dark:bg-[#2E2926] p-1 rounded-xl flex gap-1 h-8 w-44 animate-pulse" />
+                    <div className="bg-subtle dark:bg-subtle p-1 rounded-xl flex gap-1 h-8 w-44 animate-pulse" />
                   ) : (
-                    <div className="bg-[#EFE8DF] dark:bg-[#2E2926] p-1 rounded-xl flex gap-1 border border-[#E4DBCF] dark:border-[#3D3733]">
+                    <div className="bg-subtle dark:bg-subtle p-1 rounded-xl flex gap-1 border border-line dark:border-line">
                       {(["light", "dark", "system"] as const).map((t) => (
                         <button
                           key={t}
                           onClick={() => setTheme(t)}
                           className={`px-3 py-1.5 rounded-lg text-xs capitalize transition-all cursor-pointer font-medium ${
                             theme === t
-                              ? "bg-white dark:bg-[#1D1A18] text-[#1A1817] dark:text-[#F5F2EB] shadow-xs"
-                              : "text-[#736B63] dark:text-[#A0958B] hover:text-[#1A1817] dark:hover:text-[#F5F2EB]"
+                              ? "bg-surface dark:bg-surface text-ink dark:text-ink shadow-xs liquid-glass-active"
+                              : "text-ink-soft dark:text-muted hover:text-ink dark:hover:text-ink"
                           }`}
                         >
                           {t}
@@ -426,7 +426,7 @@ export default function SettingsPage() {
                 >
                   <button
                     onClick={handleOpenGenreModal}
-                    className="text-xs text-[#C85A2B] hover:underline cursor-pointer"
+                    className="text-xs text-accent hover:underline cursor-pointer"
                   >
                     Edit →
                   </button>
@@ -437,9 +437,9 @@ export default function SettingsPage() {
                       type="number"
                       value={annualGoal}
                       onChange={(e) => handleAnnualGoalChange(e.target.value)}
-                      className="w-16 px-3 py-1.5 text-center bg-[#EFE8DF] dark:bg-[#2E2926] border border-[#E4DBCF] dark:border-[#3D3733] rounded-xl text-xs focus:outline-none"
+                      className="w-16 px-3 py-1.5 text-center bg-subtle dark:bg-subtle border border-line dark:border-line rounded-xl text-xs focus:outline-none"
                     />
-                    <span className="text-xs text-[#736B63] dark:text-[#A0958B]">books</span>
+                    <span className="text-xs text-ink-soft dark:text-muted">books</span>
                   </div>
                 </SettingsRow>
               </SettingsSection>
@@ -456,7 +456,7 @@ export default function SettingsPage() {
                   >
                     <button
                       onClick={handleSignOut}
-                      className="px-4 py-2 border border-[#E8E0D5] dark:border-[#2E2926] bg-white dark:bg-[#1D1A18] text-xs font-semibold rounded-xl hover:bg-[#FAF7F2] dark:hover:bg-[#2E2926] transition-colors cursor-pointer"
+                      className="px-4 py-2 border border-line dark:border-line bg-surface dark:bg-surface text-xs font-semibold rounded-xl hover:bg-canvas dark:hover:bg-subtle transition-colors cursor-pointer"
                     >
                       Sign Out
                     </button>
@@ -470,7 +470,7 @@ export default function SettingsPage() {
                   >
                     <button
                       onClick={() => setIsDeleteModalOpen(true)}
-                      className="px-4 py-2 border border-[#FCA5A5] bg-white dark:bg-[#1D1A18] text-[#DC2626] text-xs font-semibold rounded-xl hover:bg-[#FEF2F2] dark:hover:bg-[#381616] transition-colors cursor-pointer"
+                      className="px-4 py-2 border border-danger/40 bg-surface dark:bg-surface text-danger text-xs font-semibold rounded-xl hover:bg-danger-soft dark:hover:bg-danger-soft transition-colors cursor-pointer"
                     >
                       Delete
                     </button>
@@ -509,15 +509,15 @@ export default function SettingsPage() {
 
       {/* --- DELETE ACCOUNT CONFIRMATION MODAL --- */}
       {isDeleteModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="bg-white dark:bg-[#1D1A18] rounded-2xl max-w-md w-full p-6 space-y-4 border border-[#E8E0D5] dark:border-[#2E2926] shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/40 backdrop-blur-xs p-4">
+          <div className="liquid-glass bg-surface dark:bg-surface rounded-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-6 space-y-4 border border-line dark:border-line shadow-xl">
             {isDeletedSuccess ? (
               <div className="py-6 text-center space-y-3">
-                <CheckCircle2 className="w-12 h-12 text-[#10B981] mx-auto" />
-                <h3 className="text-lg font-bold text-[#1A1817] dark:text-[#F5F2EB]">
+                <CheckCircle2 className="w-12 h-12 text-accent-sage mx-auto" />
+                <h3 className="text-lg font-bold text-ink dark:text-ink">
                   Account Deleted
                 </h3>
-                <p className="text-xs text-[#736B63] dark:text-[#A0958B]">
+                <p className="text-xs text-ink-soft dark:text-muted">
                   Your account and all associated data have been permanently
                   removed. Redirecting to sign in...
                 </p>
@@ -525,10 +525,10 @@ export default function SettingsPage() {
             ) : (
               <>
                 <div className="space-y-1">
-                  <h3 className="text-lg font-bold text-[#DC2626]">
+                  <h3 className="text-lg font-bold text-danger">
                     Delete Account
                   </h3>
-                  <p className="text-xs text-[#736B63] dark:text-[#A0958B]">
+                  <p className="text-xs text-ink-soft dark:text-muted">
                     This action is permanent and cannot be undone. All your
                     books, reviews, and activities will be permanently deleted.
                   </p>
@@ -536,13 +536,13 @@ export default function SettingsPage() {
 
                 <form onSubmit={handleDeleteAccount} className="space-y-4">
                   {deleteError && (
-                    <div className="p-3 bg-[#FEF2F2] dark:bg-[#381616] border border-[#FCA5A5] text-[#DC2626] rounded-xl text-xs font-medium">
+                    <div className="p-3 bg-danger-soft dark:bg-danger-soft border border-danger/40 text-danger rounded-xl text-xs font-medium">
                       {deleteError}
                     </div>
                   )}
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-[#524B45] dark:text-[#A0958B]">
+                    <label className="text-xs font-semibold text-ink-soft dark:text-muted">
                       Enter your password to confirm:
                     </label>
                     <input
@@ -551,7 +551,7 @@ export default function SettingsPage() {
                       value={deletePassword}
                       onChange={(e) => setDeletePassword(e.target.value)}
                       placeholder="Your current password"
-                      className="w-full px-3.5 py-2.5 bg-[#FAF7F2] dark:bg-[#2E2926] border border-[#E8E0D5] dark:border-[#3D3733] rounded-xl text-sm focus:outline-none focus:border-[#DC2626]"
+                      className="w-full px-3.5 py-2.5 bg-canvas dark:bg-subtle border border-line dark:border-line rounded-xl text-sm focus:outline-none focus:border-danger"
                     />
                   </div>
 
@@ -564,14 +564,14 @@ export default function SettingsPage() {
                         setDeletePassword("");
                         setDeleteError("");
                       }}
-                      className="px-4 py-2 text-xs font-semibold text-[#524B45] dark:text-[#A0958B] hover:bg-[#FAF7F2] dark:hover:bg-[#2E2926] rounded-xl transition-colors cursor-pointer"
+                      className="px-4 py-2 text-xs font-semibold text-ink-soft dark:text-muted hover:bg-canvas dark:hover:bg-subtle rounded-xl transition-colors cursor-pointer"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={isDeleting}
-                      className="px-4 py-2 bg-[#DC2626] text-white text-xs font-semibold rounded-xl hover:bg-[#B91C1C] disabled:opacity-50 transition-colors flex items-center gap-2 cursor-pointer"
+                      className="px-4 py-2 bg-danger text-on-danger text-xs font-semibold rounded-xl hover:bg-danger-hover disabled:opacity-50 transition-colors flex items-center gap-2 cursor-pointer"
                     >
                       {isDeleting && (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />

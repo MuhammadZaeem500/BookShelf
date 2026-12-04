@@ -170,7 +170,7 @@ export default function FavoritePicker({
 
   return createPortal(
     <div
-      className="sheet-backdrop fixed inset-0 z-[100] flex items-end justify-center bg-black/50 backdrop-blur-xs sm:items-center sm:p-4"
+      className="sheet-backdrop fixed inset-0 z-[100] flex items-end justify-center bg-scrim/40 backdrop-blur-xs sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="favorite-picker-title"
@@ -178,7 +178,7 @@ export default function FavoritePicker({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="sheet-panel flex max-h-[88dvh] w-full max-w-lg flex-col rounded-b-none rounded-t-2xl border border-line bg-surface shadow-2xl sm:rounded-2xl">
+      <div className="liquid-glass sheet-panel flex max-h-[90dvh] w-full max-w-lg flex-col rounded-b-none rounded-t-2xl border border-line bg-surface shadow-2xl sm:rounded-2xl">
         <div className="flex items-start justify-between gap-3 p-5 pb-3">
           <div className="min-w-0">
             <h2

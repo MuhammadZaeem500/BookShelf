@@ -67,28 +67,28 @@ export default function SignUpPage() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#FAF7F2] dark:bg-[#141211] flex items-center justify-center p-4 sm:p-6 lg:p-8 text-[#1A1817] dark:text-[#F5F2EB]">
+    <div className="min-h-screen w-full bg-canvas dark:bg-canvas flex items-center justify-center p-4 sm:p-6 lg:p-8 text-ink dark:text-ink">
       <div className="w-full max-w-md space-y-6">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#C85A2B] flex items-center justify-center text-white shadow-xs">
+          <div className="w-10 h-10 rounded-xl bg-accent flex items-center justify-center text-on-accent shadow-xs">
             <BookOpen className="w-5 h-5 stroke-[2.5]" />
           </div>
-          <span className="font-serif font-bold text-2xl text-[#1A1817]">
+          <span className="font-serif font-bold text-2xl text-ink">
             Bookshelf
           </span>
         </div>
 
         <div className="space-y-1">
-          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#1A1817] tracking-tight">
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-ink tracking-tight">
             Create your account
           </h1>
-          <p className="text-sm text-[#736B63]">
+          <p className="text-sm text-ink-soft">
             Join thousands of readers on Bookshelf.
           </p>
         </div>
 
         {error && (
-          <div className="p-3 text-xs bg-red-50 text-red-600 border border-red-200 rounded-xl">
+          <div className="p-3 text-xs bg-danger-soft text-danger border border-danger/30 rounded-xl">
             {error}
           </div>
         )}
@@ -97,7 +97,7 @@ export default function SignUpPage() {
           <div className="space-y-1.5">
             <label
               htmlFor="displayName"
-              className="block text-xs font-bold text-[#1A1817]"
+              className="block text-xs font-bold text-ink"
             >
               Display name
             </label>
@@ -109,14 +109,14 @@ export default function SignUpPage() {
               onChange={handleChange}
               placeholder="Alex Johnson"
               required
-              className="w-full px-4 py-3 rounded-xl bg-[#FAF7F2] dark:bg-[#2E2926] border border-[#E8E0D5] dark:border-[#3D3733] text-sm text-[#1A1817] dark:text-[#F5F2EB] placeholder-[#A09589] dark:placeholder-[#8C837A] focus:outline-none focus:border-[#C85A2B] dark:focus:border-[#C85A2B] focus:ring-1 focus:ring-[#C85A2B] transition-all"
+              className="w-full px-4 py-3 rounded-xl bg-canvas dark:bg-subtle border border-line dark:border-line text-sm text-ink dark:text-ink placeholder-muted dark:placeholder-muted focus:outline-none focus:border-accent dark:focus:border-accent focus:ring-1 focus:ring-accent transition-all"
             />
           </div>
 
           <div className="space-y-1.5">
             <label
               htmlFor="username"
-              className="block text-xs font-bold text-[#1A1817]"
+              className="block text-xs font-bold text-ink"
             >
               Username
             </label>
@@ -128,14 +128,14 @@ export default function SignUpPage() {
               onChange={handleChange}
               placeholder="alexj"
               required
-              className="w-full px-4 py-3 rounded-xl bg-[#FAF7F2] dark:bg-[#2E2926] border border-[#E8E0D5] dark:border-[#3D3733] text-sm text-[#1A1817] dark:text-[#F5F2EB] placeholder-[#A09589] dark:placeholder-[#8C837A] focus:outline-none focus:border-[#C85A2B] dark:focus:border-[#C85A2B] focus:ring-1 focus:ring-[#C85A2B] transition-all"
+              className="w-full px-4 py-3 rounded-xl bg-canvas dark:bg-subtle border border-line dark:border-line text-sm text-ink dark:text-ink placeholder-muted dark:placeholder-muted focus:outline-none focus:border-accent dark:focus:border-accent focus:ring-1 focus:ring-accent transition-all"
             />
           </div>
 
           <div className="space-y-1.5">
             <label
               htmlFor="email"
-              className="block text-xs font-bold text-[#1A1817]"
+              className="block text-xs font-bold text-ink"
             >
               Email address
             </label>
@@ -147,14 +147,14 @@ export default function SignUpPage() {
               onChange={handleChange}
               placeholder="you@example.com"
               required
-              className="w-full px-4 py-3 rounded-xl bg-[#FAF7F2] dark:bg-[#2E2926] border border-[#E8E0D5] dark:border-[#3D3733] text-sm text-[#1A1817] dark:text-[#F5F2EB] placeholder-[#A09589] dark:placeholder-[#8C837A] focus:outline-none focus:border-[#C85A2B] dark:focus:border-[#C85A2B] focus:ring-1 focus:ring-[#C85A2B] transition-all"
+              className="w-full px-4 py-3 rounded-xl bg-canvas dark:bg-subtle border border-line dark:border-line text-sm text-ink dark:text-ink placeholder-muted dark:placeholder-muted focus:outline-none focus:border-accent dark:focus:border-accent focus:ring-1 focus:ring-accent transition-all"
             />
           </div>
 
           <div className="space-y-1.5">
             <label
               htmlFor="password"
-              className="block text-xs font-bold text-[#1A1817]"
+              className="block text-xs font-bold text-ink"
             >
               Password
             </label>
@@ -167,12 +167,12 @@ export default function SignUpPage() {
                 onChange={handleChange}
                 placeholder="••••••••"
                 required
-                className="w-full px-4 py-3 rounded-xl bg-[#FAF7F2] dark:bg-[#2E2926] border border-[#E8E0D5] dark:border-[#3D3733] text-sm text-[#1A1817] dark:text-[#F5F2EB] placeholder-[#A09589] dark:placeholder-[#8C837A] focus:outline-none focus:border-[#C85A2B] dark:focus:border-[#C85A2B] focus:ring-1 focus:ring-[#C85A2B] transition-all pr-11"
+                className="w-full px-4 py-3 rounded-xl bg-canvas dark:bg-subtle border border-line dark:border-line text-sm text-ink dark:text-ink placeholder-muted dark:placeholder-muted focus:outline-none focus:border-accent dark:focus:border-accent focus:ring-1 focus:ring-accent transition-all pr-11"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#736B63] hover:text-[#1A1817] transition-colors"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-soft hover:text-ink transition-colors"
                 aria-label="Toggle password visibility"
               >
                 {showPassword ? (
@@ -187,7 +187,7 @@ export default function SignUpPage() {
           <div className="space-y-1.5">
             <label
               htmlFor="confirmPassword"
-              className="block text-xs font-bold text-[#1A1817]"
+              className="block text-xs font-bold text-ink"
             >
               Confirm password
             </label>
@@ -200,12 +200,12 @@ export default function SignUpPage() {
                 onChange={handleChange}
                 placeholder="••••••••"
                 required
-                className="w-full px-4 py-3 rounded-xl bg-[#FAF7F2] dark:bg-[#2E2926] border border-[#E8E0D5] dark:border-[#3D3733] text-sm text-[#1A1817] dark:text-[#F5F2EB] placeholder-[#A09589] dark:placeholder-[#8C837A] focus:outline-none focus:border-[#C85A2B] dark:focus:border-[#C85A2B] focus:ring-1 focus:ring-[#C85A2B] transition-all pr-11"
+                className="w-full px-4 py-3 rounded-xl bg-canvas dark:bg-subtle border border-line dark:border-line text-sm text-ink dark:text-ink placeholder-muted dark:placeholder-muted focus:outline-none focus:border-accent dark:focus:border-accent focus:ring-1 focus:ring-accent transition-all pr-11"
               />
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#736B63] hover:text-[#1A1817] transition-colors"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-soft hover:text-ink transition-colors"
                 aria-label="Toggle confirm password visibility"
               >
                 {showConfirmPassword ? (
@@ -225,23 +225,23 @@ export default function SignUpPage() {
               checked={formData.agreeToTerms}
               onChange={handleChange}
               required
-              className="w-4 h-4 rounded border-[#E8E0D5] text-[#C85A2B] focus:ring-[#C85A2B] accent-[#C85A2B] cursor-pointer"
+              className="w-4 h-4 rounded border-line text-accent focus:ring-accent accent-accent cursor-pointer"
             />
             <label
               htmlFor="agreeToTerms"
-              className="text-xs text-[#524B45] cursor-pointer leading-tight"
+              className="text-xs text-ink-soft cursor-pointer leading-tight"
             >
               I agree to the{" "}
               <Link
                 href="/terms"
-                className="text-[#C85A2B] font-semibold hover:underline"
+                className="text-accent font-semibold hover:underline"
               >
                 Terms of Service
               </Link>{" "}
               and{" "}
               <Link
                 href="/privacy"
-                className="text-[#C85A2B] font-semibold hover:underline"
+                className="text-accent font-semibold hover:underline"
               >
                 Privacy Policy
               </Link>
@@ -251,17 +251,17 @@ export default function SignUpPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 px-4 bg-[#C85A2B] hover:bg-[#B85024] active:bg-[#A3431D] dark:bg-[#C85A2B] dark:hover:bg-[#B85024] text-white font-semibold text-sm rounded-xl transition-colors shadow-xs disabled:opacity-50 cursor-pointer"
+            className="w-full py-3.5 px-4 bg-accent hover:bg-accent active:bg-accent-hover dark:bg-accent dark:hover:bg-accent text-on-accent font-semibold text-sm rounded-xl transition-colors shadow-xs disabled:opacity-50 cursor-pointer"
           >
             {loading ? "Creating Account..." : "Create Account"}
           </button>
         </form>
 
-        <p className="text-center text-xs text-[#736B63] pt-2">
+        <p className="text-center text-xs text-ink-soft pt-2">
           Already have an account?{" "}
           <Link
             href="/auth/sign-in"
-            className="text-[#C85A2B] font-semibold hover:underline"
+            className="text-accent font-semibold hover:underline"
           >
             Sign In
           </Link>

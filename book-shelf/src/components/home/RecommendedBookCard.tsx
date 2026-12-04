@@ -12,7 +12,7 @@ export default function RecommendedBookCard({
   const stars = Math.max(0, Math.min(5, Math.round(rating || 0)));
 
   return (
-    <div className="flex min-w-0 items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-3.5 shadow-sm transition-colors hover:border-accent/40">
+    <div className="liquid-glass flex min-w-0 items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-3.5 shadow-sm transition-colors hover:border-accent/40">
       <div className="flex min-w-0 items-center gap-3.5">
         <BookCover
           title={title}

@@ -5,14 +5,14 @@ import { useState } from "react";
 // Warm hardcover palettes: [background, text]. The title picks one, so the same
 // book always gets the same cover.
 const PALETTES: [string, string][] = [
-  ["#7C2D12", "#FDE7D3"],
-  ["#78350F", "#FEF3C7"],
-  ["#365314", "#ECFCCB"],
-  ["#134E4A", "#CCFBF1"],
-  ["#1E3A5F", "#DBEAFE"],
-  ["#4C1D45", "#FBE7F6"],
-  ["#44403C", "#F5F5F4"],
-  ["#831843", "#FCE7F3"],
+  ["var(--accent-primary)", "var(--accent-contrast)"],
+  ["var(--accent-primary-hover)", "var(--accent-contrast)"],
+  ["var(--accent-sage)", "var(--accent-contrast)"],
+  ["var(--reading)", "var(--accent-contrast)"],
+  ["var(--want)", "var(--accent-contrast)"],
+  ["var(--danger)", "var(--danger-contrast)"],
+  ["var(--text-secondary)", "var(--accent-contrast)"],
+  ["var(--accent-primary)", "var(--accent-contrast)"],
 ];
 
 function paletteFor(title: string): [string, string] {
@@ -59,7 +59,7 @@ export default function BookCover({
   return (
     <div className={`group shrink-0 ${className}`}>
       <div
-        className="relative aspect-[2/3] w-full overflow-hidden rounded-lg border border-black/5 bg-subtle shadow-md transition-all duration-300 [container-type:inline-size] group-hover:-translate-y-1 group-hover:shadow-xl before:pointer-events-none before:absolute before:inset-y-0 before:left-0 before:z-10 before:w-1.5 before:bg-linear-to-r before:from-black/20 before:to-transparent"
+        className="relative aspect-[2/3] w-full overflow-hidden rounded-md border border-line bg-subtle shadow-[0_4px_14px_rgba(43,33,24,0.08)] transition-all duration-300 [container-type:inline-size] group-hover:-translate-y-0.5 group-hover:shadow-lg before:pointer-events-none before:absolute before:inset-y-0 before:left-0 before:z-10 before:w-1.5 before:bg-linear-to-r before:from-ink/20 before:to-transparent"
       >
         {current ? (
           <img

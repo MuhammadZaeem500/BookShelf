@@ -120,11 +120,11 @@ function VerifyForm() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-[#FAF7F2] p-8 rounded-2xl border border-[#E8DFC8] shadow-sm">
-        <h1 className="text-xl font-bold text-[#1A1817] text-center">
+      <div className="w-full max-w-md bg-canvas p-8 rounded-2xl border border-line shadow-sm">
+        <h1 className="text-xl font-bold text-ink text-center">
           Verify Email
         </h1>
-        <p className="text-xs text-[#8C837A] text-center mt-1">
+        <p className="text-xs text-muted text-center mt-1">
           Enter the 6-digit code sent to your email
         </p>
 
@@ -133,7 +133,7 @@ function VerifyForm() {
             aria-live="polite"
             className={`p-3 border text-xs rounded-xl mt-4 text-center font-medium ${
               status.type === "error"
-                ? "bg-red-50 text-red-600 border-red-200"
+                ? "bg-danger-soft text-danger border-danger/30"
                 : "bg-green-50 text-green-700 border-green-200"
             }`}
           >
@@ -145,7 +145,7 @@ function VerifyForm() {
           <div>
             <label
               htmlFor="email-input"
-              className="block text-xs font-semibold text-[#1A1817] mb-1"
+              className="block text-xs font-semibold text-ink mb-1"
             >
               Email Address
             </label>
@@ -157,14 +157,14 @@ function VerifyForm() {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
               required
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8DFC8] bg-white text-xs text-[#1A1817] focus:outline-none focus:ring-2 focus:ring-[#C85A2B]/20 focus:border-[#C85A2B]"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-line bg-surface text-xs text-ink focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent"
             />
           </div>
 
           <div>
             <label
               htmlFor="code-input"
-              className="block text-xs font-semibold text-[#1A1817] mb-1"
+              className="block text-xs font-semibold text-ink mb-1"
             >
               Verification Code
             </label>
@@ -177,14 +177,14 @@ function VerifyForm() {
               placeholder="123456"
               maxLength={6}
               required
-              className="w-full text-center tracking-[0.5em] text-xl font-bold px-3.5 py-2.5 rounded-xl border border-[#E8DFC8] bg-white text-[#1A1817] focus:outline-none focus:ring-2 focus:ring-[#C85A2B]/20 focus:border-[#C85A2B]"
+              className="w-full text-center tracking-[0.5em] text-xl font-bold px-3.5 py-2.5 rounded-xl border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent"
             />
           </div>
 
           <button
             type="submit"
             disabled={status.type === "loading" || code.length !== 6 || !email}
-            className="w-full py-2.5 rounded-xl text-xs font-semibold text-white bg-[#C85A2B] hover:bg-[#B85024] disabled:opacity-50 transition-colors"
+            className="w-full py-2.5 rounded-xl text-xs font-semibold text-on-accent bg-accent hover:bg-accent disabled:opacity-50 transition-colors"
           >
             {status.type === "loading" ? "Verifying..." : "Verify Account"}
           </button>
@@ -196,7 +196,7 @@ function VerifyForm() {
               type="button"
               onClick={handleResendOtp}
               disabled={cooldown > 0 || resending || !email}
-              className="text-xs font-semibold text-[#C85A2B] hover:underline disabled:opacity-50 disabled:no-underline"
+              className="text-xs font-semibold text-accent hover:underline disabled:opacity-50 disabled:no-underline"
             >
               {resending
                 ? "Resending..."
@@ -209,7 +209,7 @@ function VerifyForm() {
           <div>
             <Link
               href="/auth/sign-up"
-              className="text-xs text-[#8C837A] hover:text-[#1A1817] transition-colors"
+              className="text-xs text-muted hover:text-ink transition-colors"
             >
               Back to Sign Up
             </Link>
@@ -224,7 +224,7 @@ export default function VerifyPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center text-xs text-[#8C837A]">
+        <div className="min-h-screen flex items-center justify-center text-xs text-muted">
           Loading...
         </div>
       }

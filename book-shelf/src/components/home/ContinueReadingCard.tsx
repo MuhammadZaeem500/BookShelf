@@ -138,13 +138,13 @@ export default function ContinueReadingCard({
   return (
     <>
       <div className="w-full min-w-0 max-w-4xl font-sans">
-        <div className="relative overflow-hidden rounded-2xl bg-linear-to-r from-[#2A160A] via-[#3B1F0E] to-[#4D2710] p-5 text-[#E6D7CB] shadow-xl sm:p-6">
+        <div className="liquid-glass relative overflow-hidden rounded-2xl bg-linear-to-r from-subtle via-canvas to-subtle p-5 text-ink shadow-xl sm:p-6">
           <div className="flex flex-col sm:flex-row gap-6 items-start sm:items-center">
             <div
               className={`relative mx-auto h-64 w-44 shrink-0 overflow-hidden rounded-xl border border-white/10 shadow-2xl sm:mx-0 sm:h-80 sm:w-52 ${
                 coverImage
-                  ? "bg-black/20"
-                  : "bg-white/10 p-3 flex flex-col justify-between"
+                  ? "bg-scrim/20"
+                  : "bg-subtle p-3 flex flex-col justify-between"
               }`}
             >
               {coverImage ? (
@@ -158,14 +158,14 @@ export default function ContinueReadingCard({
                 />
               ) : (
                 <>
-                  <span className="text-[10px] tracking-widest uppercase font-semibold text-white/60">
+                  <span className="text-[13px] tracking-widest uppercase font-semibold text-muted">
                     BOOKSHELF
                   </span>
                   <div>
-                    <h4 className="text-sm font-serif font-bold text-white leading-tight">
+                    <h4 className="text-sm font-serif font-bold text-ink leading-tight">
                       {title}
                     </h4>
-                    <p className="text-[10px] text-white/70 mt-0.5">{author}</p>
+                    <p className="text-[13px] text-ink-soft mt-0.5">{author}</p>
                   </div>
                 </>
               )}
@@ -174,7 +174,7 @@ export default function ContinueReadingCard({
             <div className="flex-1 flex flex-col justify-between w-full space-y-4">
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold tracking-widest uppercase text-[#C86D31]">
+                  <span className="text-xs font-bold tracking-widest uppercase text-accent">
                     CURRENTLY READING
                   </span>
                   {bookId && (
@@ -184,27 +184,27 @@ export default function ContinueReadingCard({
                       setPageError(null);
                       setInputVal(String(safeCurrent));
                     }}
-                      className="min-h-10 cursor-pointer rounded-lg px-3 text-xs font-semibold text-[#F5C98F] transition-colors hover:bg-white/10"
+                      className="min-h-10 cursor-pointer rounded-lg px-3 text-xs font-semibold text-accent transition-colors hover:bg-surface/10"
                     >
                       {showInput ? "Cancel" : "Update Progress"}
                     </button>
                   )}
                 </div>
 
-                <h1 className="mt-1 line-clamp-3 font-serif text-2xl font-semibold tracking-tight text-white md:text-3xl">
+                <h1 className="mt-1 line-clamp-3 font-serif text-2xl font-semibold tracking-tight text-ink md:text-3xl">
                   {title || "Untitled Book"}
                 </h1>
-                <p className="text-sm text-[#B89F8D] font-medium mt-1">
+                <p className="text-sm text-ink-soft font-medium mt-1">
                   {author || "Unknown Author"}
                 </p>
-                <p className="text-sm text-[#8C7463] mt-2 line-clamp-2">
+                <p className="text-sm text-ink-soft mt-2 line-clamp-2">
                   {description || "Keep up your reading momentum!"}
                 </p>
               </div>
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-3 text-xs font-medium">
-                  <span className="text-[#B89F8D]">
+                  <span className="text-ink-soft">
                     Page {safeCurrent.toLocaleString()} of{" "}
                     {safeTotal.toLocaleString()} · {percentage}%
                   </span>
@@ -216,10 +216,10 @@ export default function ContinueReadingCard({
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-valuenow={percentage}
-                  className="h-1.5 w-full overflow-hidden rounded-full bg-white/15"
+                  className="h-1.5 w-full overflow-hidden rounded-full bg-surface/15"
                 >
                   <div
-                    className="h-full rounded-full bg-[#EA580C] transition-all duration-300"
+                    className="h-full rounded-full bg-accent transition-all duration-300"
                     style={{ width: `${percentage}%` }}
                   />
                 </div>
@@ -242,18 +242,18 @@ export default function ContinueReadingCard({
                           if (e.key === "Enter") handleSavePage();
                         }}
                         aria-invalid={pageError ? true : undefined}
-                        className={`w-24 px-3 py-1.5 bg-black/30 border rounded-xl text-xs text-white focus:outline-none focus:ring-1 focus:ring-[#E0A86A] ${
+                        className={`w-24 px-3 py-1.5 bg-surface border rounded-xl text-xs text-ink focus:outline-none focus:ring-1 focus:ring-accent-secondary ${
                           pageError ? "border-red-400" : "border-white/20"
                         }`}
                         placeholder="Page #"
                       />
-                      <span className="text-xs text-[#8C7463]">
+                      <span className="text-xs text-ink-soft">
                         of {safeTotal.toLocaleString()}
                       </span>
                       <button
                         disabled={isUpdating}
                         onClick={handleSavePage}
-                        className="px-4 py-1.5 bg-[#C86D31] text-white text-xs font-semibold rounded-xl hover:opacity-90 disabled:opacity-50 cursor-pointer"
+                        className="px-4 py-1.5 bg-accent text-on-accent text-xs font-semibold rounded-xl hover:opacity-90 disabled:opacity-50 cursor-pointer"
                       >
                         {isUpdating ? "Saving..." : "Save Page"}
                       </button>
@@ -272,7 +272,7 @@ export default function ContinueReadingCard({
                   <button
                     onClick={() => handleUpdatePages(safeCurrent + quickStep)}
                     disabled={isUpdating}
-                    className="flex-1 min-w-max py-2.5 px-5 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 text-white text-sm font-medium transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                    className="flex-1 min-w-max py-2.5 px-5 rounded-full border border-line bg-surface/70 hover:bg-subtle text-ink text-sm font-medium transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                   >
                     {quickStep < 10
                       ? `Read last ${quickStep} ${quickStep === 1 ? "Page" : "Pages"} →`
@@ -284,7 +284,7 @@ export default function ContinueReadingCard({
                   <button
                     onClick={handleMarkAsRead}
                     disabled={isUpdating}
-                    className="py-2.5 px-6 rounded-full border border-[#D4823A]/50 bg-[#D4823A]/20 hover:bg-[#D4823A]/40 text-[#E0A86A] text-sm font-medium transition-colors cursor-pointer disabled:opacity-50"
+                    className="py-2.5 px-6 rounded-full border border-accent-secondary/50 bg-accent-secondary/20 hover:bg-accent-secondary/40 text-ink text-sm font-medium transition-colors cursor-pointer disabled:opacity-50"
                   >
                     ✓ Mark as Read
                   </button>
@@ -292,7 +292,7 @@ export default function ContinueReadingCard({
 
                 <button
                   onClick={() => setIsDetailsOpen(true)}
-                  className="py-2.5 px-6 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 text-white text-sm font-medium transition-colors cursor-pointer"
+                  className="py-2.5 px-6 rounded-full border border-line bg-surface/70 hover:bg-subtle text-ink text-sm font-medium transition-colors cursor-pointer"
                 >
                   Details
                 </button>
@@ -301,17 +301,17 @@ export default function ContinueReadingCard({
           </div>
 
           {showCompletionMessage && (
-            <div className="absolute inset-0 rounded-3xl bg-black/60 backdrop-blur-sm flex items-center justify-center animate-in fade-in duration-300">
+            <div className="absolute inset-0 rounded-3xl bg-scrim/50 backdrop-blur-sm flex items-center justify-center animate-in fade-in duration-300">
               <div className="text-center space-y-3">
                 <div className="text-5xl">🎉</div>
-                <h2 className="text-2xl font-serif font-bold text-white">
+                <h2 className="text-2xl font-serif font-bold text-ink">
                   Congratulations!
                 </h2>
-                <p className="text-sm text-[#E0A86A] font-medium">
+                <p className="text-sm text-ink-soft font-medium">
                   You've finished reading<br/>
                   <span className="text-lg font-bold">{title}</span>
                 </p>
-                <p className="text-xs text-white/70 pt-2">
+                <p className="text-xs text-ink-soft pt-2">
                   Let&apos;s rate it...
                 </p>
               </div>
@@ -334,7 +334,7 @@ export default function ContinueReadingCard({
 
       {isDetailsOpen && (
         <div
-          className="sheet-backdrop fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-xs sm:items-center sm:p-4"
+          className="sheet-backdrop fixed inset-0 z-50 flex items-end justify-center bg-scrim/40 backdrop-blur-xs sm:items-center sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="book-details-title"
@@ -342,7 +342,7 @@ export default function ContinueReadingCard({
             if (e.target === e.currentTarget) setIsDetailsOpen(false);
           }}
         >
-          <div className="sheet-panel max-h-[92dvh] w-full max-w-lg space-y-5 overflow-y-auto rounded-b-none rounded-t-2xl border border-line bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-ink shadow-2xl sm:rounded-2xl sm:p-6">
+          <div className="liquid-glass sheet-panel max-h-[90dvh] w-full max-w-lg space-y-5 overflow-y-auto rounded-b-none rounded-t-2xl border border-line bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-ink shadow-2xl sm:rounded-2xl sm:p-6">
             <div className="flex items-center justify-between gap-3 border-b border-line pb-4">
               <h3
                 id="book-details-title"

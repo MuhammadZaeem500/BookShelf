@@ -35,36 +35,36 @@ export default function ReadingStatsCard() {
   }, []);
 
   return (
-    <div className="bg-[#FAF7F2] dark:bg-[#1D1A18] border border-[#E8E0D5] dark:border-[#2E2926] rounded-3xl p-5 space-y-4 transition-colors">
-      <h3 className="font-serif font-bold text-xl text-[#1A1817] dark:text-[#F5F2EB]">
+    <div className="liquid-glass bg-canvas dark:bg-surface border border-line dark:border-line rounded-3xl p-5 space-y-4 transition-colors">
+      <h3 className="font-serif font-bold text-xl text-ink dark:text-ink">
         Your Reading Stats
       </h3>
 
       {isLoading ? (
         <div className="space-y-3 py-2 animate-pulse">
-          <div className="h-4 bg-[#EFE8DF] dark:bg-[#2E2926] rounded w-3/4"></div>
-          <div className="h-4 bg-[#EFE8DF] dark:bg-[#2E2926] rounded w-1/2"></div>
-          <div className="h-4 bg-[#EFE8DF] dark:bg-[#2E2926] rounded w-2/3"></div>
+          <div className="h-4 bg-subtle dark:bg-subtle rounded w-3/4"></div>
+          <div className="h-4 bg-subtle dark:bg-subtle rounded w-1/2"></div>
+          <div className="h-4 bg-subtle dark:bg-subtle rounded w-2/3"></div>
         </div>
       ) : (
         <div className="space-y-3 text-sm">
           <div className="flex items-center justify-between">
-            <span className="text-[#6B5D4F] dark:text-[#A0958B]">Books Finished</span>
-            <span className="font-bold text-[#1A1817] dark:text-[#F5F2EB] text-base">
+            <span className="text-ink-soft dark:text-muted">Books Finished</span>
+            <span className="font-bold text-ink dark:text-ink text-base">
               {stats.booksRead ?? 0}
             </span>
           </div>
 
           <div className="flex items-center justify-between">
-            <span className="text-[#6B5D4F] dark:text-[#A0958B]">Currently Reading</span>
-            <span className="font-bold text-[#1A1817] dark:text-[#F5F2EB] text-base">
+            <span className="text-ink-soft dark:text-muted">Currently Reading</span>
+            <span className="font-bold text-ink dark:text-ink text-base">
               {stats.reading ?? 0}
             </span>
           </div>
 
           <div className="flex items-center justify-between">
-            <span className="text-[#6B5D4F] dark:text-[#A0958B]">Want to Read</span>
-            <span className="font-bold text-[#1A1817] dark:text-[#F5F2EB] text-base">
+            <span className="text-ink-soft dark:text-muted">Want to Read</span>
+            <span className="font-bold text-ink dark:text-ink text-base">
               {stats.wantToRead ?? 0}
             </span>
           </div>

@@ -215,7 +215,7 @@ export default function BookFinder() {
                       }}
                       className={`min-h-10 cursor-pointer rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
                         selectedAuthor === author
-                          ? "border-accent bg-accent text-white"
+                          ? "border-accent bg-accent text-on-accent"
                           : "border-line bg-subtle text-ink-soft hover:text-ink"
                       }`}
                     >
@@ -244,7 +244,7 @@ export default function BookFinder() {
                     onClick={() => setSelectedGenre(selectedGenre === genre ? "" : genre)}
                     className={`min-h-10 cursor-pointer rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
                       selectedGenre === genre
-                        ? "border-accent bg-accent text-white"
+                        ? "border-accent bg-accent text-on-accent"
                         : "border-line bg-subtle text-ink-soft hover:text-ink"
                     }`}
                   >
@@ -336,7 +336,7 @@ export default function BookFinder() {
                     onClick={() => setSelectedLanguage(selectedLanguage === lang ? "" : lang)}
                     className={`min-h-10 cursor-pointer rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
                       selectedLanguage === lang
-                        ? "border-accent bg-accent text-white"
+                        ? "border-accent bg-accent text-on-accent"
                         : "border-line bg-subtle text-ink-soft hover:text-ink"
                     }`}
                   >

@@ -13,6 +13,7 @@ export interface ProfileHeaderProps {
   handle?: string;
   avatarInitials?: string;
   avatarBg?: string;
+  avatarUrl?: string | null;
   bio?: string;
   stats?: ProfileStats;
   onStatClick?: (type: "followers" | "following") => void;

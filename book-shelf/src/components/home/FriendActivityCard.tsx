@@ -12,7 +12,7 @@ export default function FriendActivityCard({
   coverImage,
 }: FriendActivityProps) {
   return (
-    <div className="flex min-w-0 items-center justify-between gap-3 border-b border-line p-4 transition-colors last:border-b-0 hover:bg-subtle/60">
+    <div className="liquid-glass flex min-w-0 items-center justify-between gap-3 border-b border-line p-4 transition-colors last:border-b-0 hover:bg-subtle/60">
       <div className="flex min-w-0 items-center gap-3">
         <div
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white shadow-sm"

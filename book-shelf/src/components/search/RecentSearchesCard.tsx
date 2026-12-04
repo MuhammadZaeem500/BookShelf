@@ -9,15 +9,15 @@ export default function RecentSearchesCard({
   onClearAll,
 }: RecentSearchesCardProps) {
   return (
-    <div className="bg-[#FAF7F2] border border-[#E8E0D5] rounded-3xl p-5 space-y-4">
+    <div className="liquid-glass bg-surface border border-line rounded-3xl p-5 space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="font-serif font-bold text-xl text-[#1A1817]">
+        <h3 className="font-serif font-bold text-xl text-ink">
           Recent Searches
         </h3>
         {onClearAll && (
           <button
             onClick={onClearAll}
-            className="text-xs text-[#8C837A] hover:text-[#C85A2B] transition-colors"
+            className="text-xs text-muted hover:text-accent transition-colors"
           >
             Clear all
           </button>
@@ -29,9 +29,9 @@ export default function RecentSearchesCard({
           <button
             key={index}
             onClick={() => onSelectSearch?.(term)}
-            className="w-full flex items-center gap-3 text-left text-sm text-[#524B45] hover:text-[#C85A2B] transition-colors group"
+            className="w-full flex items-center gap-3 text-left text-sm text-ink-soft hover:text-accent transition-colors group"
           >
-            <RotateCcw className="w-4 h-4 text-[#8C837A] group-hover:text-[#C85A2B] shrink-0" />
+            <RotateCcw className="w-4 h-4 text-muted group-hover:text-accent shrink-0" />
             <span className="truncate">{term}</span>
           </button>
         ))}

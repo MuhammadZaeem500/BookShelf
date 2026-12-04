@@ -57,6 +57,7 @@ export interface AuthContextType {
   user: User | null;
   token: string | null;
   login: (token: string, user: User) => void;
+  updateUser: (updates: Partial<User>) => void;
   logout: () => void;
   loading: boolean;
 }
@@ -66,6 +67,7 @@ export interface User {
   email: string;
   name?: string;
   username?: string;
+  avatarUrl?: string | null;
   bookCount?: number;
   _count?: {
     books: number;

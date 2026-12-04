@@ -28,7 +28,7 @@ export default function BookResultCard({ book }: { book: LibraryBookResult }) {
   };
 
   return (
-    <div className="flex min-w-0 gap-4 rounded-2xl border border-line bg-surface p-4 shadow-sm">
+    <div className="liquid-glass flex min-w-0 gap-4 rounded-xl border border-line bg-surface p-4 shadow-[0_4px_14px_rgba(43,33,24,0.08)] transition-transform duration-200 hover:-translate-y-0.5">
       <BookCover
         title={book.title}
         author={book.author}

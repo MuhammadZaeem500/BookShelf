@@ -52,8 +52,8 @@ export const RESPONSIVE_PATTERNS = {
  */
 export const SIDEBAR = {
   container: 'fixed inset-0 z-50 overflow-hidden lg:static lg:z-auto',
-  backdrop: 'hidden fixed inset-0 bg-black/50 lg:hidden',
-  panel: 'absolute left-0 top-0 h-full w-64 overflow-y-auto bg-white dark:bg-gray-900 shadow-lg lg:shadow-none lg:w-auto lg:relative',
+  backdrop: 'hidden fixed inset-0 bg-scrim/40 lg:hidden',
+  panel: 'absolute left-0 top-0 h-full w-64 overflow-y-auto bg-surface shadow-lg lg:shadow-none lg:w-auto lg:relative',
   toggle: 'inline-flex lg:hidden',
 } as const;
 
@@ -62,8 +62,8 @@ export const SIDEBAR = {
  */
 export const MODAL = {
   container: 'fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 sm:p-0',
-  backdrop: 'fixed inset-0 bg-black/50',
-  content: 'w-full sm:w-full md:max-w-md lg:max-w-lg bg-white dark:bg-gray-900 rounded-t-2xl sm:rounded-2xl p-4 sm:p-6',
+  backdrop: 'fixed inset-0 bg-scrim/40 backdrop-blur-xs',
+  content: 'w-full sm:w-full md:max-w-md lg:max-w-lg bg-surface rounded-t-2xl sm:rounded-2xl p-4 sm:p-6',
   header: 'flex items-center justify-between gap-4 mb-4 sm:mb-6',
   body: 'max-h-[70vh] sm:max-h-96 overflow-y-auto',
 } as const;
@@ -72,7 +72,7 @@ export const MODAL = {
  * Header/Navigation responsive classes
  */
 export const HEADER = {
-  container: 'w-full px-4 sm:px-6 lg:px-8 py-3 sm:py-4 border-b border-gray-200 dark:border-gray-800',
+  container: 'w-full px-4 sm:px-6 lg:px-8 py-3 sm:py-4 border-b border-line',
   flexLayout: 'flex items-center justify-between gap-2 sm:gap-4',
   logo: 'text-lg sm:text-xl font-bold',
   nav: 'hidden md:flex gap-4 lg:gap-6',
@@ -95,7 +95,7 @@ export const CARD_GRID = {
 export const FORM = {
   group: 'mb-4 sm:mb-6',
   label: 'block text-sm sm:text-base font-medium mb-1 sm:mb-2',
-  input: 'w-full px-3 py-2 sm:px-4 sm:py-2.5 text-sm sm:text-base rounded-lg border border-gray-300',
+  input: 'w-full px-3 py-2 sm:px-4 sm:py-2.5 text-sm sm:text-base rounded-lg border border-line bg-surface text-ink',
   error: 'mt-1 text-xs sm:text-sm text-red-600',
 } as const;
 

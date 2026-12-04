@@ -145,18 +145,18 @@ export default function AuthorBooksModal({ isOpen, onClose, author }: AuthorBook
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 backdrop-blur-xs sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-scrim/40 p-3 backdrop-blur-xs sm:items-center sm:p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="author-modal-title"
     >
       <div
-        className="flex max-h-[85vh] w-[94vw] flex-col overflow-hidden rounded-2xl border border-[#E8E0D5] bg-[#FAF7F2] text-[#1A1817] shadow-2xl dark:border-[#2E2926] dark:bg-[#1D1A18] sm:max-w-xl sm:rounded-3xl md:max-w-2xl"
+        className="liquid-glass flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-line bg-canvas text-ink shadow-2xl dark:border-line dark:bg-surface sm:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <header className="flex items-start justify-between gap-4 p-4 sm:p-6 border-b border-[#EFE8DF] dark:border-[#2E2926] flex-shrink-0">
+        <header className="flex items-start justify-between gap-4 p-4 sm:p-6 border-b border-line dark:border-line flex-shrink-0">
           <div className="flex items-center gap-4 min-w-0 flex-1">
             <div
               className="flex h-14 w-14 sm:h-16 sm:w-16 shrink-0 items-center justify-center rounded-full font-bold text-white text-lg sm:text-xl"
@@ -167,11 +167,11 @@ export default function AuthorBooksModal({ isOpen, onClose, author }: AuthorBook
             <div className="min-w-0">
               <h2
                 id="author-modal-title"
-                className="break-words font-serif text-xl font-bold text-[#1A1817] dark:text-[#F5F2EB] sm:text-2xl"
+                className="break-words font-serif text-xl font-bold text-ink dark:text-ink sm:text-2xl"
               >
                 {author.name}
               </h2>
-              <p className="text-sm sm:text-base text-[#736B63] dark:text-[#A0958B] mt-1">
+              <p className="text-sm sm:text-base text-ink-soft dark:text-muted mt-1">
                 {author.booksCount} book{author.booksCount !== 1 ? "s" : ""}
               </p>
             </div>
@@ -179,7 +179,7 @@ export default function AuthorBooksModal({ isOpen, onClose, author }: AuthorBook
           <button
             type="button"
             onClick={onClose}
-            className="flex h-10 w-10 min-h-10 min-w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#736B63] transition-colors hover:bg-[#EFE8DF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C85A2B] dark:text-[#D4C9BE] dark:hover:bg-[#2E2926]"
+            className="flex h-10 w-10 min-h-10 min-w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30 dark:text-ink-soft dark:hover:bg-subtle"
             aria-label="Close modal"
           >
             <X className="h-5 w-5" />
@@ -191,16 +191,16 @@ export default function AuthorBooksModal({ isOpen, onClose, author }: AuthorBook
           {loading ? (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4" aria-label="Loading books" aria-busy="true">
               {Array.from({ length: 4 }, (_, i) => (
-                <div key={i} className="flex animate-pulse gap-3 rounded-xl bg-white/50 p-2 dark:bg-[#2E2926]/50">
-                  <div className="h-20 w-14 shrink-0 rounded-md bg-[#E8E0D5] sm:h-24 sm:w-16 dark:bg-[#3A3430]" />
-                  <div className="flex-1 space-y-3 pt-1"><div className="h-4 w-4/5 rounded bg-[#E8E0D5] dark:bg-[#3A3430]" /><div className="h-3 w-2/3 rounded bg-[#E8E0D5] dark:bg-[#3A3430]" /></div>
+                <div key={i} className="flex animate-pulse gap-3 rounded-xl bg-surface/50 p-2 dark:bg-subtle/50">
+                  <div className="h-20 w-14 shrink-0 rounded-md bg-subtle sm:h-24 sm:w-16 dark:bg-subtle" />
+                  <div className="flex-1 space-y-3 pt-1"><div className="h-4 w-4/5 rounded bg-subtle dark:bg-subtle" /><div className="h-3 w-2/3 rounded bg-subtle dark:bg-subtle" /></div>
                 </div>
               ))}
             </div>
           ) : error ? (
             <div className="flex flex-col items-center justify-center py-12 text-center space-y-4">
-              <p className="text-sm text-[#C85A2B]">Couldn&apos;t load books</p>
-              <p className="text-xs text-[#8C837A] max-w-xs">{error}</p>
+              <p className="text-sm text-accent">Couldn&apos;t load books</p>
+              <p className="text-xs text-muted max-w-xs">{error}</p>
               <button
                 type="button"
                 onClick={loadBooks}
@@ -211,8 +211,8 @@ export default function AuthorBooksModal({ isOpen, onClose, author }: AuthorBook
             </div>
           ) : books.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-center space-y-2">
-              <BookOpen className="h-12 w-12 text-[#C85A2B]/50" />
-              <p className="text-sm text-[#736B63] dark:text-[#A0958B]">No books found for this author</p>
+              <BookOpen className="h-12 w-12 text-accent/50" />
+              <p className="text-sm text-ink-soft dark:text-muted">No books found for this author</p>
             </div>
           ) : (
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
@@ -222,7 +222,7 @@ export default function AuthorBooksModal({ isOpen, onClose, author }: AuthorBook
                 return (
                   <li
                     key={book.id}
-                    className="flex items-start gap-3 p-2 rounded-xl bg-[#FFFFFF]/50 dark:bg-[#2E2926]/50 transition-colors hover:bg-[#EFE8DF]/50 dark:hover:bg-[#2E2926]"
+                    className="flex items-start gap-3 p-2 rounded-xl bg-surface/50 dark:bg-subtle/50 transition-colors hover:bg-subtle/50 dark:hover:bg-subtle"
                   >
                     <BookCover
                       title={book.title}
@@ -232,32 +232,32 @@ export default function AuthorBooksModal({ isOpen, onClose, author }: AuthorBook
                     />
                     <div className="min-w-0 flex-1 flex flex-col justify-between">
                       <div>
-                        <p className="font-serif font-bold text-sm sm:text-base leading-snug text-[#1A1817] dark:text-[#F5F2EB] line-clamp-2">
+                        <p className="font-serif font-bold text-sm sm:text-base leading-snug text-ink dark:text-ink line-clamp-2">
                           {book.title}
                         </p>
-                        <p className="text-xs text-[#8C837A] dark:text-[#A0958B] line-clamp-1 mt-0.5">
+                        <p className="text-xs text-muted dark:text-muted line-clamp-1 mt-0.5">
                           {book.author}
                         </p>
                         <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
                           {book.genre && (
-                            <span className="px-2 py-0.5 rounded-full bg-[#EFE8DF] dark:bg-[#2E2926] text-[#524B45] dark:text-[#D4C9BE] text-[10px] font-medium">
+                            <span className="px-2 py-0.5 rounded-full bg-subtle dark:bg-subtle text-ink-soft dark:text-ink-soft text-[13px] font-medium">
                               {book.genre}
                             </span>
                           )}
                           {book.rating && (
-                            <span className="flex items-center gap-0.5 text-[#8C837A] dark:text-[#A0958B] text-[10px]">
+                            <span className="flex items-center gap-0.5 text-muted dark:text-muted text-[13px]">
                               <ChevronRight className="h-3 w-3" />
                               {book.rating}
                             </span>
                           )}
                           {book.pageCount && (
-                            <span className="text-[#8C837A] dark:text-[#A0958B] text-[10px]">
+                            <span className="text-muted dark:text-muted text-[13px]">
                               {book.pageCount} p
                             </span>
                           )}
                         </div>
                       </div>
-                      <div className="flex items-center gap-2 mt-3 pt-2 border-t border-[#EFE8DF] dark:border-[#2E2926]">
+                      <div className="flex items-center gap-2 mt-3 pt-2 border-t border-line dark:border-line">
                         <button
                           type="button"
                           onClick={() => handleAddToWantToRead(book)}

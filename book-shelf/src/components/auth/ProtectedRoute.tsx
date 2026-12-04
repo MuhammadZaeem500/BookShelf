@@ -20,7 +20,7 @@ export default function ProtectedRoute({
 
   if (loading) {
     return (
-      <div className="min-h-screen w-full bg-[#FAF7F2] flex items-center justify-center text-sm font-semibold text-[#8C837A]">
+      <div className="min-h-screen w-full bg-canvas flex items-center justify-center text-sm font-semibold text-muted">
         Verifying session...
       </div>
     );

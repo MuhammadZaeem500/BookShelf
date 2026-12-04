@@ -144,7 +144,7 @@ export default function BookSearchBox({
       {/* Only hidden (not unmounted) when closed, so a row's add-to-library
           modal isn't destroyed if the list closes while it's open. */}
       <div
-        className={`absolute left-0 right-0 top-full z-50 mt-2 max-h-[70dvh] overflow-y-auto rounded-2xl border border-line bg-surface shadow-xl ${
+        className={`liquid-glass absolute left-0 right-0 top-full z-50 mt-2 max-h-[70dvh] overflow-y-auto rounded-2xl border border-line bg-surface shadow-xl ${
           showDropdown ? "" : "hidden"
         }`}
       >

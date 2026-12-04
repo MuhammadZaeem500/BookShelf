@@ -12,15 +12,15 @@ export default function SettingsRow({
   return (
     <div
       className={`flex items-center justify-between gap-4 py-1.5 ${
-        !isLast ? "pb-4 border-b border-[#E8E0D5]" : ""
+        !isLast ? "pb-4 border-b border-line" : ""
       }`}
     >
       <div className="space-y-0.5 min-w-0 flex-1">
-        <h3 className="text-sm font-semibold text-[#1A1817] leading-snug tracking-tight">
+        <h3 className="text-sm font-semibold text-ink leading-snug tracking-tight">
           {title}
         </h3>
         {subtitle && (
-          <p className="text-xs font-normal text-[#736B63] leading-relaxed truncate">
+          <p className="text-xs font-normal text-ink-soft leading-relaxed truncate">
             {subtitle}
           </p>
         )}

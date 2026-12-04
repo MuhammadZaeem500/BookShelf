@@ -102,25 +102,25 @@ export default function UpdatePasswordModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-md bg-[#FAF7F2] rounded-2xl border border-[#E8DFC8] p-6 shadow-xl relative">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/40 p-4 backdrop-blur-xs">
+      <div className="liquid-glass w-full max-w-md max-h-[90dvh] overflow-y-auto bg-canvas rounded-2xl border border-line p-6 shadow-xl relative">
         <button
           type="button"
           onClick={handleClose}
-          className="absolute top-4 right-4 text-[#8C837A] hover:text-[#1A1817] transition-colors"
+          className="absolute top-4 right-4 text-muted hover:text-ink transition-colors"
         >
           <X className="w-5 h-5" />
         </button>
 
-        <h2 className="text-lg font-bold text-[#1A1817] mb-1">
+        <h2 className="text-lg font-bold text-ink mb-1">
           Update Password
         </h2>
-        <p className="text-xs text-[#8C837A] mb-4">
+        <p className="text-xs text-muted mb-4">
           Enter your current password and choose a new one.
         </p>
 
         {error && (
-          <div className="p-3 bg-red-50 text-red-600 border border-red-200 text-xs rounded-xl mb-4 font-medium">
+          <div className="p-3 bg-danger-soft text-danger border border-danger/30 text-xs rounded-xl mb-4 font-medium">
             {error}
           </div>
         )}
@@ -134,7 +134,7 @@ export default function UpdatePasswordModal({
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Current Password */}
           <div>
-            <label className="block text-xs font-semibold text-[#1A1817] mb-1">
+            <label className="block text-xs font-semibold text-ink mb-1">
               Current Password
             </label>
             <div className="relative">
@@ -143,13 +143,13 @@ export default function UpdatePasswordModal({
                 required
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
-                className="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-[#E8DFC8] bg-white text-xs text-[#1A1817] focus:outline-none focus:ring-2 focus:ring-[#C85A2B]/20 focus:border-[#C85A2B] transition-all"
+                className="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-line bg-surface text-xs text-ink focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition-all"
                 placeholder="••••••••"
               />
               <button
                 type="button"
                 onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8C837A] hover:text-[#1A1817] transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink transition-colors"
                 tabIndex={-1}
               >
                 {showCurrentPassword ? (
@@ -163,7 +163,7 @@ export default function UpdatePasswordModal({
 
           {/* New Password */}
           <div>
-            <label className="block text-xs font-semibold text-[#1A1817] mb-1">
+            <label className="block text-xs font-semibold text-ink mb-1">
               New Password
             </label>
             <div className="relative">
@@ -172,13 +172,13 @@ export default function UpdatePasswordModal({
                 required
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-[#E8DFC8] bg-white text-xs text-[#1A1817] focus:outline-none focus:ring-2 focus:ring-[#C85A2B]/20 focus:border-[#C85A2B] transition-all"
+                className="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-line bg-surface text-xs text-ink focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition-all"
                 placeholder="At least 6 characters"
               />
               <button
                 type="button"
                 onClick={() => setShowNewPassword(!showNewPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8C837A] hover:text-[#1A1817] transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink transition-colors"
                 tabIndex={-1}
               >
                 {showNewPassword ? (
@@ -192,7 +192,7 @@ export default function UpdatePasswordModal({
 
           {/* Confirm New Password */}
           <div>
-            <label className="block text-xs font-semibold text-[#1A1817] mb-1">
+            <label className="block text-xs font-semibold text-ink mb-1">
               Confirm New Password
             </label>
             <div className="relative">
@@ -201,13 +201,13 @@ export default function UpdatePasswordModal({
                 required
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-[#E8DFC8] bg-white text-xs text-[#1A1817] focus:outline-none focus:ring-2 focus:ring-[#C85A2B]/20 focus:border-[#C85A2B] transition-all"
+                className="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-line bg-surface text-xs text-ink focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition-all"
                 placeholder="Repeat new password"
               />
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8C837A] hover:text-[#1A1817] transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink transition-colors"
                 tabIndex={-1}
               >
                 {showConfirmPassword ? (
@@ -223,14 +223,14 @@ export default function UpdatePasswordModal({
             <button
               type="button"
               onClick={handleClose}
-              className="w-1/2 py-2.5 rounded-xl text-xs font-semibold text-[#524B45] bg-[#EFE8DF] hover:bg-[#E4DBCF] transition-colors"
+              className="w-1/2 py-2.5 rounded-xl text-xs font-semibold text-ink-soft bg-subtle hover:bg-subtle transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="w-1/2 py-2.5 rounded-xl text-xs font-semibold text-white bg-[#C85A2B] hover:bg-[#B85024] disabled:opacity-50 transition-colors"
+              className="w-1/2 py-2.5 rounded-xl text-xs font-semibold text-on-accent bg-accent hover:bg-accent disabled:opacity-50 transition-colors"
             >
               {loading ? "Updating..." : "Save Password"}
             </button>

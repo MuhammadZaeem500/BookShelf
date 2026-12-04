@@ -12,7 +12,7 @@ type FollowUser = {
   isFollowing?: boolean;
 };
 
-const AVATAR_COLORS = ["#5C2333", "#0B253A", "#2A4B17", "#6A4C10", "#4B2C5E"];
+const AVATAR_COLORS = ["var(--avatar-1)", "var(--avatar-2)", "var(--avatar-3)", "var(--avatar-4)", "var(--avatar-5)"];
 const STORAGE_KEY = "bookshelf_following_map";
 
 export default function PeopleToFollowCard() {
@@ -83,19 +83,19 @@ export default function PeopleToFollowCard() {
 
   if (loading) {
     return (
-      <div className="bg-[#FAF7F2] border border-[#E8E0D5] rounded-3xl p-5 space-y-4 animate-pulse">
-        <div className="h-6 bg-[#EFE8DF] rounded w-1/2" />
+      <div className="liquid-glass bg-surface border border-line rounded-3xl p-5 space-y-4 animate-pulse">
+        <div className="h-6 bg-subtle rounded w-1/2" />
         <div className="space-y-4">
           {[1, 2, 3].map((i) => (
             <div key={i} className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-3 flex-1">
-                <div className="w-10 h-10 rounded-full bg-[#EFE8DF] shrink-0" />
+                <div className="w-10 h-10 rounded-full bg-subtle shrink-0" />
                 <div className="space-y-1.5 flex-1">
-                  <div className="h-3.5 bg-[#EFE8DF] rounded w-3/4" />
-                  <div className="h-2.5 bg-[#EFE8DF] rounded w-1/2" />
+                  <div className="h-3.5 bg-subtle rounded w-3/4" />
+                  <div className="h-2.5 bg-subtle rounded w-1/2" />
                 </div>
               </div>
-              <div className="w-16 h-7 bg-[#EFE8DF] rounded-full shrink-0" />
+              <div className="w-16 h-7 bg-subtle rounded-full shrink-0" />
             </div>
           ))}
         </div>
@@ -105,18 +105,18 @@ export default function PeopleToFollowCard() {
 
   if (!people.length) {
     return (
-      <div className="bg-[#FAF7F2] border border-[#E8E0D5] rounded-3xl p-5 text-center space-y-1">
-        <h3 className="font-serif font-bold text-lg text-[#1A1817]">
+      <div className="liquid-glass bg-surface border border-line rounded-3xl p-5 text-center space-y-1">
+        <h3 className="font-serif font-bold text-lg text-ink">
           People to Follow
         </h3>
-        <p className="text-xs text-[#8C837A]">No new user suggestions right now.</p>
+        <p className="text-xs text-muted">No new user suggestions right now.</p>
       </div>
     );
   }
 
   return (
-    <div className="bg-[#FAF7F2] border border-[#E8E0D5] rounded-3xl p-5 space-y-4">
-      <h3 className="font-serif font-bold text-xl text-[#1A1817]">
+    <div className="liquid-glass bg-surface border border-line rounded-3xl p-5 space-y-4">
+      <h3 className="font-serif font-bold text-xl text-ink">
         People to Follow
       </h3>
 
@@ -139,10 +139,10 @@ export default function PeopleToFollowCard() {
                 </div>
 
                 <div className="min-w-0">
-                  <p className="font-bold text-sm text-[#1A1817] truncate">
+                  <p className="font-bold text-sm text-ink truncate">
                     {person.name}
                   </p>
-                  <p className="text-xs text-[#8C837A] truncate">
+                  <p className="text-xs text-muted truncate">
                     {person.mutualCount ?? 0} mutual · {person.booksCount ?? 0} books
                   </p>
                 </div>
@@ -152,8 +152,8 @@ export default function PeopleToFollowCard() {
                 onClick={() => handleFollowToggle(person.id)}
                 className={`px-3 py-1 rounded-full border text-xs font-semibold transition-colors shrink-0 cursor-pointer ${
                   isFollowing
-                    ? "bg-[#EFE8DF] border-[#E8E0D5] text-[#524B45] hover:bg-[#E3DACD]"
-                    : "border-[#C85A2B] text-[#C85A2B] hover:bg-[#C85A2B] hover:text-white"
+                    ? "bg-subtle border-line text-ink-soft hover:bg-subtle"
+                    : "border-accent text-accent hover:bg-accent hover:text-on-accent"
                 }`}
               >
                 {isFollowing ? "Following" : "Follow"}

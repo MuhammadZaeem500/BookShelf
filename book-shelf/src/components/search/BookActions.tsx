@@ -137,7 +137,7 @@ export default function BookActions({ book }: { book: BookSuggestion }) {
             {menuOpen && (
               <div
                 role="menu"
-                className="absolute left-0 top-full z-30 mt-1.5 min-w-[200px] rounded-xl border border-line bg-surface p-1.5 shadow-lg"
+                className="liquid-glass absolute left-0 top-full z-30 mt-1.5 min-w-[200px] rounded-xl border border-line bg-surface p-1.5 shadow-lg"
               >
                 {status !== "READ" && (
                   <button

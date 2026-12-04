@@ -22,12 +22,12 @@ import {
 } from "@/src/types";
 
 const avatarColors = [
-  "#8C4611",
-  "#2B546A",
-  "#2A4B17",
-  "#5C1D2E",
-  "#341352",
-  "#9E2A2B",
+  "var(--avatar-1)",
+  "var(--avatar-2)",
+  "var(--avatar-3)",
+  "var(--avatar-4)",
+  "var(--avatar-5)",
+  "var(--avatar-6)",
 ];
 
 const formatTimeAgo = (dateString: string) => {
@@ -214,7 +214,7 @@ export default function Home() {
     }
   };
 
-  // The homepage shows a short preview; "See all" opens the /recommended page
+  // The homepage shows a short preview; "See all" opens the /recommended-for-you page
   const displayedRecommendations = recommendedBooks.slice(0, 4);
 
   return (
@@ -241,17 +241,17 @@ export default function Home() {
         />
       ) : (
         !loading && (
-          <div className="bg-[#FAF7F2] border border-[#EFE8DF] p-8 rounded-3xl text-center space-y-4">
-            <h3 className="font-serif font-bold text-xl text-[#1A1817]">
+          <div className="liquid-glass rounded-3xl border border-line bg-surface p-8 text-center space-y-4">
+            <h3 className="font-serif font-bold text-xl text-ink">
               No active book right now
             </h3>
-            <p className="text-xs text-[#8C837A] max-w-sm mx-auto">
+            <p className="text-xs text-muted max-w-sm mx-auto">
               Track your daily reading progress by picking a book from your
               database collection.
             </p>
             <button
               onClick={handleOpenDatabaseBooks}
-              className="px-5 py-2.5 bg-[#C85A2B] text-white text-sm font-semibold rounded-2xl hover:bg-[#b04d22] transition-colors cursor-pointer"
+              className="px-5 py-2.5 bg-accent text-on-accent text-sm font-semibold rounded-2xl hover:bg-accent-hover transition-colors cursor-pointer"
             >
               + Add Active Book
             </button>
@@ -261,15 +261,15 @@ export default function Home() {
 
       {/* Database Books Selection Modal */}
       {isSearchOpen && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-[#FFFFFF] dark:bg-[#1D1A18] rounded-3xl max-w-lg w-full p-6 space-y-4 max-h-[85vh] flex flex-col shadow-xl">
+        <div className="fixed inset-0 bg-scrim/40 z-50 flex items-center justify-center p-4">
+          <div className="liquid-glass rounded-3xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-6 space-y-4 flex flex-col shadow-xl">
             <div className="flex items-center justify-between">
-              <h3 className="font-serif font-bold text-xl text-[#1A1817] dark:text-[#F5F2EB]">
+              <h3 className="font-serif font-bold text-xl text-ink dark:text-ink">
                 Select from Database Books
               </h3>
               <button
                 onClick={() => setIsSearchOpen(false)}
-                className="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 font-bold text-lg cursor-pointer"
+                className="text-muted dark:text-muted hover:text-ink-soft dark:hover:text-muted font-bold text-lg cursor-pointer"
               >
                 ✕
               </button>
@@ -277,11 +277,11 @@ export default function Home() {
 
             <div className="flex-1 overflow-y-auto space-y-3 divide-y divide-gray-100 pr-1">
               {loadingBooks ? (
-                <p className="text-center text-xs text-gray-400 py-8">
+                <p className="text-center text-xs text-muted py-8">
                   Loading database books...
                 </p>
               ) : databaseBooks.length === 0 ? (
-                <p className="text-center text-xs text-gray-400 py-8">
+                <p className="text-center text-xs text-muted py-8">
                   No books found in the database.
                 </p>
               ) : (
@@ -298,15 +298,15 @@ export default function Home() {
                           className="w-10 h-14 object-cover rounded-md shrink-0"
                         />
                       ) : (
-                        <div className="w-10 h-14 bg-gray-200 rounded-md shrink-0 flex items-center justify-center text-[10px] text-gray-500">
+                        <div className="w-10 h-14 bg-subtle rounded-md shrink-0 flex items-center justify-center text-[13px] text-muted">
                           No cover
                         </div>
                       )}
                       <div className="truncate">
-                        <p className="text-sm font-semibold text-[#1A1817] truncate">
+                        <p className="text-sm font-semibold text-ink truncate">
                           {book.title}
                         </p>
-                        <p className="text-xs text-gray-500 truncate">
+                        <p className="text-xs text-muted truncate">
                           {book.author}
                         </p>
                       </div>
@@ -319,7 +319,7 @@ export default function Home() {
                           author: book.author,
                         })
                       }
-                      className="px-3 py-1.5 bg-[#FAF7F2] border border-[#E8E0D5] text-xs font-semibold text-[#C85A2B] rounded-lg hover:bg-[#C85A2B] hover:text-white transition-colors shrink-0 cursor-pointer"
+                      className="px-3 py-1.5 bg-surface border border-line text-xs font-semibold text-accent rounded-lg hover:bg-accent hover:text-on-accent transition-colors shrink-0 cursor-pointer"
                     >
                       Start Reading
                     </button>
@@ -333,8 +333,8 @@ export default function Home() {
 
       {/* 2. Popular This Week Section */}
       <section>
-        <h2 className="text-2xl font-bold text-[#1C1510]">Popular This Week</h2>
-        <p className="text-sm text-[#6B5D4F] mb-6">
+        <h2 className="text-2xl font-bold text-ink">Popular This Week</h2>
+        <p className="text-sm text-ink-soft mb-6">
           Trending across your network
         </p>
 
@@ -343,12 +343,16 @@ export default function Home() {
             {[1, 2, 3, 4].map((i) => (
               <div
                 key={i}
-                className="shrink-0 w-48 h-64 bg-[#FAF7F2] animate-pulse rounded-2xl"
+                className="shrink-0 w-48 h-64 bg-canvas animate-pulse rounded-2xl"
               />
             ))}
           </div>
         ) : popularBooks.length === 0 ? (
-          <p className="text-xs text-[#8C837A]">No popular books found.</p>
+          <div
+            className="liquid-glass flex min-h-[240px] items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-6 py-8 text-center text-[13.5px] font-medium text-[var(--text-secondary)]"
+          >
+            No books available this week
+          </div>
         ) : (
           <div className="flex md:grid md:grid-cols-4 gap-5 overflow-x-auto snap-x snap-mandatory pb-4 scrollbar-thin">
             {popularBooks.map((card, index) => (
@@ -362,15 +366,6 @@ export default function Home() {
                   title={card.title}
                   author={card.author}
                 />
-
-                <div className="text-sm">
-                  <p className="font-semibold text-[#1C1510] truncate">
-                    {card.title}
-                  </p>
-                  <p className="text-[#6B5D4F] text-xs truncate">
-                    By {card.author}
-                  </p>
-                </div>
               </div>
             ))}
           </div>
@@ -382,21 +377,21 @@ export default function Home() {
         {/* Friends Activity */}
         <section className="space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="font-serif font-bold text-2xl text-[#1A1817]">
+            <h3 className="font-serif font-bold text-2xl text-ink">
               Friends Reading
             </h3>
-            <button className="text-sm font-medium text-[#C85A2B] hover:underline flex items-center gap-1 cursor-pointer">
+            <button className="min-h-9 shrink-0 whitespace-nowrap text-sm font-medium text-accent hover:underline flex items-center gap-1 cursor-pointer">
               See all →
             </button>
           </div>
 
-          <div className="bg-[#FAF7F2] border border-[#EFE8DF] rounded-3xl overflow-hidden shadow-sm">
+          <div className="bg-surface border border-line rounded-3xl overflow-hidden shadow-sm">
             {loading ? (
-              <div className="p-8 text-center text-sm text-[#8C837A]">
+              <div className="p-8 text-center text-sm text-muted">
                 Loading friend activities...
               </div>
             ) : friendsActivity.length === 0 ? (
-              <div className="p-8 text-center text-sm text-[#8C837A]">
+              <div className="p-8 text-center text-sm text-muted">
                 No recent friend activity.
               </div>
             ) : (
@@ -405,8 +400,8 @@ export default function Home() {
               ))
             )}
 
-            <div className="p-4 bg-[#FAF7F2] border-t border-[#EFE8DF] text-center">
-              <button className="text-sm font-medium text-[#C85A2B] hover:underline cursor-pointer">
+            <div className="p-4 bg-canvas border-t border-line text-center">
+              <button className="text-sm font-medium text-accent hover:underline cursor-pointer">
                 View all activity →
               </button>
             </div>
@@ -417,13 +412,13 @@ export default function Home() {
         <section className="space-y-3">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="font-serif font-bold text-2xl text-[#1A1817]">
+              <h3 className="font-serif font-bold text-2xl text-ink">
                 Recommended for You
               </h3>
             </div>
             <Link
-              href="/recommended"
-              className="shrink-0 whitespace-nowrap text-sm font-medium text-[#C85A2B] hover:underline"
+              href="/recommended-for-you"
+              className="shrink-0 whitespace-nowrap text-sm font-medium text-accent hover:underline"
             >
               See all →
             </Link>
@@ -435,12 +430,12 @@ export default function Home() {
                 {[1, 2, 3, 4].map((i) => (
                   <div
                     key={i}
-                    className="h-20 bg-[#FAF7F2] animate-pulse rounded-2xl"
+                    className="h-20 bg-canvas animate-pulse rounded-2xl"
                   />
                 ))}
               </div>
             ) : recommendedBooks.length === 0 ? (
-              <p className="text-xs text-[#8C837A]">
+              <p className="text-xs text-muted">
                 No new recommendations available from database.
               </p>
             ) : (
