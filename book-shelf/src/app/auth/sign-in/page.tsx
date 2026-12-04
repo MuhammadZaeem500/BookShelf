@@ -55,8 +55,10 @@ export default function SignInPage() {
       };
 
       login(res.access_token, userPayload);
-    } catch (err: any) {
-      const msg = err.message || "Invalid email or password. Please try again.";
+    } catch (err: unknown) {
+      const msg = err && typeof err === "object" && "message" in err
+        ? (err as { message: string }).message
+        : "Invalid email or password. Please try again.";
 
       if (
         msg.toLowerCase().includes("verify") ||

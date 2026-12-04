@@ -1,33 +1,35 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState } from "react";
 import { useRouter } from "next/navigation";
 import {AuthContextType, User} from "@/src/types";
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [token, setToken] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const router = useRouter();
-
-  useEffect(() => {
-    const savedToken = localStorage.getItem("access_token");
-    const savedUser = localStorage.getItem("user");
-
-    if (savedToken && savedUser && savedUser !== "undefined") {
-      try {
-        setToken(savedToken);
-        setUser(JSON.parse(savedUser));
-      } catch (e) {
-        console.error("Failed to parse stored user data:", e);
-        localStorage.removeItem("user");
-        localStorage.removeItem("access_token");
+  const [user, setUser] = useState<User | null>(() => {
+    if (typeof window !== "undefined") {
+      const savedUser = localStorage.getItem("user");
+      if (savedUser && savedUser !== "undefined") {
+        try {
+          return JSON.parse(savedUser);
+        } catch {
+          localStorage.removeItem("user");
+        }
       }
     }
-    setLoading(false);
-  }, []);
+    return null;
+  });
+  const [token, setToken] = useState<string | null>(() => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("access_token");
+    }
+    return null;
+  });
+  // loading is true only while we haven't checked localStorage yet
+  // Since we initialize from localStorage synchronously, loading can be false
+  const [loading] = useState(false);
+  const router = useRouter();
 
   const login = (newToken: string, newUser: User) => {
     if (!newUser) return;

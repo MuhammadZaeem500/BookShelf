@@ -56,8 +56,11 @@ export default function SignUpPage() {
       });
 
       router.push("/auth/verify-email");
-    } catch (err: any) {
-      setError(err.message || "Failed to create account. Please try again.");
+    } catch (err: unknown) {
+      const message = err && typeof err === "object" && "message" in err
+        ? (err as { message: string }).message
+        : "Failed to create account. Please try again.";
+      setError(message);
     } finally {
       setLoading(false);
     }

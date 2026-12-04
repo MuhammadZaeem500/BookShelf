@@ -25,10 +25,11 @@ export default function ForgotPasswordPage() {
 
       setSuccess("a password reset link has been sent.");
       setEmail("");
-    } catch (err: any) {
-      setError(
-        err.message || "Failed to send reset request. Please try again.",
-      );
+    } catch (err: unknown) {
+      const message = err && typeof err === "object" && "message" in err
+        ? (err as { message: string }).message
+        : "Failed to send reset request. Please try again.";
+      setError(message);
     } finally {
       setLoading(false);
     }

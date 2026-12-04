@@ -65,10 +65,13 @@ function ResetPasswordForm() {
       setTimeout(() => {
         router.push("/auth/sign-in");
       }, 2000);
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const message = err && typeof err === "object" && "message" in err
+        ? (err as { message: string }).message
+        : "An unexpected error occurred.";
       setStatus({
         type: "error",
-        message: err.message || "An unexpected error occurred.",
+        message,
       });
     }
   };

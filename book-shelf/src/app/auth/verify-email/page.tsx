@@ -70,10 +70,13 @@ function VerifyForm() {
           `/auth/sign-in?email=${encodeURIComponent(cleanEmail)}&verified=true`,
         );
       }, 1500);
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const message = err && typeof err === "object" && "message" in err
+        ? (err as { message: string }).message
+        : "Something went wrong. Please try again.";
       setStatus({
         type: "error",
-        message: err.message || "Something went wrong. Please try again.",
+        message,
       });
     }
   };
@@ -102,10 +105,13 @@ function VerifyForm() {
         message: "A new verification code has been sent to your email.",
       });
       setCooldown(60);
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const message = err && typeof err === "object" && "message" in err
+        ? (err as { message: string }).message
+        : "Failed to resend code.";
       setStatus({
         type: "error",
-        message: err.message || "Failed to resend code.",
+        message,
       });
     } finally {
       setResending(false);
