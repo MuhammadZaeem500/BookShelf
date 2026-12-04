@@ -1,200 +1,169 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import {
-  BookMarked,
-  CheckCircle2,
-  Heart,
-  MessageSquare,
-  ShieldAlert,
-  UserPlus,
-  Users,
-  Bell,
-  Check,
-  X,
+  Bell, BookMarked, Check, CheckCircle2, Heart, MessageSquare,
+  ShieldAlert, UserPlus, Users, X, Trash2,
 } from "lucide-react";
 import { fetchApi } from "@/src/app/lib/api";
 import { NotificationDropdownProps, NotificationItem } from "@/src/types";
 
+type NotificationPage = {
+  items: NotificationItem[];
+  nextOffset: number | null;
+  unreadCount: number;
+};
 
 export default function NotificationDropdown({
-  isOpen,
-  onClose,
-  onUnreadCountChange,
+  isOpen, onClose, onUnreadCountChange,
 }: NotificationDropdownProps) {
+  const router = useRouter();
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
-  const [loading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState(false);
+  const [unreadOnly, setUnreadOnly] = useState(false);
+  const [nextOffset, setNextOffset] = useState<number | null>(null);
+  const [unreadCount, setUnreadCount] = useState(0);
 
-  const loadNotifications = useCallback(async (isBackground = false) => {
+  const load = useCallback(async (append = false) => {
+    setLoading(true);
     try {
-      if (!isBackground) setLoading(true);
-      const data = await fetchApi<NotificationItem[]>("/users/me/notifications");
-      if (Array.isArray(data)) {
-        setNotifications(data);
-        const unread = data.filter((n) => n.unread).length;
-        if (onUnreadCountChange) onUnreadCountChange(unread);
-      }
-    } catch (err) {
-      console.error("Failed to load notifications:", err);
+      const offset = append ? nextOffset ?? 0 : 0;
+      const data = await fetchApi<NotificationPage>(
+        `/notifications?limit=20&offset=${offset}${unreadOnly ? "&unread=true" : ""}`,
+      );
+      if (!data) return;
+      setNotifications((current) => append ? [...current, ...data.items] : data.items);
+      setNextOffset(data.nextOffset);
+      setUnreadCount(data.unreadCount);
+      onUnreadCountChange?.(data.unreadCount);
+    } catch (error) {
+      console.error("Failed to load notifications:", error);
     } finally {
-      if (!isBackground) setLoading(false);
+      setLoading(false);
     }
-  }, [onUnreadCountChange]);
+  }, [nextOffset, onUnreadCountChange, unreadOnly]);
 
-  // Always poll so the bell badge stays accurate while the dropdown is closed
   useEffect(() => {
-    loadNotifications(true);
-    const interval = setInterval(() => {
-      loadNotifications(true);
-    }, 30000);
-    return () => clearInterval(interval);
-  }, [loadNotifications]);
+    void load();
+    const timer = window.setInterval(() => { void load(); }, 30_000);
+    return () => window.clearInterval(timer);
+  }, [load]);
 
-  // Refresh immediately (with spinner) when the dropdown is opened
   useEffect(() => {
-    if (isOpen) loadNotifications(false);
-  }, [isOpen, loadNotifications]);
+    if (isOpen) void load();
+  }, [isOpen, load]);
 
-  const handleMarkAsRead = async () => {
+  const markRead = async (id: string) => {
+    const previous = notifications;
+    const wasUnread = previous.find((item) => item.id === id)?.unread;
+    setNotifications((items) => items.map((item) => item.id === id ? { ...item, unread: false } : item));
+    if (wasUnread) {
+      setUnreadCount((count) => { const next = Math.max(0, count - 1); onUnreadCountChange?.(next); return next; });
+    }
     try {
-      // Instantly clear the list and reset count on the UI so items vanish immediately
-      setNotifications([]);
-      if (onUnreadCountChange) onUnreadCountChange(0);
-
-      // Call backend endpoint to mark all as read
-      await fetchApi("/users/me/notifications/read", {
-        method: "PATCH",
-      });
-    } catch (err) {
-      console.error("Failed to mark notifications as read:", err);
-      loadNotifications(false);
+      await fetchApi(`/notifications/${encodeURIComponent(id)}/read`, { method: "PATCH" });
+    } catch {
+      setNotifications(previous);
+      await load();
     }
+  };
+
+  const markAllRead = async () => {
+    const previous = notifications;
+    const oldCount = unreadCount;
+    setNotifications((items) => items.map((item) => ({ ...item, unread: false })));
+    setUnreadCount(0);
+    onUnreadCountChange?.(0);
+    try {
+      await fetchApi("/notifications/read-all", { method: "PATCH" });
+    } catch {
+      setNotifications(previous);
+      setUnreadCount(oldCount);
+      onUnreadCountChange?.(oldCount);
+      await load();
+    }
+  };
+
+  const dismiss = async (id: string) => {
+    const previous = notifications;
+    const wasUnread = previous.find((item) => item.id === id)?.unread;
+    setNotifications((items) => items.filter((item) => item.id !== id));
+    if (wasUnread) {
+      setUnreadCount((count) => { const next = Math.max(0, count - 1); onUnreadCountChange?.(next); return next; });
+    }
+    try {
+      await fetchApi(`/notifications/${encodeURIComponent(id)}`, { method: "DELETE" });
+    } catch {
+      setNotifications(previous);
+      await load();
+    }
+  };
+
+  const navigate = (item: NotificationItem) => {
+    void markRead(item.id);
+    onClose();
+    const action = `${item.action} ${item.target ?? ""}`.toLowerCase();
+    const destination = item.type === "follow" || item.type === "friend"
+      ? "/activity"
+      : item.type === "security" ? "/settings"
+      : action.includes("shelf") ? "/library" : "/homepage";
+    router.push(destination);
   };
 
   if (!isOpen) return null;
-
-  const renderIcon = (type: NotificationItem["type"]) => {
+  const iconFor = (type: NotificationItem["type"]) => {
+    const props = { className: "h-4 w-4 text-accent" };
     switch (type) {
-      case "like":
-        return <Heart className="w-3.5 h-3.5 text-[#C85A2B]" />;
-      case "follow":
-        return <UserPlus className="w-3.5 h-3.5 text-[#A65B17]" />;
-      case "friend":
-        return <Users className="w-3.5 h-3.5 text-[#A65B17]" />;
-      case "reading":
-        return <BookMarked className="w-3.5 h-3.5 text-[#2F6F9F]" />;
-      case "read":
-        return <CheckCircle2 className="w-3.5 h-3.5 text-[#3B7D4F]" />;
-      case "review":
-        return <MessageSquare className="w-3.5 h-3.5 text-[#7A4FA3]" />;
-      case "security":
-        return <ShieldAlert className="w-3.5 h-3.5 text-[#B3261E]" />;
-      default:
-        return <Bell className="w-3.5 h-3.5 text-[#524B45]" />;
+      case "like": return <Heart {...props} />;
+      case "follow": return <UserPlus {...props} />;
+      case "friend": return <Users {...props} />;
+      case "reading": return <BookMarked {...props} />;
+      case "read": return <CheckCircle2 {...props} />;
+      case "review": return <MessageSquare {...props} />;
+      case "security": return <ShieldAlert {...props} />;
+      default: return <Bell {...props} />;
     }
   };
-
-  const formatTime = (item: NotificationItem) => {
+  const time = (item: NotificationItem) => {
     if (!item.createdAt) return item.time;
-    const diff = Math.floor(
-      (Date.now() - new Date(item.createdAt).getTime()) / 1000,
-    );
-    if (diff < 60) return "Just now";
-    if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
-    if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
-    return `${Math.floor(diff / 86400)}d ago`;
+    const seconds = Math.max(0, (Date.now() - new Date(item.createdAt).getTime()) / 1000);
+    if (seconds < 60) return "Just now";
+    if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
+    if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
+    return `${Math.floor(seconds / 86400)}d ago`;
   };
 
-  const unreadCount = notifications.filter((n) => n.unread).length;
-
-  return (
-    <>
-      {/* Backdrop overlay */}
-      <div
-        className="fixed inset-0 z-40 bg-black/20 sm:bg-transparent backdrop-blur-[1px] sm:backdrop-blur-none transition-opacity"
-        onClick={onClose}
-      />
-
-      {/* Dropdown Card */}
-      <div className="fixed inset-x-3 top-16 z-50 flex max-h-[80dvh] w-auto flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl sm:absolute sm:inset-auto sm:right-0 sm:top-full sm:mt-2 sm:max-h-105 sm:w-88 sm:shadow-xl">
-        {/* Header */}
-        <div className="flex shrink-0 items-center justify-between border-b border-line bg-subtle/50 px-4 py-3">
-          <div className="flex items-center gap-2">
-            <h4 className="text-sm font-semibold text-ink">Notifications</h4>
-            <span className="pill pill-neutral">{unreadCount} new</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={handleMarkAsRead}
-              className="btn btn-ghost btn-sm gap-1 text-xs"
-            >
-              <Check className="h-3.5 w-3.5" /> Mark read
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="btn btn-ghost sm:hidden"
-              aria-label="Close notifications"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
+  return <>
+    <div className="fixed inset-0 z-40 bg-scrim/20 backdrop-blur-[1px] sm:bg-transparent sm:backdrop-blur-none" onClick={onClose} />
+    <section aria-label="Notifications" className="liquid-glass fixed inset-x-4 top-16 z-50 flex max-h-[80dvh] w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96">
+      <header className="flex items-center justify-between gap-2 border-b border-line bg-subtle/50 px-4 py-3">
+        <div className="flex items-center gap-2"><h2 className="text-sm font-semibold text-ink">Notifications</h2><span className="pill pill-neutral">{unreadCount} unread</span></div>
+        <button type="button" onClick={onClose} className="btn btn-ghost h-9 w-9 p-0 sm:hidden" aria-label="Close notifications"><X className="h-4 w-4" /></button>
+      </header>
+      <div className="flex items-center justify-between border-b border-line px-3 py-2">
+        <div className="flex gap-1">
+          {(["All", "Unread"] as const).map((label) => <button key={label} type="button" onClick={() => setUnreadOnly(label === "Unread")} className={`rounded-full px-3 py-1.5 text-xs font-semibold ${unreadOnly === (label === "Unread") ? "bg-accent/10 text-accent" : "text-ink-soft"}`}>{label}</button>)}
         </div>
-
-        {/* Scrollable Notifications List */}
-        <div className="max-h-80 divide-y divide-line overflow-y-auto sm:max-h-85">
-          {loading ? (
-            <div
-              className="space-y-3 p-4"
-              aria-busy="true"
-              aria-label="Loading notifications"
-            >
-              {[0, 1, 2].map((i) => (
-                <div key={i} className="flex items-start gap-3">
-                  <div className="skeleton h-8 w-8 shrink-0" />
-                  <div className="flex-1 space-y-2">
-                    <div className="skeleton h-4 w-5/6" />
-                    <div className="skeleton h-3 w-1/4" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : notifications.length === 0 ? (
-            <div className="py-10 text-center text-sm text-muted">
-              No notifications yet.
-            </div>
-          ) : (
-            notifications.map((item) => (
-              <div
-                key={item.id}
-                className={`flex items-start gap-3 p-3.5 transition-colors sm:p-3 ${
-                  item.unread ? "bg-subtle/80" : "hover:bg-subtle/40"
-                }`}
-              >
-                <div className="mt-0.5 shrink-0 rounded-lg bg-subtle p-1.5">
-                  {renderIcon(item.type)}
-                </div>
-                <div className="min-w-0 flex-1 space-y-0.5">
-                  <p className="text-sm leading-snug text-ink">
-                    <span className="font-semibold">{item.user}</span>{" "}
-                    {item.action}{" "}
-                    {item.target && (
-                      <span className="font-serif font-medium text-accent">
-                        &quot;{item.target}&quot;
-                      </span>
-                    )}
-                  </p>
-                  <span className="meta block">{formatTime(item)}</span>
-                </div>
-                {item.unread && (
-                  <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-accent" />
-                )}
-              </div>
-            ))
-          )}
-        </div>
+        <button type="button" disabled={!unreadCount} onClick={() => void markAllRead()} className="flex items-center gap-1 whitespace-nowrap text-xs font-medium text-accent disabled:opacity-50"><Check className="h-3.5 w-3.5" />Mark all read</button>
       </div>
-    </>
-  );
-}``
+      <div className="max-h-[60dvh] divide-y divide-line overflow-y-auto">
+        {notifications.length === 0 && !loading ? <div className="px-5 py-10 text-center text-sm text-muted">{unreadOnly ? "You’re all caught up." : "No notifications yet."}</div> : notifications.map((item) => <article key={item.id} className={`flex items-start gap-3 p-3 ${item.unread ? "bg-subtle/70" : ""}`}>
+          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-subtle">{iconFor(item.type)}</span>
+          <button type="button" onClick={() => navigate(item)} className="min-w-0 flex-1 text-left">
+            <span className="block text-sm leading-snug text-ink"><strong>{item.user}</strong>{" "}{item.action}{" "}{item.target && <strong className="font-serif text-accent">“{item.target}”</strong>}</span>
+            <span className="meta mt-1 block">{time(item)}</span>
+          </button>
+          {item.unread && <span aria-label="Unread" className="mt-2 h-2 w-2 shrink-0 rounded-full bg-accent" />}
+          <div className="flex shrink-0">
+            {item.unread && <button type="button" title="Mark as read" aria-label="Mark as read" onClick={() => void markRead(item.id)} className="flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:text-accent"><Check className="h-4 w-4" /></button>}
+            <button type="button" title="Dismiss" aria-label="Dismiss notification" onClick={() => void dismiss(item.id)} className="flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:text-danger"><Trash2 className="h-4 w-4" /></button>
+          </div>
+        </article>)}
+        {loading && <p className="p-4 text-center text-xs text-muted">Loading notifications…</p>}
+      </div>
+      {nextOffset !== null && <button type="button" disabled={loading} onClick={() => void load(true)} className="border-t border-line p-3 text-sm font-semibold text-accent disabled:opacity-50">Load more</button>}
+      <a href="/notifications" onClick={onClose} className="border-t border-line p-3 text-center text-sm font-semibold text-accent">View all notifications</a>
+    </section>
+  </>;
+}
