@@ -34,8 +34,8 @@ jobs:
           file: ./book-shelf/Dockerfile
           push: true
           tags: |
-            ghcr.io/${{ github.repository_owner }}/bookshelf-frontend:latest
-            ghcr.io/${{ github.repository_owner }}/bookshelf-frontend:${{ github.sha }}
+            ghcr.io/muhammadzaeem500/bookshelf-frontend:latest
+            ghcr.io/muhammadzaeem500/bookshelf-frontend:${{ github.sha }}
           cache-from: type=gha,scope=frontend
           cache-to: type=gha,mode=max,scope=frontend
 
@@ -46,7 +46,7 @@ jobs:
           file: ./bookshelf-backend/Dockerfile
           push: true
           tags: |
-            ghcr.io/${{ github.repository_owner }}/bookshelf-backend:latest
-            ghcr.io/${{ github.repository_owner }}/bookshelf-backend:${{ github.sha }}
+            ghcr.io/muhammadzaeem500/bookshelf-backend:latest
+            ghcr.io/muhammadzaeem500/bookshelf-backend:${{ github.sha }}
           cache-from: type=gha,scope=backend
           cache-to: type=gha,mode=max,scope=backend
