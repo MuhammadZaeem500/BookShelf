@@ -26,7 +26,7 @@ function ActivityCover({
 }) {
   return (
     <div
-      className={`${className} rounded-md overflow-hidden shrink-0 bg-[#EFE8DF] shadow-xs border border-black/10`}
+      className={`${className} rounded-md overflow-hidden shrink-0 bg-subtle shadow-xs border border-black/10`}
     >
       {coverImage && (
         <img
@@ -127,19 +127,19 @@ export default function ActivityPage() {
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto p-4 sm:p-6 space-y-6 text-[#1A1817] dark:text-[#F5F2EB] bg-[#FAF7F2] dark:bg-[#141211]">
-      <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#1A1817]">
+    <div className="w-full max-w-4xl mx-auto p-4 sm:p-6 space-y-6 text-ink dark:text-ink bg-canvas dark:bg-canvas">
+      <h1 className="font-serif text-3xl sm:text-4xl font-bold text-ink">
         Activity
       </h1>
 
       {/* Tab Controls */}
-      <div className="p-1 bg-[#EFE8DF]/60 dark:bg-[#2E2926]/60 border border-[#E0D8CE] dark:border-[#3D3733] rounded-2xl flex items-center">
+      <div className="p-1 bg-subtle/60 dark:bg-subtle/60 border border-line dark:border-line rounded-2xl flex items-center">
         <button
           onClick={() => setActiveTab("my")}
           className={`flex-1 py-2.5 text-xs sm:text-sm font-semibold rounded-xl transition-all ${
             activeTab === "my"
-              ? "bg-[#FFFFFF] dark:bg-[#1D1A18] text-[#1A1817] dark:text-[#F5F2EB] shadow-xs"
-              : "text-[#736B63] dark:text-[#A0958B] hover:text-[#1A1817] dark:hover:text-[#F5F2EB]"
+              ? "bg-surface dark:bg-surface text-ink dark:text-ink shadow-xs"
+              : "text-ink-soft dark:text-muted hover:text-ink dark:hover:text-ink"
           }`}
         >
           My Activity
@@ -148,8 +148,8 @@ export default function ActivityPage() {
           onClick={() => setActiveTab("friends")}
           className={`flex-1 py-2.5 text-xs sm:text-sm font-semibold rounded-xl transition-all ${
             activeTab === "friends"
-              ? "bg-[#FFFFFF] dark:bg-[#1D1A18] text-[#1A1817] dark:text-[#F5F2EB] shadow-xs"
-              : "text-[#736B63] dark:text-[#A0958B] hover:text-[#1A1817] dark:hover:text-[#F5F2EB]"
+              ? "bg-surface dark:bg-surface text-ink dark:text-ink shadow-xs"
+              : "text-ink-soft dark:text-muted hover:text-ink dark:hover:text-ink"
           }`}
         >
           Friends&apos; Activity
@@ -157,17 +157,17 @@ export default function ActivityPage() {
       </div>
 
       {/* Activity List Container */}
-      <div className="bg-[#FFFFFF] dark:bg-[#1D1A18] border border-[#E8E0D5] dark:border-[#2E2926] rounded-3xl overflow-hidden divide-y divide-[#EFE8DF] dark:divide-[#2E2926] shadow-sm min-h-50">
+      <div className="bg-surface dark:bg-surface border border-line dark:border-line rounded-3xl overflow-hidden divide-y divide-line dark:divide-line shadow-sm min-h-50">
         {loading ? (
-          <div className="p-12 text-center text-sm text-[#8C837A]">
+          <div className="p-12 text-center text-sm text-muted">
             Loading activities...
           </div>
         ) : loadFailed ? (
-          <div className="p-12 text-center text-sm text-red-600">
+          <div className="p-12 text-center text-sm text-danger">
             Couldn&apos;t load your activity. Please try again.
           </div>
         ) : filteredActivities.length === 0 ? (
-          <div className="p-12 text-center text-sm text-[#8C837A]">
+          <div className="p-12 text-center text-sm text-muted">
             {activeTab === "my"
               ? "Nothing here yet. Start a book or follow a reader and it will show up."
               : "No recent activity from the people you follow."}
@@ -191,7 +191,7 @@ export default function ActivityPage() {
               /* MY ACTIVITY ITEM */
               <div
                 key={item.id}
-                className="p-4 sm:p-5 flex items-start justify-between gap-4 hover:bg-[#F2EDE5]/40 transition-colors"
+                className="p-4 sm:p-5 flex items-start justify-between gap-4 hover:bg-subtle/40 transition-colors"
               >
                 <div className="flex items-start gap-4 min-w-0">
                   <ActivityCover
@@ -201,14 +201,14 @@ export default function ActivityPage() {
                   />
 
                   <div className="space-y-1 min-w-0 pt-0.5">
-                    <span className="text-[10px] font-bold tracking-widest text-[#8C837A] uppercase">
+                    <span className="text-[13px] font-bold tracking-widest text-muted uppercase">
                       {formatActionText(item.type, true, item.metadata)}
                     </span>
-                    <h3 className="font-serif font-bold text-base sm:text-lg text-[#1A1817] leading-tight truncate">
+                    <h3 className="font-serif font-bold text-base sm:text-lg text-ink leading-tight truncate">
                       {title}
                     </h3>
                     {author && (
-                      <p className="text-xs text-[#736B63]">{author}</p>
+                      <p className="text-xs text-ink-soft">{author}</p>
                     )}
 
                     {rating && (
@@ -218,8 +218,8 @@ export default function ActivityPage() {
                             key={i}
                             className={`w-3 h-3 ${
                               i < rating
-                                ? "text-[#C85A2B] fill-[#C85A2B]"
-                                : "text-[#E0D8CE] fill-[#E0D8CE]"
+                                ? "text-accent fill-accent-secondary"
+                                : "text-line fill-subtle"
                             }`}
                           />
                         ))}
@@ -227,12 +227,12 @@ export default function ActivityPage() {
                     )}
 
                     {review && (
-                      <p className="text-xs italic text-[#524B45] pt-1 max-w-xl leading-relaxed">
+                      <p className="text-xs italic text-ink-soft pt-1 max-w-xl leading-relaxed">
                         &ldquo;{review}&rdquo;
                       </p>
                     )}
 
-                    <p className="text-[11px] text-[#8C837A] pt-1">
+                    <p className="text-[13px] text-muted pt-1">
                       {readOn
                         ? `Read on ${readOn} · added ${formatTimeAgo(item.createdAt)}`
                         : formatTimeAgo(item.createdAt)}
@@ -244,29 +244,29 @@ export default function ActivityPage() {
               /* FRIENDS' ACTIVITY ITEM */
               <div
                 key={item.id}
-                className="p-4 sm:p-5 flex items-start justify-between gap-4 hover:bg-[#F2EDE5]/40 transition-colors"
+                className="p-4 sm:p-5 flex items-start justify-between gap-4 hover:bg-subtle/40 transition-colors"
               >
                 <div className="flex items-start gap-3.5 min-w-0">
-                  <div className="w-10 h-10 rounded-full bg-[#8B4513] text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+                  <div className="w-10 h-10 rounded-full bg-accent text-on-accent font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
                     {getInitials(item.user?.name, item.user?.email)}
                   </div>
 
                   <div className="space-y-1 min-w-0">
-                    <p className="text-sm text-[#1A1817]">
+                    <p className="text-sm text-ink">
                       <span className="font-bold">
                         {item.user?.name || item.user?.email || "User"}
                       </span>{" "}
-                      <span className="text-[#524B45]">
+                      <span className="text-ink-soft">
                         {formatActionText(item.type, false, item.metadata)}
                       </span>{" "}
                       {item.type !== "BECAME_FRIENDS" && (
-                        <span className="font-serif italic font-semibold text-[#1A1817]">
+                        <span className="font-serif italic font-semibold text-ink">
                           {title}
                         </span>
                       )}
                     </p>
                     {item.type !== "BECAME_FRIENDS" && author && (
-                      <p className="text-xs text-[#736B63]">{author}</p>
+                      <p className="text-xs text-ink-soft">{author}</p>
                     )}
 
                     {rating && (
@@ -276,8 +276,8 @@ export default function ActivityPage() {
                             key={i}
                             className={`w-3 h-3 ${
                               i < rating
-                                ? "text-[#C85A2B] fill-[#C85A2B]"
-                                : "text-[#E0D8CE] fill-[#E0D8CE]"
+                                ? "text-accent fill-accent-secondary"
+                                : "text-line fill-subtle"
                             }`}
                           />
                         ))}
@@ -285,12 +285,12 @@ export default function ActivityPage() {
                     )}
 
                     {review && (
-                      <p className="text-xs italic text-[#524B45] pt-1 max-w-xl leading-relaxed">
+                      <p className="text-xs italic text-ink-soft pt-1 max-w-xl leading-relaxed">
                         &ldquo;{review}&rdquo;
                       </p>
                     )}
 
-                    <p className="text-[11px] text-[#8C837A] pt-1">
+                    <p className="text-[13px] text-muted pt-1">
                       {formatTimeAgo(item.createdAt)}
                     </p>
                   </div>
