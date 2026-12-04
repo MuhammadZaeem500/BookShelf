@@ -3,7 +3,9 @@ import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('Seeding 10 comprehensive test books with multi-language and genre support...');
+  console.log(
+    'Seeding 10 comprehensive test books with multi-language and genre support...',
+  );
 
   const books = [
     {
@@ -13,7 +15,8 @@ async function main() {
       genre: 'Self-Help',
       language: 'English',
       releaseDate: new Date('2018-10-16'),
-      description: 'An easy & proven way to build good habits & break bad ones.',
+      description:
+        'An easy & proven way to build good habits & break bad ones.',
     },
     {
       isbn: '9780441172719',
@@ -22,7 +25,8 @@ async function main() {
       genre: 'Sci-Fi',
       language: 'English',
       releaseDate: new Date('1965-08-01'),
-      description: 'Set on the desert planet Arrakis, Dune is the story of the boy Paul Atreides.',
+      description:
+        'Set on the desert planet Arrakis, Dune is the story of the boy Paul Atreides.',
     },
     {
       isbn: '9781984822178',
@@ -58,7 +62,8 @@ async function main() {
       genre: 'Historical Fiction',
       language: 'English',
       releaseDate: new Date('2016-08-02'),
-      description: 'A chronicle of a young slave’s journeys as she makes a bid for freedom.',
+      description:
+        'A chronicle of a young slave’s journeys as she makes a bid for freedom.',
     },
     {
       isbn: '9780385547345',
@@ -67,7 +72,8 @@ async function main() {
       genre: 'Sci-Fi',
       language: 'English',
       releaseDate: new Date('2021-05-04'),
-      description: 'A lone astronaut must save the earth from an existential disaster.',
+      description:
+        'A lone astronaut must save the earth from an existential disaster.',
     },
     {
       isbn: '9780525559473',
@@ -76,7 +82,8 @@ async function main() {
       genre: 'Biography',
       language: 'English',
       releaseDate: new Date('2018-02-20'),
-      description: 'A memoir about a young girl who, kept out of school, leaves her survivalist family.',
+      description:
+        'A memoir about a young girl who, kept out of school, leaves her survivalist family.',
     },
     {
       isbn: '9780525533887',
@@ -85,7 +92,8 @@ async function main() {
       genre: 'Fantasy',
       language: 'English',
       releaseDate: new Date('2020-08-13'),
-      description: 'Between life and death there is a library, and within that library, the shelves go on forever.',
+      description:
+        'Between life and death there is a library, and within that library, the shelves go on forever.',
     },
     {
       isbn: '9780374533557',
@@ -94,7 +102,8 @@ async function main() {
       genre: 'Non-Fiction',
       language: 'English',
       releaseDate: new Date('2011-10-25'),
-      description: 'A masterpiece that changes the way we think about thinking.',
+      description:
+        'A masterpiece that changes the way we think about thinking.',
     },
   ];
 

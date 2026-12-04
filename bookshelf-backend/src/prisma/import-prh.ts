@@ -132,7 +132,9 @@ async function fetchPage(apiKey: string, opts: Options, start: number) {
     );
   }
   if (res.status === 429) {
-    throw new Error('PRH rate limit hit (HTTP 429). Wait, then use a lower --limit.');
+    throw new Error(
+      'PRH rate limit hit (HTTP 429). Wait, then use a lower --limit.',
+    );
   }
   if (res.status === 404) return { titles: [] as unknown[], total: 0 };
   if (!res.ok) throw new Error(`PRH API error (HTTP ${res.status}).`);

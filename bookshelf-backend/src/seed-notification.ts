@@ -9,7 +9,10 @@ async function main() {
       type: 'follow',
       actorName: 'System',
       action: 'signed in successfully at',
-      target: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      target: new Date().toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
       unread: true,
     },
   });

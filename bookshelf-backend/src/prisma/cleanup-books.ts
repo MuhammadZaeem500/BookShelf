@@ -144,7 +144,7 @@ async function mergeGroup({ survivor, duplicates, inherit }: DuplicateGroup) {
       if (Object.keys(inherit).length > 0) {
         await tx.book.update({
           where: { id: survivor.id },
-          data: inherit as Prisma.BookUpdateInput,
+          data: inherit,
         });
       }
     },
@@ -195,7 +195,9 @@ function printPlan(plan: CleanupPlan, includeInUse: boolean) {
   console.log(`  duplicate groups:                 ${plan.groups.length}`);
   console.log(`  duplicate copies to merge away:   ${copies}`);
   console.log(`  books without a cover to delete:  ${plan.remove.length}`);
-  console.log(`  no cover but in use (kept):       ${plan.keptWithoutCover.length}`);
+  console.log(
+    `  no cover but in use (kept):       ${plan.keptWithoutCover.length}`,
+  );
 
   printList(
     'Duplicates (the first copy is kept):',
@@ -212,13 +214,17 @@ function printPlan(plan: CleanupPlan, includeInUse: boolean) {
     plan.remove.map(
       (b) =>
         label(b) +
-        (b.usage > 0 ? `  (also deletes ${b.usage} reader entries/reviews)` : ''),
+        (b.usage > 0
+          ? `  (also deletes ${b.usage} reader entries/reviews)`
+          : ''),
     ),
   );
   printList(
     'Without a cover but kept, because readers have them' +
       (includeInUse ? ':' : ' (use --include-in-use to delete them too):'),
-    plan.keptWithoutCover.map((b) => `${label(b)} (${b.usage} entries/reviews)`),
+    plan.keptWithoutCover.map(
+      (b) => `${label(b)} (${b.usage} entries/reviews)`,
+    ),
   );
 }
 
@@ -243,8 +249,7 @@ async function loadBooks(): Promise<CleanupBook[]> {
     coverImage: row.coverImage,
     pageCount: row.pageCount,
     createdAt: row.createdAt,
-    usage:
-      row._count.userBooks + row._count.reviews + row._count.favoriteBooks,
+    usage: row._count.userBooks + row._count.reviews + row._count.favoriteBooks,
   }));
 }
 
