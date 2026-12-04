@@ -65,12 +65,9 @@ export class AuthController {
 
     return this.authService.changePassword(userId, dto);
   }
-  @UseGuards(JwtAuthGuard) 
+  @UseGuards(JwtAuthGuard)
   @Delete('account')
-  async deleteAccount(
-    @Request() req: any,
-    @Body() dto: DeleteAccountDto,
-  ) {
+  async deleteAccount(@Request() req: any, @Body() dto: DeleteAccountDto) {
     const userId = req.user?.userId || req.user?.id || req.user?.sub;
 
     if (!userId) {

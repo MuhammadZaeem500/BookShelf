@@ -70,7 +70,10 @@ export class AuthService {
       try {
         await this.mailService.sendVerificationCode(user.email, otpCode);
       } catch (mailError) {
-        console.error('❌ Mail dispatch failed during registration:', mailError);
+        console.error(
+          '❌ Mail dispatch failed during registration:',
+          mailError,
+        );
         throw new InternalServerErrorException(
           `Email send failed: ${mailError instanceof Error ? mailError.message : 'Unknown error'}`,
         );
@@ -333,7 +336,7 @@ export class AuthService {
     };
   }
 
-async deleteAccount(userId: string, dto: { password: string }) {
+  async deleteAccount(userId: string, dto: { password: string }) {
     if (!userId) {
       throw new BadRequestException('User ID is required');
     }
