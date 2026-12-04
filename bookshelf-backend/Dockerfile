@@ -1,4 +1,4 @@
-FROM node:22-alpine AS builder
+FROM node:22-alpine AS dev
 WORKDIR /app
 RUN apk add --no-cache openssl
 
@@ -8,6 +8,8 @@ RUN npm ci
 
 COPY . .
 RUN ./node_modules/.bin/prisma generate
+
+FROM dev AS builder
 RUN npm run build
 
 FROM node:22-alpine AS runner

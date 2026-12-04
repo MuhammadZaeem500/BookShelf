@@ -17,6 +17,7 @@ services:
     build:
       context: ./bookshelf-backend
       dockerfile: Dockerfile
+      target: dev
     container_name: bookshelf-backend-dev
     restart: unless-stopped
     env_file:
@@ -36,18 +37,19 @@ services:
         condition: service_healthy
     networks:
       - bookshelf-net-dev
-    command: npm run start:dev
+    command: sh -c "./node_modules/.bin/prisma generate && npm run start:dev"
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 40s
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
 
   frontend:
     build:
       context: ./book-shelf
       dockerfile: Dockerfile
+      target: dev
       args:
         NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
         NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY}
@@ -59,19 +61,21 @@ services:
     environment:
       - PORT=3001
       - NODE_ENV=development
-      - NEXT_PUBLIC_API_URL=http://backend:3000
+      - NEXT_PUBLIC_API_URL=http://localhost:3000
+      - WATCHPACK_POLLING=true
     ports:
       - "3001:3001"
     volumes:
       - ./book-shelf/src:/app/src
       - ./book-shelf/public:/app/public
       - /app/node_modules
+      - /app/.next
     depends_on:
       backend:
         condition: service_healthy
     networks:
       - bookshelf-net-dev
-    command: npm run dev
+    command: npm run dev -- -p 3001
 
 networks:
   bookshelf-net-dev:
