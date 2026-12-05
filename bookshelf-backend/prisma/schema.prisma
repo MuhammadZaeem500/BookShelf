@@ -38,9 +38,48 @@ model User {
   favoriteBooks FavoriteBook[]
   activity  Activity[]
   notifications Notification[]
+  notificationPreferences NotificationPreferences?
+  settings UserSettings?
 
     sentFriendRequests     Friendship[] @relation("SentRequests")
   receivedFriendRequests Friendship[] @relation("ReceivedRequests")
+}
+
+model NotificationPreferences {
+  id                  String   @id @default(uuid())
+  userId              String   @unique
+  newFollowers        Boolean  @default(true)
+  friendActivity      Boolean  @default(true)
+  bookRecommendations Boolean  @default(true)
+  reviewLikesComments Boolean  @default(true)
+  emailNotifications  Boolean  @default(false)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum FollowPermission {
+  ANYONE
+  FRIENDS_ONLY
+  NOBODY
+}
+
+model UserSettings {
+  id              String          @id @default(uuid())
+  userId          String          @unique
+  publicProfile   Boolean         @default(true)
+  whoCanFollow    FollowPermission @default(ANYONE)
+  readingActivity Boolean         @default(false)
+  reviewsVisible  Boolean         @default(true)
+  theme           String          @default("system")
+  defaultStatus   ReadingStatus   @default(READING)
+  preferredGenres String[]        @default([])
+  annualGoal      Int             @default(60)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Book {
