@@ -40,7 +40,7 @@ export default function Sidebar() {
           only the current tab shows its name, so eight tabs still fit. */}
       <nav
         aria-label="Primary"
-        className="liquid-glass-bar fixed inset-x-0 bottom-0 z-40 flex items-stretch justify-around border-t border-line bg-surface/95 px-1 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 flex items-stretch justify-around border-t border-line bg-transparent px-1 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden"
       >
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -75,7 +75,7 @@ export default function Sidebar() {
       </nav>
 
       {/* Desktop Left Sidebar */}
-      <aside className="sticky top-16.25 left-0 bottom-0 z-30 hidden h-[calc(100dvh-65px)] w-64 shrink-0 flex-col justify-between border-r border-shell-border transition-colors lg:flex">
+      <aside className="sticky top-16.25 left-0 bottom-0 z-30 hidden h-[calc(100dvh-65px)] w-64 shrink-0 flex-col justify-between border-r border-shell-border bg-transparent transition-colors lg:flex">
         <div className="p-4 space-y-4">
           <nav className="flex flex-col gap-1.5 pt-2">
             {navItems.map((item) => {
@@ -92,7 +92,7 @@ export default function Sidebar() {
                   } ${
                     isActive
                       ? "bg-accent/10 text-accent liquid-glass-active"
-                      : "text-ink-soft hover:bg-subtle hover:text-ink"
+                      : "bg-transparent text-ink-soft hover:bg-current/5 hover:text-ink"
                   }`}
                 >
                   <div
