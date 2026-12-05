@@ -13,6 +13,7 @@ node_modules/
 out/
 build/
 dist/
+audit-reports/
 
 # ==========================================
 # 3. ENVIRONMENT & SECRETS
@@ -46,3 +47,4 @@ README_DOCKER.md
 SETUP_COMPLETE.md
 Book-Shelf-Features.docx
 Features.docx
+audit-reports/

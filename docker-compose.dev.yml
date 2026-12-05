@@ -64,11 +64,13 @@ services:
       - NODE_ENV=development
       - NEXT_PUBLIC_API_URL=http://localhost:3000
       - WATCHPACK_POLLING=true
+      - CHOKIDAR_USEPOLLING=true
     ports:
       - "3001:3001"
     volumes:
       - ./book-shelf/src:/app/src
       - ./book-shelf/public:/app/public
+      - ./book-shelf/package.json:/app/package.json
       - /app/node_modules
       - /app/.next
     depends_on:
@@ -76,7 +78,7 @@ services:
         condition: service_healthy
     networks:
       - bookshelf-net-dev
-    command: npm run dev -- -p 3001 -H 0.0.0.0
+    command: npm run dev -- --webpack -p 3001 -H 0.0.0.0
 
 networks:
   bookshelf-net-dev:
