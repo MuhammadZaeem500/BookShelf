@@ -22,7 +22,7 @@ export interface NavItem {
 // Every page. The left sidebar (desktop) and the bottom bar (phones and
 // tablets) both read this list, so adding a page here adds it to both.
 export const navItems: NavItem[] = [
-  { label: "Home", shortLabel: "Home", href: "/", icon: Home },
+  { label: "Home", shortLabel: "Home", href: "/home", icon: Home },
   { label: "Search", shortLabel: "Search", href: "/search", icon: Search },
   { label: "Library", shortLabel: "Library", href: "/library", icon: BookOpen },
   {
@@ -60,5 +60,6 @@ export const navItems: NavItem[] = [
 
 export function isNavActive(pathname: string, href: string) {
   if (href === "/notifications") return pathname === href;
-  return href === "/" ? pathname === "/" : pathname.startsWith(href);
+  if (href === "/home") return pathname === "/home" || pathname === "/homepage";
+  return pathname.startsWith(href);
 }

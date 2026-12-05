@@ -65,7 +65,7 @@ export default function Navbar() {
         {/* Brand */}
         <div className="order-1 flex shrink-0 items-center">
           <Link
-            href="/"
+            href="/home"
             aria-label="Bookshelf home"
             className="flex min-w-0 items-center gap-1.5 rounded-xl sm:gap-2.5"
           >

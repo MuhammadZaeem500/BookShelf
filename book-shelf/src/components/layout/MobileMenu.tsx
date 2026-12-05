@@ -109,7 +109,7 @@ export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
         role="dialog"
         aria-modal="true"
         aria-label="Menu"
-        className="liquid-glass drawer-in flex h-full w-[85vw] max-w-xs flex-col bg-canvas pb-[env(safe-area-inset-bottom)] shadow-2xl"
+        className="liquid-glass drawer-in flex h-full w-[85vw] max-w-xs flex-col border-r border-shell-border pb-[env(safe-area-inset-bottom)] shadow-2xl"
       >
         <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
           <span className="flex items-center gap-2.5">
