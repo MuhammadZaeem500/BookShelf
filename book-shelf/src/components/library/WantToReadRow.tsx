@@ -89,7 +89,9 @@ export default function WantToReadRow({ book, onMoved }: WantToReadRowProps) {
           </h3>
           <p className="line-clamp-1 text-sm text-ink-soft">{book.author}</p>
           {book.genre && (
-            <span className="pill pill-neutral mt-1">{book.genre}</span>
+            <span className="pill pill-neutral mt-1 min-w-0 max-w-full whitespace-normal break-words">
+              {book.genre}
+            </span>
           )}
         </div>
 

@@ -47,7 +47,11 @@ export default function BookResultCard({ book }: { book: LibraryBookResult }) {
 
         {(book.genre || book.language || book.pageCount) && (
           <div className="flex flex-wrap items-center gap-2">
-            {book.genre && <span className="pill pill-neutral">{book.genre}</span>}
+            {book.genre && (
+              <span className="pill pill-neutral min-w-0 max-w-full whitespace-normal break-words">
+                {book.genre}
+              </span>
+            )}
             {book.language && (
               <span className="pill pill-neutral">{book.language}</span>
             )}

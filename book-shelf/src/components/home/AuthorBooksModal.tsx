@@ -145,14 +145,14 @@ export default function AuthorBooksModal({ isOpen, onClose, author }: AuthorBook
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-scrim/40 p-3 backdrop-blur-xs sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center overflow-x-hidden bg-scrim/40 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-xs sm:items-center sm:p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="author-modal-title"
     >
       <div
-        className="liquid-glass flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-line bg-canvas text-ink shadow-2xl dark:border-line dark:bg-surface sm:rounded-3xl"
+        className="liquid-glass flex max-h-[calc(90dvh_-_1.5rem)] w-full min-w-0 max-w-2xl flex-col overflow-x-hidden overflow-y-hidden rounded-2xl border border-line bg-canvas text-ink shadow-2xl dark:border-line dark:bg-surface sm:max-h-[90dvh] sm:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -187,7 +187,7 @@ export default function AuthorBooksModal({ isOpen, onClose, author }: AuthorBook
         </header>
 
         {/* Content */}
-        <main className="max-h-[70vh] flex-1 overflow-y-auto p-4 sm:p-6">
+        <main className="min-w-0 max-h-[70dvh] flex-1 overflow-x-hidden overflow-y-auto p-4 sm:p-6">
           {loading ? (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4" aria-label="Loading books" aria-busy="true">
               {Array.from({ length: 4 }, (_, i) => (
@@ -215,14 +215,14 @@ export default function AuthorBooksModal({ isOpen, onClose, author }: AuthorBook
               <p className="text-sm text-ink-soft dark:text-muted">No books found for this author</p>
             </div>
           ) : (
-            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+            <ul className="grid min-w-0 grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2">
               {books.map((book) => {
                 const cover = book.coverUrl || book.coverImage || null;
                 const saving = savingId === book.id;
                 return (
                   <li
                     key={book.id}
-                    className="flex items-start gap-3 p-2 rounded-xl bg-surface/50 dark:bg-subtle/50 transition-colors hover:bg-subtle/50 dark:hover:bg-subtle"
+                    className="flex min-w-0 items-start gap-3 rounded-xl bg-surface/50 p-2 transition-colors hover:bg-subtle/50 dark:bg-subtle/50 dark:hover:bg-subtle"
                   >
                     <BookCover
                       title={book.title}
@@ -230,7 +230,7 @@ export default function AuthorBooksModal({ isOpen, onClose, author }: AuthorBook
                       src={cover}
                       className="w-14 h-20 sm:w-16 sm:h-24 shrink-0 aspect-[2/3] rounded-md"
                     />
-                    <div className="min-w-0 flex-1 flex flex-col justify-between">
+                    <div className="flex min-w-0 flex-1 flex-col justify-between">
                       <div>
                         <p className="font-serif font-bold text-sm sm:text-base leading-snug text-ink dark:text-ink line-clamp-2">
                           {book.title}
@@ -240,7 +240,7 @@ export default function AuthorBooksModal({ isOpen, onClose, author }: AuthorBook
                         </p>
                         <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
                           {book.genre && (
-                            <span className="px-2 py-0.5 rounded-full bg-subtle dark:bg-subtle text-ink-soft dark:text-ink-soft text-[13px] font-medium">
+                            <span className="min-w-0 max-w-full break-words whitespace-normal rounded-full bg-subtle px-2 py-0.5 text-[13px] font-medium text-ink-soft dark:bg-subtle dark:text-ink-soft">
                               {book.genre}
                             </span>
                           )}
@@ -257,20 +257,20 @@ export default function AuthorBooksModal({ isOpen, onClose, author }: AuthorBook
                           )}
                         </div>
                       </div>
-                      <div className="flex items-center gap-2 mt-3 pt-2 border-t border-line dark:border-line">
+                      <div className="mt-3 flex min-w-0 flex-col items-stretch gap-2 border-t border-line pt-2 dark:border-line">
                         <button
                           type="button"
                           onClick={() => handleAddToWantToRead(book)}
                           disabled={savingId !== null}
                           aria-label={`Add ${book.title} to Want to Read`}
-                          className="btn btn-secondary btn-sm flex-1 min-h-[40px] sm:min-h-[36px] sm:px-3 py-2 flex items-center justify-center gap-1.5"
+                          className="btn btn-secondary btn-sm min-h-[40px] w-full min-w-0 max-w-full shrink whitespace-normal px-2 py-2 text-xs leading-tight sm:px-3"
                         >
                           {saving ? (
                             <Loader2 className="h-4 w-4 animate-spin" />
                           ) : (
                             <>
                               <Plus className="h-3.5 w-3.5" />
-                              <span className="hidden sm:inline">Want to Read</span>
+                              <span>Want to Read</span>
                             </>
                           )}
                         </button>
@@ -279,14 +279,14 @@ export default function AuthorBooksModal({ isOpen, onClose, author }: AuthorBook
                           onClick={() => handleStartReading(book)}
                           disabled={savingId !== null}
                           aria-label={`Start reading ${book.title}`}
-                          className="btn btn-primary btn-sm flex-1 min-h-[40px] sm:min-h-[36px] sm:px-3 py-2 flex items-center justify-center gap-1.5"
+                          className="btn btn-primary btn-sm min-h-[40px] w-full min-w-0 max-w-full shrink whitespace-normal px-2 py-2 text-xs leading-tight sm:px-3"
                         >
                           {saving ? (
                             <Loader2 className="h-4 w-4 animate-spin" />
                           ) : (
                             <>
                               <BookOpen className="h-3.5 w-3.5" />
-                              <span className="hidden sm:inline">Log Book</span>
+                              <span>Log Book</span>
                             </>
                           )}
                         </button>

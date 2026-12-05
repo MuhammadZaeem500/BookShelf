@@ -54,7 +54,7 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-line transition-colors">
+    <header className="sticky top-0 z-50 w-full border-b border-shell-border pt-[env(safe-area-inset-top)] transition-colors">
       {/* The frosted background is its own layer: a backdrop-filter on the
           header itself would trap the fixed modals and panels inside it. */}
       <div
@@ -85,11 +85,11 @@ export default function Navbar() {
         </div>
 
         {/* Actions: one row for every screen size */}
-        <div className="liquid-glass order-2 ml-auto flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-1 sm:gap-2 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none">
+        <div className="liquid-glass order-2 ml-auto flex shrink-0 items-center gap-0.5 rounded-full border border-line px-1.5 py-1 sm:gap-2">
           <button
             type="button"
             onClick={() => setTheme(isDark ? "light" : "dark")}
-            className="btn btn-ghost h-9 w-9 shrink-0 p-0"
+            className="btn btn-ghost h-9 w-9 shrink-0 rounded-full p-1.5"
             aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
           >
             {isDark ? (
@@ -101,7 +101,7 @@ export default function Navbar() {
 
           <Link
             href="/settings"
-            className="btn btn-ghost h-9 w-9 shrink-0 p-0"
+            className="btn btn-ghost h-9 w-9 shrink-0 rounded-full p-1.5"
             aria-label="Settings"
           >
             <Settings className="h-5 w-5" />
@@ -111,7 +111,7 @@ export default function Navbar() {
             <button
               type="button"
               onClick={() => setIsNotificationOpen((prev) => !prev)}
-              className="btn btn-ghost relative h-9 w-9 shrink-0 p-0"
+              className="btn btn-ghost relative h-9 w-9 shrink-0 rounded-full p-1.5"
               aria-label={
                 unreadCount > 0
                   ? `Notifications, ${unreadCount} unread`
