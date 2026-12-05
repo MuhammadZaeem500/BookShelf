@@ -4,6 +4,7 @@
  */
 
 import { apiClient } from "./apiClient";
+import { useAuth } from "@/src/app/context/AuthContext";
 import { type Book, ReadingStatus } from "@/types/books";
 import {
   type UserProfile,

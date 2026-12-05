@@ -33,6 +33,10 @@ class ApiClient {
     );
   }
 
+  hasAuthToken(): boolean {
+    return Boolean(this.getToken());
+  }
+
   /**
    * Build request headers with authentication
    */

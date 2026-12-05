@@ -32,6 +32,9 @@ class SettingsService {
    * Get privacy settings
    */
   async getPrivacySettings(): Promise<PrivacySettings> {
+    if (!apiClient.hasAuthToken()) {
+      return { publicProfile: true, whoCanFollow: "Anyone", readingActivity: false, reviewsVisible: true };
+    }
     try {
       return await apiClient.get<PrivacySettings>("/users/me/settings/privacy");
     } catch (error) {
@@ -51,15 +54,23 @@ class SettingsService {
   async updatePrivacySettings(
     settings: Partial<PrivacySettings>
   ): Promise<PrivacySettings> {
-    return apiClient.patch<PrivacySettings>("/users/me/settings/privacy", {
-      body: JSON.stringify(settings),
-    });
+    if (!apiClient.hasAuthToken()) throw new Error("You must be signed in.");
+    return apiClient.patch<PrivacySettings>("/users/me/settings/privacy", settings);
   }
 
   /**
    * Get notification settings
    */
   async getNotificationSettings(): Promise<NotificationSettings> {
+    if (!apiClient.hasAuthToken()) {
+      return {
+        newFollowers: true,
+        friendActivity: true,
+        bookRecommendations: true,
+        reviewLikesComments: true,
+        emailNotifications: false,
+      };
+    }
     try {
       return await apiClient.get<NotificationSettings>(
         "/users/me/settings/notifications"
@@ -69,7 +80,7 @@ class SettingsService {
       return {
         newFollowers: true,
         friendActivity: true,
-        bookRecommendations: false,
+        bookRecommendations: true,
         reviewLikesComments: true,
         emailNotifications: false,
       };
@@ -82,11 +93,12 @@ class SettingsService {
   async updateNotificationSettings(
     settings: Partial<NotificationSettings>
   ): Promise<NotificationSettings> {
+    if (!apiClient.hasAuthToken()) {
+      throw new Error("You must be signed in to update notification settings.");
+    }
     return apiClient.patch<NotificationSettings>(
       "/users/me/settings/notifications",
-      {
-        body: JSON.stringify(settings),
-      }
+      settings
     );
   }
 
@@ -94,10 +106,20 @@ class SettingsService {
    * Get reading preferences
    */
   async getReadingPreferences(): Promise<ReadingPreferences> {
+    if (!apiClient.hasAuthToken()) {
+      return { defaultStatus: "Currently Reading", preferredGenres: ["Literary Fiction", "Sci-Fi", "Historical"], annualGoal: 60 };
+    }
     try {
-      return await apiClient.get<ReadingPreferences>(
+      const data = await apiClient.get<ReadingPreferences>(
         "/users/me/settings/reading-preferences"
       );
+      const aliases: Record<string, string> = {
+        "Currently Reading": "READING",
+        CURRENTLY_READING: "READING",
+        "Want to Read": "WANT_TO_READ",
+        Finished: "READ",
+      };
+      return { ...data, defaultStatus: aliases[data.defaultStatus] ?? data.defaultStatus };
     } catch (error) {
       // Return default if endpoint doesn't exist
       return {
@@ -114,12 +136,21 @@ class SettingsService {
   async updateReadingPreferences(
     preferences: Partial<ReadingPreferences>
   ): Promise<ReadingPreferences> {
+    if (!apiClient.hasAuthToken()) throw new Error("You must be signed in.");
     return apiClient.patch<ReadingPreferences>(
       "/users/me/settings/reading-preferences",
-      {
-        body: JSON.stringify(preferences),
-      }
+      preferences
     );
+  }
+
+  async getAppearanceSettings(): Promise<{ theme: string }> {
+    return apiClient.get<{ theme: string }>("/users/me/settings/appearance");
+  }
+
+  async updateAppearanceSettings(theme: string): Promise<{ theme: string }> {
+    return apiClient.patch<{ theme: string }>("/users/me/settings/appearance", {
+      theme,
+    });
   }
 
   /**
@@ -144,9 +175,7 @@ class SettingsService {
     currentPassword: string,
     newPassword: string
   ): Promise<{ message: string }> {
-    return apiClient.post("/auth/change-password", {
-      body: JSON.stringify({ currentPassword, newPassword }),
-    });
+    return apiClient.post("/auth/change-password", { currentPassword, newPassword });
   }
 
   /**

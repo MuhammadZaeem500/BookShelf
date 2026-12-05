@@ -184,7 +184,7 @@ export interface UpdatePasswordModalProps {
 // Settings Components
 export interface SelectDropdownProps {
   value: string;
-  options: string[];
+  options: Array<string | { value: string; label: string }>;
   onChange: (value: string) => void;
 }
 
