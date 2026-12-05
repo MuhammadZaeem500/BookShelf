@@ -6,6 +6,8 @@ import {
   ForbiddenException,
   NotFoundException,
   InternalServerErrorException,
+  HttpException,
+  HttpStatus,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../prisma/prisma.service';
@@ -17,6 +19,7 @@ import { NotificationsService } from '../notifications/notifications.service';
 
 @Injectable()
 export class AuthService {
+  private readonly authAttempts = new Map<string, number[]>();
   constructor(
     private prisma: PrismaService,
     private jwtService: JwtService,
@@ -24,13 +27,23 @@ export class AuthService {
     private notifications: NotificationsService,
   ) {}
 
-  async register(dto: RegisterDto) {
+  async register(dto: RegisterDto, clientKey = 'unknown') {
     if (!dto?.email) {
       throw new BadRequestException('Email is required');
     }
 
     const cleanEmail = dto.email.trim().toLowerCase();
     const cleanUsername = dto.username.trim();
+    const now = Date.now();
+    const recent = (this.authAttempts.get(`register:${clientKey}`) ?? []).filter(
+      (timestamp) => now - timestamp < 60_000,
+    );
+    if (recent.length >= 10) {
+      throw new HttpException(
+        'Too many registration attempts. Please try again shortly.', HttpStatus.TOO_MANY_REQUESTS);
+    }
+    recent.push(now);
+    this.authAttempts.set(`register:${clientKey}`, recent);
 
     // 1. Check if email already exists
     const existingEmail = await this.prisma.user.findUnique({
@@ -179,15 +192,34 @@ export class AuthService {
     return { message: 'A new verification code has been sent to your email.' };
   }
 
-  async login(dto: { email: string; password: string }) {
+  async login(dto: { email: string; password: string }, clientKey = 'unknown') {
     if (!dto?.email || !dto?.password) {
       throw new BadRequestException('Email and password are required');
     }
 
     const cleanEmail = dto.email.trim().toLowerCase();
+    const now = Date.now();
+    const recent = (this.authAttempts.get(clientKey) ?? []).filter(
+      (timestamp) => now - timestamp < 60_000,
+    );
+    if (recent.length >= 20) {
+      throw new HttpException(
+        'Too many authentication attempts. Please try again shortly.', HttpStatus.TOO_MANY_REQUESTS);
+    }
+    recent.push(now);
+    this.authAttempts.set(clientKey, recent);
 
-    const user: any = await this.prisma.user.findUnique({
+    const user = await this.prisma.user.findUnique({
       where: { email: cleanEmail },
+      select: {
+        id: true,
+        email: true,
+        password: true,
+        name: true,
+        username: true,
+        avatarUrl: true,
+        isVerified: true,
+      },
     });
 
     if (!user) {
@@ -197,11 +229,11 @@ export class AuthService {
     const passwordMatches = await bcrypt.compare(dto.password, user.password);
     if (!passwordMatches) {
       // Warn the account owner about a failed sign-in attempt (rate limited)
-      await this.notifications.security(
+      void this.notifications.security(
         user.id,
         'Failed sign-in attempt: someone entered an incorrect password for your account.',
         { dedupeMinutes: 30 },
-      );
+      ).catch((error) => console.error('Failed to create security notification:', error));
       throw new UnauthorizedException('Invalid credentials');
     }
 
@@ -211,9 +243,9 @@ export class AuthService {
       );
     }
 
-    await this.notifications.security(user.id, 'New sign-in to your account', {
+    void this.notifications.security(user.id, 'New sign-in to your account', {
       dedupeMinutes: 1,
-    });
+    }).catch((error) => console.error('Failed to create sign-in notification:', error));
 
     return this.generateAuthResponse(user);
   }

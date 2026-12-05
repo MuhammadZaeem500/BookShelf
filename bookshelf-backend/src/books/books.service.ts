@@ -39,7 +39,13 @@ export class BooksService {
   ) {
     const DAY_MS = 24 * 60 * 60 * 1000;
 
-    const status = dto.status || ReadingStatus.WANT_TO_READ;
+    const preference = dto.status
+      ? null
+      : await this.prisma.userSettings.findUnique({
+          where: { userId },
+          select: { defaultStatus: true },
+        });
+    const status = dto.status || preference?.defaultStatus || ReadingStatus.WANT_TO_READ;
     if (!Object.values(ReadingStatus).includes(status)) {
       throw new BadRequestException('Invalid reading status.');
     }

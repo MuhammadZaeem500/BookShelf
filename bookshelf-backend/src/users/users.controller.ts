@@ -14,6 +14,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { UsersService } from './users.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { ReadingStatus } from '@prisma/client'; // Fixed: use curly braces for enum import
+import { AppearanceSettingsDto, NotificationSettingsDto, PrivacySettingsDto, ReadingPreferencesDto } from './dto/settings.dto';
 
 @Controller('users')
 @UseGuards(JwtAuthGuard)
@@ -73,6 +74,60 @@ export class UsersController {
   updateProfile(@Request() req: any, @Body() updateDto: any) {
     const userId = this.extractUserId(req);
     return this.usersService.updateUser(userId, updateDto);
+  }
+
+  @Get('me/settings/notifications')
+  getNotificationSettings(@Request() req: any) {
+    return this.usersService.getNotificationSettings(this.extractUserId(req));
+  }
+
+  @Patch('me/settings/notifications')
+  updateNotificationSettings(@Request() req: any, @Body() body: NotificationSettingsDto) {
+    return this.usersService.updateNotificationSettings(
+      this.extractUserId(req),
+      {
+        newFollowers: body.newFollowers,
+        friendActivity: body.friendActivity,
+        bookRecommendations: body.bookRecommendations,
+        reviewLikesComments: body.reviewLikesComments,
+        emailNotifications: body.emailNotifications,
+      },
+    );
+  }
+
+  @Get('me/settings')
+  getSettings(@Request() req: any) {
+    return this.usersService.getSettings(this.extractUserId(req));
+  }
+
+  @Get('me/settings/privacy')
+  getPrivacySettings(@Request() req: any) {
+    return this.usersService.getPrivacySettings(this.extractUserId(req));
+  }
+
+  @Patch('me/settings/privacy')
+  updatePrivacySettings(@Request() req: any, @Body() body: PrivacySettingsDto) {
+    return this.usersService.updatePrivacySettings(this.extractUserId(req), body);
+  }
+
+  @Get('me/settings/appearance')
+  getAppearanceSettings(@Request() req: any) {
+    return this.usersService.getAppearanceSettings(this.extractUserId(req));
+  }
+
+  @Patch('me/settings/appearance')
+  updateAppearanceSettings(@Request() req: any, @Body() body: AppearanceSettingsDto) {
+    return this.usersService.updateAppearanceSettings(this.extractUserId(req), body);
+  }
+
+  @Get('me/settings/reading-preferences')
+  getReadingPreferences(@Request() req: any) {
+    return this.usersService.getReadingPreferences(this.extractUserId(req));
+  }
+
+  @Patch('me/settings/reading-preferences')
+  updateReadingPreferences(@Request() req: any, @Body() body: ReadingPreferencesDto) {
+    return this.usersService.updateReadingPreferences(this.extractUserId(req), body);
   }
 
   @Post(':id/follow')

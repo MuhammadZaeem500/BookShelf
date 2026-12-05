@@ -18,8 +18,8 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post('register')
-  async register(@Body() dto: RegisterDto) {
-    return this.authService.register(dto);
+  async register(@Body() dto: RegisterDto, @Request() req: any) {
+    return this.authService.register(dto, req.ip || req.socket?.remoteAddress);
   }
 
   @Post('verify-email')
@@ -28,8 +28,8 @@ export class AuthController {
   }
 
   @Post('login')
-  async login(@Body() dto: { email: string; password: string }) {
-    return this.authService.login(dto);
+  async login(@Body() dto: { email: string; password: string }, @Request() req: any) {
+    return this.authService.login(dto, req.ip || req.socket?.remoteAddress);
   }
 
   @Post('forgot-password')

@@ -107,6 +107,20 @@ export class NotificationsService {
    */
   async notify(userId: string, input: NotifyInput) {
     try {
+      const preferenceKey = this.preferenceKey(input.type);
+      if (preferenceKey) {
+        const preferences = await this.prisma.notificationPreferences.findUnique({
+          where: { userId },
+          select: { [preferenceKey]: true },
+        });
+        // Missing preference rows intentionally use the historical defaults.
+        if (
+          preferences &&
+          (preferences as Record<string, boolean | null>)[preferenceKey] === false
+        ) {
+          return null;
+        }
+      }
       const target = input.target ?? null;
 
       if (input.dedupeMinutes) {
@@ -144,6 +158,17 @@ export class NotificationsService {
       );
       return null;
     }
+  }
+
+  private preferenceKey(
+    type: NotificationType,
+  ): 'newFollowers' | 'friendActivity' | 'bookRecommendations' | 'reviewLikesComments' | null {
+    if (type === 'follow') return 'newFollowers';
+    if (type === 'friend' || type === 'reading' || type === 'read') {
+      return 'friendActivity';
+    }
+    if (type === 'review') return 'reviewLikesComments';
+    return null;
   }
 
   /** Notification for the user's own book status change (reading/read/shelf) */

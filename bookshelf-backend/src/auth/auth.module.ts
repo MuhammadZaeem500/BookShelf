@@ -7,6 +7,14 @@ import { JwtStrategy } from './jwt.strategy';
 import { MailModule } from '../mail/mail.module';
 import { UsersModule } from '../users/users.module';
 
+const jwtSecret =
+  process.env.JWT_SECRET ||
+  (process.env.NODE_ENV === 'production'
+    ? (() => {
+        throw new Error('JWT_SECRET must be configured in production');
+      })()
+    : 'book-shelf-development-secret');
+
 @Module({
   imports: [
     MailModule,
@@ -14,7 +22,7 @@ import { UsersModule } from '../users/users.module';
     PassportModule.register({ defaultStrategy: 'jwt' }), // Add PassportModule
     JwtModule.register({
       global: true,
-      secret: process.env.JWT_SECRET || 'super-secret-key',
+      secret: jwtSecret,
       signOptions: { expiresIn: '7d' },
     }),
   ],

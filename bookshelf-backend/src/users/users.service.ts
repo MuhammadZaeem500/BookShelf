@@ -6,12 +6,20 @@ import {
   HttpException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { ReadingStatus } from '@prisma/client';
+import { FollowPermission, ReadingStatus } from '@prisma/client';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { NotificationsService } from '../notifications/notifications.service';
 
 // Total used (and shown in the UI) when a book has no stored page count.
 export const DEFAULT_PAGE_COUNT = 300;
+
+export const DEFAULT_NOTIFICATION_SETTINGS = {
+  newFollowers: true,
+  friendActivity: true,
+  bookRecommendations: true,
+  reviewLikesComments: true,
+  emailNotifications: false,
+} as const;
 
 @Injectable()
 export class UsersService {
@@ -139,6 +147,178 @@ export class UsersService {
       console.error('Prisma Profile Update Error:', error);
       throw new InternalServerErrorException('Could not update user profile');
     }
+  }
+
+  async getNotificationSettings(userId: string) {
+    const settings = await this.prisma.notificationPreferences.upsert({
+      where: { userId },
+      create: { userId },
+      update: {},
+    });
+    return {
+      newFollowers: settings.newFollowers,
+      friendActivity: settings.friendActivity,
+      bookRecommendations: settings.bookRecommendations,
+      reviewLikesComments: settings.reviewLikesComments,
+      emailNotifications: settings.emailNotifications,
+    };
+  }
+
+  async updateNotificationSettings(
+    userId: string,
+    input: {
+      newFollowers?: boolean;
+      friendActivity?: boolean;
+      bookRecommendations?: boolean;
+      reviewLikesComments?: boolean;
+      emailNotifications?: boolean;
+    },
+  ) {
+    const data: {
+      newFollowers?: boolean;
+      friendActivity?: boolean;
+      bookRecommendations?: boolean;
+      reviewLikesComments?: boolean;
+      emailNotifications?: boolean;
+    } = {};
+    if (input.newFollowers !== undefined) data.newFollowers = input.newFollowers;
+    if (input.friendActivity !== undefined) data.friendActivity = input.friendActivity;
+    if (input.bookRecommendations !== undefined) {
+      data.bookRecommendations = input.bookRecommendations;
+    }
+    if (input.reviewLikesComments !== undefined) {
+      data.reviewLikesComments = input.reviewLikesComments;
+    }
+    if (input.emailNotifications !== undefined) {
+      data.emailNotifications = input.emailNotifications;
+    }
+    if (!Object.keys(data).length) {
+      throw new BadRequestException('At least one notification setting is required');
+    }
+    const settings = await this.prisma.notificationPreferences.upsert({
+      where: { userId },
+      create: { userId, ...data },
+      update: data,
+    });
+    return {
+      newFollowers: settings.newFollowers,
+      friendActivity: settings.friendActivity,
+      bookRecommendations: settings.bookRecommendations,
+      reviewLikesComments: settings.reviewLikesComments,
+      emailNotifications: settings.emailNotifications,
+    };
+  }
+
+  private async ensureSettings(userId: string) {
+    return this.prisma.userSettings.upsert({
+      where: { userId },
+      create: { userId },
+      update: {},
+    });
+  }
+
+  async getSettings(userId: string) {
+    const [privacy, notifications, settings] = await Promise.all([
+      this.getPrivacySettings(userId),
+      this.getNotificationSettings(userId),
+      this.ensureSettings(userId),
+    ]);
+    return {
+      privacy,
+      notifications,
+      appearance: { theme: settings.theme },
+      readingPreferences: {
+        defaultStatus: this.statusLabel(settings.defaultStatus),
+        preferredGenres: settings.preferredGenres,
+        annualGoal: settings.annualGoal,
+      },
+    };
+  }
+
+  async getPrivacySettings(userId: string) {
+    const settings = await this.ensureSettings(userId);
+    return {
+      publicProfile: settings.publicProfile,
+      whoCanFollow: this.followLabel(settings.whoCanFollow),
+      readingActivity: settings.readingActivity,
+      reviewsVisible: settings.reviewsVisible,
+    };
+  }
+
+  async updatePrivacySettings(userId: string, input: any) {
+    const data: any = {};
+    for (const key of ['publicProfile', 'readingActivity', 'reviewsVisible']) {
+      if (input[key] !== undefined) data[key] = input[key];
+    }
+    if (input.whoCanFollow !== undefined) {
+      data.whoCanFollow = this.followPermission(input.whoCanFollow);
+    }
+    const settings = await this.prisma.userSettings.upsert({
+      where: { userId }, create: { userId, ...data }, update: data,
+    });
+    return {
+      publicProfile: settings.publicProfile,
+      whoCanFollow: this.followLabel(settings.whoCanFollow),
+      readingActivity: settings.readingActivity,
+      reviewsVisible: settings.reviewsVisible,
+    };
+  }
+
+  async getAppearanceSettings(userId: string) {
+    const settings = await this.ensureSettings(userId);
+    return { theme: settings.theme };
+  }
+
+  async updateAppearanceSettings(userId: string, input: any) {
+    const settings = await this.prisma.userSettings.upsert({
+      where: { userId }, create: { userId, theme: input.theme }, update: { theme: input.theme },
+    });
+    return { theme: settings.theme };
+  }
+
+  async getReadingPreferences(userId: string) {
+    const settings = await this.ensureSettings(userId);
+    return {
+      defaultStatus: this.statusLabel(settings.defaultStatus),
+      preferredGenres: settings.preferredGenres,
+      annualGoal: settings.annualGoal,
+    };
+  }
+
+  async updateReadingPreferences(userId: string, input: any) {
+    const data: any = {};
+    if (input.defaultStatus !== undefined) {
+      data.defaultStatus = this.statusValue(input.defaultStatus);
+    }
+    if (input.preferredGenres !== undefined) data.preferredGenres = input.preferredGenres;
+    if (input.annualGoal !== undefined) data.annualGoal = input.annualGoal;
+    const settings = await this.prisma.userSettings.upsert({
+      where: { userId }, create: { userId, ...data }, update: data,
+    });
+    return {
+      defaultStatus: this.statusLabel(settings.defaultStatus),
+      preferredGenres: settings.preferredGenres,
+      annualGoal: settings.annualGoal,
+    };
+  }
+
+  private followPermission(value: string): FollowPermission {
+    if (value === 'Anyone' || value === 'ANYONE') return FollowPermission.ANYONE;
+    if (value === 'Only Friends' || value === 'FRIENDS_ONLY') return FollowPermission.FRIENDS_ONLY;
+    return FollowPermission.NOBODY;
+  }
+  private followLabel(value: FollowPermission) {
+    return value === FollowPermission.ANYONE ? 'Anyone' : value === FollowPermission.FRIENDS_ONLY ? 'Only Friends' : 'No One';
+  }
+  private statusValue(value: string): ReadingStatus {
+    if (value === 'CURRENTLY_READING' || value === 'Currently Reading') return ReadingStatus.READING;
+    if (value === 'Currently Reading') return ReadingStatus.READING;
+    if (value === 'Want to Read') return ReadingStatus.WANT_TO_READ;
+    if (value === 'Finished') return ReadingStatus.READ;
+    return value as ReadingStatus;
+  }
+  private statusLabel(value: ReadingStatus) {
+    return value;
   }
 
   async getWeeklyStats(userId: string) {
@@ -269,6 +449,23 @@ export class UsersService {
       select: { id: true },
     });
     if (!target) throw new NotFoundException('User not found');
+    const targetSettings = await this.ensureSettings(targetId);
+    const existingConnection = await this.prisma.friendship.findFirst({
+      where: {
+        status: 'ACCEPTED',
+        OR: [
+          { senderId: followerId, receiverId: targetId },
+          { senderId: targetId, receiverId: followerId },
+        ],
+      },
+    });
+    if (
+      targetSettings.whoCanFollow === FollowPermission.NOBODY ||
+      (targetSettings.whoCanFollow === FollowPermission.FRIENDS_ONLY &&
+        !existingConnection)
+    ) {
+      throw new BadRequestException('This user is not accepting new followers');
+    }
 
     const alreadyFollowing = await this.prisma.friendship.findUnique({
       where: {

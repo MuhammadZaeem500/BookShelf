@@ -21,7 +21,13 @@ export class JwtAuthGuard implements CanActivate {
 
     try {
       const payload = await this.jwtService.verifyAsync(token, {
-        secret: process.env.JWT_SECRET || 'super-secret-key',
+        secret:
+          process.env.JWT_SECRET ||
+          (process.env.NODE_ENV === 'production'
+            ? (() => {
+                throw new Error('JWT_SECRET must be configured in production');
+              })()
+            : 'book-shelf-development-secret'),
       });
 
       // Attach the decoded user payload to the request object
