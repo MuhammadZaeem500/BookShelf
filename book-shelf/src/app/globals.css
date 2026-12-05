@@ -17,6 +17,7 @@
   --bg-subtle: var(--bg-secondary);
   --border-subtle: #E6E2DC;
   --border-strong: #CFC8BE;
+  --border-shell: #DED3C8;
   --text-primary: #1F1915;
   --text-secondary: #5C5248;
   --text-muted: #8C8278;
@@ -70,6 +71,7 @@
   --bg-subtle: var(--bg-secondary);
   --border-subtle: #3B3027;
   --border-strong: #524336;
+  --border-shell: #514438;
   --text-primary: #F5EFE6;
   --text-secondary: #C2B3A3;
   --text-muted: #8A7B6C;
@@ -120,6 +122,7 @@
   --color-surface-floating: var(--surface-floating);
   --color-line: var(--border-subtle);
   --color-line-strong: var(--border-strong);
+  --color-shell-border: var(--border-shell);
   --color-ink: var(--text-primary);
   --color-ink-soft: var(--text-secondary);
   --color-muted: var(--text-secondary);
@@ -401,6 +404,8 @@ body {
   background-image: linear-gradient(rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.58));
   -webkit-backdrop-filter: blur(22px) saturate(175%);
   backdrop-filter: blur(22px) saturate(175%);
+  /* border-image paints square corners even when the element is rounded. */
+  border-image: none;
   border-color: rgba(255, 255, 255, 0.72);
   outline: 1px solid rgba(223, 211, 195, 0.45);
   outline-offset: -1px;
@@ -413,12 +418,14 @@ body {
   background-image: linear-gradient(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.72));
   -webkit-backdrop-filter: blur(22px) saturate(175%);
   backdrop-filter: blur(22px) saturate(175%);
+  border-image: none;
 }
 :root:not(.dark) .liquid-glass-active {
   background-color: transparent;
   background-image: linear-gradient(rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.45));
   -webkit-backdrop-filter: blur(22px) saturate(175%);
   backdrop-filter: blur(22px) saturate(175%);
+  border-image: none;
 }
 
 .dark .liquid-glass {
@@ -486,46 +493,58 @@ body {
 /* Universal frosted materials for token-backed surfaces and controls.
    Text and foreground icons are intentionally untouched. */
 :root:not(.dark) [class*="bg-surface"],
-:root:not(.dark) [class*="bg-card"],
-:root:not(.dark) [class*="bg-canvas"][class*="rounded"] {
+:root:not(.dark) [class*="bg-card"] {
   background-color: rgba(255, 255, 255, 0.58);
   -webkit-backdrop-filter: blur(22px) saturate(175%);
   backdrop-filter: blur(22px) saturate(175%);
-  outline: 1px solid rgba(223, 211, 195, 0.28);
-  outline-offset: -1px;
   box-shadow:
     inset 0 1px 0.5px rgba(255, 255, 255, 0.85),
     0 6px 24px -8px rgba(35, 25, 18, 0.06);
+}
+:root:not(.dark) [class*="bg-surface"][class*="rounded"],
+:root:not(.dark) [class*="bg-card"][class*="rounded"],
+:root:not(.dark) [class*="bg-canvas"][class*="rounded"] {
+  outline: 1px solid rgba(223, 211, 195, 0.28);
+  outline-offset: -1px;
 }
 :root:not(.dark) [class*="bg-subtle"] {
   background-color: rgba(255, 255, 255, 0.45);
   -webkit-backdrop-filter: blur(22px) saturate(175%);
   backdrop-filter: blur(22px) saturate(175%);
+}
+:root:not(.dark) [class*="bg-subtle"][class*="rounded"] {
   outline: 1px solid rgba(223, 211, 195, 0.3);
   outline-offset: -1px;
 }
 .dark [class*="bg-surface"],
-.dark [class*="bg-card"],
-.dark [class*="bg-canvas"][class*="rounded"] {
+.dark [class*="bg-card"] {
   background-color: rgba(28, 25, 23, 0.62);
   -webkit-backdrop-filter: blur(20px) saturate(150%);
   backdrop-filter: blur(20px) saturate(150%);
-  outline: 1px solid rgba(194, 179, 163, 0.1);
-  outline-offset: -1px;
   box-shadow:
     inset 0 1px 0.5px rgba(245, 239, 230, 0.07),
     0 6px 24px -8px rgba(0, 0, 0, 0.24);
+}
+.dark [class*="bg-surface"][class*="rounded"],
+.dark [class*="bg-card"][class*="rounded"],
+.dark [class*="bg-canvas"][class*="rounded"] {
+  outline: 1px solid rgba(194, 179, 163, 0.1);
+  outline-offset: -1px;
 }
 .dark [class*="bg-subtle"] {
   background-color: rgba(28, 25, 23, 0.45);
   -webkit-backdrop-filter: blur(20px) saturate(150%);
   backdrop-filter: blur(20px) saturate(150%);
+}
+.dark [class*="bg-subtle"][class*="rounded"] {
   outline: 1px solid rgba(194, 179, 163, 0.08);
   outline-offset: -1px;
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root:not(.dark) [class*="bg-surface"],
-  :root:not(.dark) [class*="bg-card"],
+  :root:not(.dark) [class*="bg-card"] {
+    background-color: rgba(255, 255, 255, 0.94);
+  }
   :root:not(.dark) [class*="bg-canvas"][class*="rounded"] {
     background-color: rgba(255, 255, 255, 0.94);
   }

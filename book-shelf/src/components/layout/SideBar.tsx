@@ -75,7 +75,7 @@ export default function Sidebar() {
       </nav>
 
       {/* Desktop Left Sidebar */}
-      <aside className="sticky top-16.25 left-0 bottom-0 z-30 hidden h-[calc(100dvh-65px)] w-64 shrink-0 flex-col justify-between border-r border-line transition-colors lg:flex">
+      <aside className="sticky top-16.25 left-0 bottom-0 z-30 hidden h-[calc(100dvh-65px)] w-64 shrink-0 flex-col justify-between border-r border-shell-border transition-colors lg:flex">
         <div className="p-4 space-y-4">
           <nav className="flex flex-col gap-1.5 pt-2">
             {navItems.map((item) => {

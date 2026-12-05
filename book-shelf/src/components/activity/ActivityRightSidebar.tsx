@@ -6,7 +6,7 @@ import YourWeekCard from "./YourWeekCard";
 
 export default function ActivityRightSidebar() {
   return (
-    <aside className="w-80 shrink-0 p-4 space-y-5 hidden xl:block bg-subtle/30 border-l border-line">
+    <aside className="min-h-full w-80 shrink-0 p-4 space-y-5 hidden self-stretch xl:block bg-transparent">
       <PeopleToFollowCard />
       <YourWeekCard />
     </aside>

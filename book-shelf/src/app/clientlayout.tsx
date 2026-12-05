@@ -27,20 +27,20 @@ export default function ClientLayout({
   return (
     <AuthProvider>
       <div
-        className="relative isolate flex min-h-dvh flex-col overflow-x-clip bg-canvas font-sans text-ink antialiased transition-colors duration-200"
+        className="relative isolate flex min-h-dvh min-w-0 flex-col overflow-x-clip border-r border-shell-border bg-canvas font-sans text-ink antialiased transition-colors duration-200"
       >
         <SunsetScrollEffect />
         {!isAuthPage && <Navbar />}
 
-        <div className="relative z-10 mx-auto flex w-full max-w-8xl flex-1">
+        <div className="relative z-10 mx-auto flex min-h-0 w-full min-w-0 max-w-8xl flex-1 xl:min-h-[calc(100dvh-65px)]">
           {!isAuthPage && <Sidebar />}
 
-          <main className="min-w-0 flex-1 border-l border-line pb-24 lg:pb-0">
+          <main className="min-w-0 flex-1 border-l border-shell-border pb-24 lg:pb-0">
             {isAuthPage ? children : <ProtectedRoute>{children}</ProtectedRoute>}
           </main>
 
           {!isAuthPage && (
-            <div className="transition-colors">
+            <div className="hidden min-h-full min-w-0 self-stretch border-l border-shell-border bg-transparent transition-colors xl:block">
               <RightSidebar />
             </div>
           )}

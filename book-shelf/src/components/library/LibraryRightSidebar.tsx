@@ -93,7 +93,7 @@ export default function LibraryRightSidebar() {
   };
 
   return (
-    <aside className="w-80 shrink-0 p-4 space-y-5 hidden xl:block bg-subtle/30 border-l border-line">
+    <aside className="min-h-full w-80 shrink-0 p-4 space-y-5 hidden self-stretch xl:block bg-transparent">
       {/* 1. Currently Reading Section */}
       {loadingCurrent ? (
         <div className="bg-surface border border-line rounded-3xl p-5 h-36 animate-pulse" />

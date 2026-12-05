@@ -36,7 +36,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${lora.variable} ${jakarta.variable}`}
+      className={`${lora.variable} ${jakarta.variable} min-h-dvh`}
     >
       <head>
        <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -46,7 +46,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-full flex flex-col font-sans">
+      <body className="flex min-h-dvh flex-col font-sans">
         <ThemeProvider>
           <ToastProvider>
             <ClientLayout>{children}</ClientLayout>

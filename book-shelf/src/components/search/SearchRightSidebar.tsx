@@ -24,7 +24,7 @@ export default function SearchRightSidebar() {
   }, []);
 
   return (
-    <aside className="hidden w-80 shrink-0 space-y-5 border-l border-line bg-canvas p-4 xl:sticky xl:top-24 xl:block xl:self-start">
+    <aside className="hidden min-h-full w-80 shrink-0 space-y-5 bg-transparent p-4 xl:sticky xl:top-24 xl:block xl:self-stretch">
       {/* Trending section temporarily disabled - uncomment to restore
       {trendingItems.length > 0 && (
         <div className="bg-surface dark:bg-surface border border-line dark:border-line rounded-3xl p-5">
