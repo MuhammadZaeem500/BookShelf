@@ -20,6 +20,7 @@ services:
     container_name: bookshelf-backend
     restart: unless-stopped
     env_file:
+      - ./.env
       - ./bookshelf-backend/.env
     environment:
       - PORT=3000
@@ -50,7 +51,7 @@ services:
     container_name: bookshelf-frontend
     restart: unless-stopped
     env_file:
-      - ./book-shelf/.env.local
+      - ./.env
     environment:
       - PORT=3001
       - NODE_ENV=production

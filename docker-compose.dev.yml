@@ -21,6 +21,7 @@ services:
     container_name: bookshelf-backend-dev
     restart: unless-stopped
     env_file:
+      - ./.env
       - ./bookshelf-backend/.env
     environment:
       - PORT=3000
@@ -57,7 +58,7 @@ services:
     container_name: bookshelf-frontend-dev
     restart: unless-stopped
     env_file:
-      - ./book-shelf/.env.local
+      - ./.env
     environment:
       - PORT=3001
       - NODE_ENV=development
@@ -75,7 +76,7 @@ services:
         condition: service_healthy
     networks:
       - bookshelf-net-dev
-    command: npm run dev -- -p 3001
+    command: npm run dev -- -p 3001 -H 0.0.0.0
 
 networks:
   bookshelf-net-dev:
