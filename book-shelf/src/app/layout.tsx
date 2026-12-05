@@ -23,7 +23,11 @@ export const metadata: Metadata = {
   title: "Book Shelf",
   description: "Track, review, and discover books with Book Shelf.",
   icons: {
-    icon: "/vercel.svg",
+    icon: [
+      { url: "/icon.png", type: "image/png", sizes: "512x512" },
+      { url: "/icon.png", type: "image/png", sizes: "32x32" },
+    ],
+    apple: [{ url: "/apple-icon.png", type: "image/png", sizes: "512x512" }],
   },
 };
 
@@ -52,8 +56,8 @@ export default function RootLayout({
             <ClientLayout>{children}</ClientLayout>
           </ToastProvider>
         </ThemeProvider>
-        <Analytics />
-        <SpeedInsights />
+        {process.env.NEXT_PUBLIC_VERCEL_ENV ? <Analytics /> : null}
+        {process.env.NEXT_PUBLIC_VERCEL_ENV ? <SpeedInsights /> : null}
       </body>
     </html>
   );

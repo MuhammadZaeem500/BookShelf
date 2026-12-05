@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { useAuth } from "@/src/app/context/AuthContext";
 import { fetchApi } from "@/src/app/lib/api";
 
 type FollowUser = {
@@ -16,6 +17,7 @@ const AVATAR_COLORS = ["var(--avatar-1)", "var(--avatar-2)", "var(--avatar-3)", 
 const STORAGE_KEY = "bookshelf_following_map";
 
 export default function PeopleToFollowCard() {
+  const { token } = useAuth();
   const [people, setPeople] = useState<FollowUser[]>([]);
   const [loading, setLoading] = useState(true);
   
@@ -33,6 +35,7 @@ export default function PeopleToFollowCard() {
   });
 
   useEffect(() => {
+    if (!token) return;
     async function loadSuggestions() {
       try {
         setLoading(true);

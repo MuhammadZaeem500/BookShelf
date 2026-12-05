@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Settings } from "lucide-react";
 import { useAuth } from "@/src/app/context/AuthContext";
 import { isNavActive, navItems } from "@/src/components/layout/navItems";
 
@@ -130,6 +131,26 @@ export default function Sidebar() {
                 </Link>
               );
             })}
+            <Link
+              href="/settings"
+              aria-label="Settings"
+              aria-current={pathname === "/settings" ? "page" : undefined}
+              className={`hidden min-h-11 items-center gap-3.5 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors lg:flex ${
+                pathname === "/settings"
+                  ? "bg-accent/10 text-accent liquid-glass-active"
+                  : "bg-transparent text-ink-soft hover:bg-current/5 hover:text-ink"
+              }`}
+            >
+              <Settings
+                className={`h-5 w-5 ${
+                  pathname === "/settings" ? "text-accent" : "text-muted"
+                }`}
+              />
+              <span className="whitespace-nowrap">Settings</span>
+              {pathname === "/settings" && (
+                <span className="ml-auto h-1.5 w-1.5 rounded-full bg-accent" />
+              )}
+            </Link>
           </nav>
         </div>
 

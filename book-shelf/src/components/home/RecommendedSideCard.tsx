@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useAuth } from "@/src/app/context/AuthContext";
 import Link from "next/link";
 import { Check, Loader2, Plus, Sparkles } from "lucide-react";
 import { fetchApi } from "@/src/app/lib/api";
@@ -17,6 +18,7 @@ const SIDEBAR_LIMIT = 5;
 // A short "Recommended for You" list for the right sidebar. The full list,
 // with more books, is on the /recommended page ("See all").
 export default function RecommendedSideCard() {
+  const { token } = useAuth();
   const toast = useToast();
   const [books, setBooks] = useState<RecommendedBook[]>([]);
   const [loading, setLoading] = useState(true);
@@ -40,6 +42,7 @@ export default function RecommendedSideCard() {
   }, []);
 
   useEffect(() => {
+    if (!token) return;
     load(true);
     // A book was added or removed somewhere else: the picks change with it
     const refresh = () => load(false);

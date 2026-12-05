@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useAuth } from "@/src/app/context/AuthContext";
 import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import { fetchApi } from "@/src/app/lib/api";
@@ -12,6 +13,7 @@ const PAGE_LIMIT = 30;
 // The full "Recommended for You" list. The homepage only previews a few and
 // links here with "See all".
 export default function RecommendedPage() {
+  const { token } = useAuth();
   const [books, setBooks] = useState<RecommendedBook[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [loadFailed, setLoadFailed] = useState<boolean>(false);
@@ -33,12 +35,13 @@ export default function RecommendedPage() {
   }, []);
 
   useEffect(() => {
+    if (!token) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     loadBooks();
   }, [loadBooks]);
 
   return (
-    <div className="w-full max-w-4xl mx-auto p-4 sm:p-6 space-y-6 text-ink dark:text-ink dark:bg-canvas">
+    <div className="w-full max-w-4xl mx-auto bg-transparent p-4 sm:p-6 space-y-6 text-ink dark:text-ink">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="space-y-1">
           <h1 className="font-serif text-3xl sm:text-4xl font-bold text-ink dark:text-ink">
@@ -62,7 +65,7 @@ export default function RecommendedPage() {
           <p className="text-xs text-muted">Finding books for you...</p>
         </div>
       ) : loadFailed ? (
-        <div className="p-10 text-center space-y-3 bg-surface border border-line rounded-3xl">
+        <div className="liquid-glass bg-transparent p-10 text-center space-y-3 border border-line rounded-3xl">
           <p className="text-sm text-danger">
             Couldn&apos;t load your recommendations.
           </p>
@@ -75,7 +78,7 @@ export default function RecommendedPage() {
           </button>
         </div>
       ) : books.length === 0 ? (
-        <div className="p-12 text-center bg-surface border border-line rounded-3xl space-y-2">
+        <div className="liquid-glass bg-transparent p-12 text-center border border-line rounded-3xl space-y-2">
           <h3 className="font-serif font-bold text-lg text-ink">
             No new recommendations right now
           </h3>

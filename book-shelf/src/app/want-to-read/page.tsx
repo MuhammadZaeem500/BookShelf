@@ -47,7 +47,7 @@ export default function WantToReadPage() {
     setBooks((prev) => prev.filter((book) => book.id !== bookId));
 
   return (
-    <div className="w-full max-w-4xl mx-auto p-4 sm:p-6 space-y-6 text-ink dark:text-ink dark:bg-canvas">
+    <div className="w-full max-w-4xl mx-auto bg-transparent p-4 sm:p-6 space-y-6 text-ink dark:text-ink">
       <div className="space-y-1">
         <div className="flex items-center gap-2.5">
           <Bookmark className="w-6 h-6 text-accent" />
@@ -68,11 +68,11 @@ export default function WantToReadPage() {
           <p className="text-xs text-muted">Loading your list...</p>
         </div>
       ) : loadFailed ? (
-        <div className="p-10 text-center text-sm text-danger bg-surface border border-line rounded-3xl">
+        <div className="liquid-glass bg-transparent p-10 text-center text-sm text-danger border border-line rounded-3xl">
           Couldn&apos;t load your Want to Read list. Please try again.
         </div>
       ) : books.length === 0 ? (
-        <div className="p-12 text-center bg-surface border border-line rounded-3xl space-y-2">
+        <div className="liquid-glass bg-transparent p-12 text-center border border-line rounded-3xl space-y-2">
           <h3 className="font-serif font-bold text-lg text-ink">
             Your list is empty
           </h3>

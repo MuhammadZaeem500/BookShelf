@@ -9,6 +9,7 @@ import {
 import { fetchApi } from "@/src/app/lib/api";
 import { NotificationDropdownProps, NotificationItem } from "@/src/types";
 import { useToast } from "@/src/components/ui/Toast";
+import { useAuth } from "@/src/app/context/AuthContext";
 
 type NotificationPage = {
   items: NotificationItem[];
@@ -21,6 +22,7 @@ export default function NotificationDropdown({
 }: NotificationDropdownProps) {
   const router = useRouter();
   const toast = useToast();
+  const { token } = useAuth();
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [unreadOnly, setUnreadOnly] = useState(false);
@@ -47,14 +49,15 @@ export default function NotificationDropdown({
   }, [nextOffset, onUnreadCountChange, unreadOnly]);
 
   useEffect(() => {
+    if (!token) return;
     void load();
     const timer = window.setInterval(() => { void load(); }, 30_000);
     return () => window.clearInterval(timer);
-  }, [load]);
+  }, [load, token]);
 
   useEffect(() => {
-    if (isOpen) void load();
-  }, [isOpen, load]);
+    if (isOpen && token) void load();
+  }, [isOpen, load, token]);
 
   const markRead = async (id: string) => {
     const previous = notifications;

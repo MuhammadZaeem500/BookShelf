@@ -127,18 +127,18 @@ export default function ActivityPage() {
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto p-4 sm:p-6 space-y-6 text-ink dark:text-ink dark:bg-canvas">
+    <div className="w-full max-w-4xl mx-auto bg-transparent p-4 sm:p-6 space-y-6 text-ink dark:text-ink">
       <h1 className="font-serif text-3xl sm:text-4xl font-bold text-ink">
         Activity
       </h1>
 
       {/* Tab Controls */}
-      <div className="p-1 bg-subtle/60 dark:bg-subtle/60 border border-line dark:border-line rounded-2xl flex items-center">
+      <div className="liquid-glass bg-transparent p-1 border border-line dark:border-line rounded-2xl flex items-center">
         <button
           onClick={() => setActiveTab("my")}
           className={`flex-1 py-2.5 text-xs sm:text-sm font-semibold rounded-xl transition-all ${
             activeTab === "my"
-              ? "bg-surface dark:bg-surface text-ink dark:text-ink shadow-xs"
+              ? "liquid-glass bg-transparent text-ink dark:text-ink shadow-xs"
               : "text-ink-soft dark:text-muted hover:text-ink dark:hover:text-ink"
           }`}
         >
@@ -148,7 +148,7 @@ export default function ActivityPage() {
           onClick={() => setActiveTab("friends")}
           className={`flex-1 py-2.5 text-xs sm:text-sm font-semibold rounded-xl transition-all ${
             activeTab === "friends"
-              ? "bg-surface dark:bg-surface text-ink dark:text-ink shadow-xs"
+              ? "liquid-glass bg-transparent text-ink dark:text-ink shadow-xs"
               : "text-ink-soft dark:text-muted hover:text-ink dark:hover:text-ink"
           }`}
         >
@@ -157,7 +157,7 @@ export default function ActivityPage() {
       </div>
 
       {/* Activity List Container */}
-      <div className="bg-surface dark:bg-surface border border-line dark:border-line rounded-3xl overflow-hidden divide-y divide-line dark:divide-line shadow-sm min-h-50">
+      <div className="liquid-glass bg-transparent border border-line dark:border-line rounded-3xl overflow-hidden divide-y divide-line dark:divide-line shadow-sm min-h-50">
         {loading ? (
           <div className="p-12 text-center text-sm text-muted">
             Loading activities...

@@ -11,7 +11,7 @@ export default function SettingsRow({
 }: SettingsRowProps) {
   return (
     <div
-      className={`flex items-center justify-between gap-4 py-1.5 ${
+      className={`flex flex-col items-stretch justify-between gap-2 py-1.5 sm:flex-row sm:items-center sm:gap-4 ${
         !isLast ? "pb-4 border-b border-line" : ""
       }`}
     >
@@ -25,7 +25,7 @@ export default function SettingsRow({
           </p>
         )}
       </div>
-      <div className="shrink-0 flex items-center justify-end">{children}</div>
+      <div className="flex w-full shrink-0 items-center justify-start sm:w-auto sm:justify-end">{children}</div>
     </div>
   );
 }

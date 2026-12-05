@@ -54,14 +54,14 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-shell-border pt-[env(safe-area-inset-top)] transition-colors">
+    <header className="sticky top-0 z-50 w-full min-w-0 overflow-x-hidden border-b border-shell-border pt-[env(safe-area-inset-top)] transition-colors">
       {/* The frosted background is its own layer: a backdrop-filter on the
           header itself would trap the fixed modals and panels inside it. */}
       <div
         aria-hidden="true"
         className="liquid-glass-bar absolute inset-0 -z-10 bg-canvas/90 backdrop-blur-md"
       />
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-2 px-2 py-2.5 sm:px-4 md:px-8">
+      <div className="mx-auto flex min-w-0 max-w-7xl flex-wrap items-center gap-x-2 gap-y-2 px-2 py-2.5 sm:gap-x-3 sm:px-4 md:px-8">
         {/* Brand */}
         <div className="order-1 flex shrink-0 items-center">
           <Link
@@ -85,7 +85,7 @@ export default function Navbar() {
         </div>
 
         {/* Actions: one row for every screen size */}
-        <div className="liquid-glass order-2 ml-auto flex shrink-0 items-center gap-0.5 rounded-full border border-line px-1.5 py-1 sm:gap-2">
+        <div className="liquid-glass order-2 ml-auto flex max-w-[calc(100vw-2.5rem)] shrink-0 items-center gap-0 rounded-full border border-line px-0.5 py-1 sm:gap-2 sm:px-1.5">
           <button
             type="button"
             onClick={() => setTheme(isDark ? "light" : "dark")}
@@ -97,6 +97,18 @@ export default function Navbar() {
             ) : (
               <Moon className="h-5 w-5" />
             )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsAvatarModalOpen(true)}
+            aria-label="Open account menu"
+            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-accent text-[11px] font-semibold text-on-accent shadow-sm ring-2 ring-line transition-opacity hover:opacity-90 sm:h-9 sm:w-9 sm:text-sm"
+          >
+            {user?.avatarUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={user.avatarUrl} alt="" className="h-full w-full object-cover" />
+            ) : mounted ? initials : "U"}
           </button>
 
           <Link
@@ -131,18 +143,6 @@ export default function Navbar() {
               onUnreadCountChange={handleUnreadCountChange}
             />
           </div>
-
-          <button
-            type="button"
-            onClick={() => setIsAvatarModalOpen(true)}
-            aria-label="Open account menu"
-            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-accent text-[11px] font-semibold text-on-accent shadow-sm ring-2 ring-line transition-opacity hover:opacity-90 sm:h-9 sm:w-9 sm:text-sm"
-          >
-            {user?.avatarUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={user.avatarUrl} alt="" className="h-full w-full object-cover" />
-            ) : mounted ? initials : "U"}
-          </button>
         </div>
       </div>
 

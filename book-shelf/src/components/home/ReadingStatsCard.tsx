@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { fetchApi } from "@/src/app/lib/api";
+import { useAuth } from "@/src/app/context/AuthContext";
 
 interface UserStats {
   booksRead: number;
@@ -16,8 +17,13 @@ export default function ReadingStatsCard() {
     wantToRead: 0,
   });
   const [isLoading, setIsLoading] = useState(true);
+  const { token } = useAuth();
 
   useEffect(() => {
+    if (!token) {
+      setIsLoading(false);
+      return;
+    }
     const loadStats = async () => {
       try {
         const data = await fetchApi<UserStats>("/users/me/stats");
@@ -32,7 +38,7 @@ export default function ReadingStatsCard() {
     };
 
     loadStats();
-  }, []);
+  }, [token]);
 
   return (
     <div className="liquid-glass bg-canvas dark:bg-surface border border-line dark:border-line rounded-3xl p-5 space-y-4 transition-colors">

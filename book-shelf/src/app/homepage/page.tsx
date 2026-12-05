@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useAuth } from "@/src/app/context/AuthContext";
 import Link from "next/link";
 import BooksCard from "@/src/components/home/BooksCard";
 import ContinueReadingCard from "@/src/components/home/ContinueReadingCard";
@@ -42,6 +43,7 @@ const formatTimeAgo = (dateString: string) => {
 };
 
 export default function Home() {
+  const { token } = useAuth();
   const toast = useToast();
   const [currentlyReading, setCurrentlyReading] = useState<CurrentlyReading | null>(null);
   const [popularBooks, setPopularBooks] = useState<PopularBook[]>([]);
@@ -135,6 +137,7 @@ export default function Home() {
   };
 
   useEffect(() => {
+    if (!token) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     loadDashboardData();
 

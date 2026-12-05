@@ -27,7 +27,7 @@ export default function SearchRightSidebar() {
     <aside className="hidden min-h-full w-80 shrink-0 space-y-5 bg-transparent p-4 xl:sticky xl:top-24 xl:block xl:self-stretch">
       {/* Trending section temporarily disabled - uncomment to restore
       {trendingItems.length > 0 && (
-        <div className="bg-surface dark:bg-surface border border-line dark:border-line rounded-3xl p-5">
+        <div className="liquid-glass bg-transparent border border-line dark:border-line rounded-3xl p-5">
           <h3 className="font-serif font-bold text-xl text-ink dark:text-ink mb-3">
             Trending
           </h3>

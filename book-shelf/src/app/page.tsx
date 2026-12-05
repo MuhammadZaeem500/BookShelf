@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useTheme } from "next-themes";
 import {
@@ -50,9 +50,18 @@ const features = [
 
 const genres = ["Literary Fiction", "Sci-Fi", "Mystery", "Philosophy", "Biography", "Romance"];
 const samples = [
-  { title: "The Remains of the Day", author: "Kazuo Ishiguro", tone: "from-[#8C5B3F] to-[#412A25]", tag: "Literary Fiction" },
-  { title: "The Left Hand of Darkness", author: "Ursula K. Le Guin", tone: "from-[#637477] to-[#263D48]", tag: "Science Fiction" },
-  { title: "The Name of the Rose", author: "Umberto Eco", tone: "from-[#B28347] to-[#583D2B]", tag: "Mystery" },
+  { title: "The Remains of the Day", author: "Kazuo Ishiguro", tone: "from-[#8C5B3F] to-[#412A25]", genre: "Literary Fiction", rating: "4.6", status: "Want to Read" },
+  { title: "The Waves", author: "Virginia Woolf", tone: "from-[#A67859] to-[#49352D]", genre: "Literary Fiction", rating: "4.4", status: "Favorite" },
+  { title: "The Left Hand of Darkness", author: "Ursula K. Le Guin", tone: "from-[#637477] to-[#263D48]", genre: "Sci-Fi", rating: "4.7", status: "Currently Reading" },
+  { title: "Solaris", author: "Stanisław Lem", tone: "from-[#617F91] to-[#1D3040]", genre: "Sci-Fi", rating: "4.3", status: "Want to Read" },
+  { title: "The Name of the Rose", author: "Umberto Eco", tone: "from-[#B28347] to-[#583D2B]", genre: "Mystery", rating: "4.5", status: "Finished" },
+  { title: "The Thursday Murder Club", author: "Richard Osman", tone: "from-[#9A6B54] to-[#49302A]", genre: "Mystery", rating: "4.2", status: "Want to Read" },
+  { title: "The Republic", author: "Plato", tone: "from-[#B39A6C] to-[#554936]", genre: "Philosophy", rating: "4.1", status: "Currently Reading" },
+  { title: "Meditations", author: "Marcus Aurelius", tone: "from-[#8D806B] to-[#37342F]", genre: "Philosophy", rating: "4.6", status: "Favorite" },
+  { title: "The Story of Art", author: "E. H. Gombrich", tone: "from-[#B77A54] to-[#55382E]", genre: "Biography", rating: "4.5", status: "Finished" },
+  { title: "Long Walk to Freedom", author: "Nelson Mandela", tone: "from-[#6F876D] to-[#293F36]", genre: "Biography", rating: "4.8", status: "Favorite" },
+  { title: "Persuasion", author: "Jane Austen", tone: "from-[#B8797D] to-[#58363F]", genre: "Romance", rating: "4.7", status: "Finished" },
+  { title: "The Time Traveler's Wife", author: "Audrey Niffenegger", tone: "from-[#927B91] to-[#3E344B]", genre: "Romance", rating: "4.3", status: "Want to Read" },
 ];
 
 function useMounted() {
@@ -80,51 +89,58 @@ function ThemeToggle() {
 }
 
 function LandingPage() {
+  const [selectedGenre, setSelectedGenre] = useState("Literary Fiction");
+  const visibleSamples = samples.filter((book) => book.genre === selectedGenre);
+
+  const scrollToFeatures = () => {
+    document.getElementById("features")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   return (
-    <div className="min-h-dvh overflow-x-clip text-ink">
+    <div className="w-full max-w-full min-h-dvh overflow-x-clip text-ink">
       <header className="sticky top-0 z-40 border-b border-shell-border bg-surface/75 backdrop-blur-xl">
-        <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-          <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="BookShelf home">
+        <div className="mx-auto flex min-h-16 w-full max-w-7xl flex-wrap items-center justify-between gap-2 px-3 sm:flex-nowrap sm:gap-3 sm:px-6 lg:px-8">
+          <Link href="/" className="flex min-w-0 shrink-0 items-center gap-2.5" aria-label="BookShelf home">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-on-accent">
               <BookMarked className="h-5 w-5" />
             </span>
-            <span className="font-serif text-xl font-semibold tracking-tight">BookShelf</span>
+            <span className="hidden font-serif text-xl font-semibold tracking-tight sm:inline">BookShelf</span>
           </Link>
           <nav aria-label="Landing page" className="hidden items-center gap-7 text-sm font-medium text-ink-soft md:flex">
             <a href="#features" className="hover:text-ink">Features</a>
             <a href="#benefits" className="hover:text-ink">Benefits</a>
             <a href="#how-it-works" className="hover:text-ink">How It Works</a>
           </nav>
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <div className="flex min-w-0 max-w-full shrink-0 items-center gap-1 sm:gap-2">
             <ThemeToggle />
-            <Link href="/auth/sign-in" className="btn btn-secondary min-h-10 rounded-full px-3.5 sm:px-5">Sign In</Link>
-            <Link href="/auth/sign-up" className="btn btn-primary min-h-10 rounded-full px-3.5 sm:px-5">Get Started</Link>
+            <Link href="/auth/sign-in" className="btn btn-secondary min-h-11 max-w-full rounded-full px-2 py-2 text-xs sm:px-5 sm:py-2.5 sm:text-sm">Sign In</Link>
+            <Link href="/auth/sign-up" className="btn btn-primary min-h-11 max-w-full rounded-full px-2 py-2 text-xs sm:px-5 sm:py-2.5 sm:text-sm">Get Started</Link>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+      <main className="mx-auto w-full max-w-7xl overflow-x-clip px-3 sm:px-6 lg:px-8">
         <section className="grid min-h-[calc(100dvh-4rem)] items-center gap-12 py-16 sm:py-20 lg:grid-cols-[1.05fr_.95fr] lg:gap-16 lg:py-24">
           <div className="mx-auto max-w-2xl text-center lg:mx-0 lg:text-left">
-            <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-line bg-surface/60 px-4 py-2 text-xs font-semibold text-accent">
+            <span className="mb-6 inline-flex max-w-full whitespace-normal items-center justify-center gap-2 rounded-full border border-line bg-surface/60 px-3.5 py-1.5 text-center text-xs font-semibold leading-snug text-accent sm:px-4 sm:py-2 sm:text-sm">
               <Sparkles className="h-4 w-4" /> Your reading life, beautifully gathered
             </span>
-            <h1 className="font-serif text-4xl font-semibold leading-[1.08] tracking-[-0.035em] sm:text-5xl lg:text-6xl">
+            <h1 className="font-serif text-3xl font-semibold leading-[1.1] tracking-[-0.035em] sm:text-5xl lg:text-6xl">
               Make every book
               <span className="block text-accent">part of your story.</span>
             </h1>
-            <p className="mx-auto mt-6 max-w-xl text-base leading-7 text-ink-soft sm:text-lg lg:mx-0">
+            <p className="mx-auto mt-6 max-w-xl px-1 text-sm leading-7 text-ink-soft sm:text-lg lg:mx-0">
               Keep track of what you read, discover what to pick up next, and share the books you love with friends.
             </p>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
-              <Link href="/auth/sign-up" className="btn btn-primary min-h-12 rounded-full px-6 text-sm">
+            <div className="mx-auto mt-8 flex w-full max-w-md flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center lg:mx-0 lg:justify-start">
+              <Link href="/auth/sign-up" className="btn btn-primary min-h-12 w-full rounded-full px-6 text-sm sm:w-auto">
                 Start Your Bookshelf <ArrowRight className="h-4 w-4" />
               </Link>
-              <a href="#features" className="btn btn-secondary min-h-12 rounded-full px-6 text-sm">
+              <a href="#features" onClick={(event) => { event.preventDefault(); scrollToFeatures(); }} className="btn btn-secondary min-h-12 w-full cursor-pointer rounded-full px-6 text-center text-sm sm:w-auto">
                 Explore Features
               </a>
             </div>
-            <div className="mt-8 flex items-center justify-center gap-2 text-xs text-ink-soft lg:justify-start">
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-2 text-center text-xs text-ink-soft lg:justify-start">
               <span className="flex -space-x-2">
                 {["R", "M", "A"].map((letter, i) => (
                   <span key={letter} className={`flex h-7 w-7 items-center justify-center rounded-full border-2 border-canvas text-[10px] font-semibold text-white`} style={{ backgroundColor: `var(--avatar-${i + 1})` }}>{letter}</span>
@@ -136,24 +152,24 @@ function LandingPage() {
 
           <div className="relative mx-auto w-full max-w-lg">
             <div aria-hidden="true" className="absolute -inset-8 rounded-[3rem] bg-accent/10 blur-3xl" />
-            <div className="liquid-glass relative rounded-[2rem] border border-line bg-surface p-5 shadow-xl sm:p-7">
-              <div className="flex items-center justify-between gap-3">
-                <div>
+            <div className="liquid-glass relative w-full max-w-full min-w-0 overflow-hidden rounded-[2rem] border border-line bg-surface p-4 shadow-xl sm:p-6">
+              <div className="flex min-w-0 items-center justify-between gap-3">
+                <div className="min-w-0 flex-1">
                   <p className="text-xs font-semibold uppercase tracking-[0.16em] text-ink-soft">Your reading desk</p>
-                  <h2 className="mt-1 font-serif text-xl font-semibold">A little progress, every day</h2>
+                  <h2 className="mt-1 break-words font-serif text-xl font-semibold">A little progress, every day</h2>
                 </div>
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-accent/10 text-accent"><BookOpen className="h-5 w-5" /></span>
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent"><BookOpen className="h-5 w-5" /></span>
               </div>
-              <div className="mt-6 flex gap-4 rounded-2xl border border-line bg-surface/70 p-4">
-                <div className="flex h-28 w-[4.5rem] shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-[#B7794D] via-[#714331] to-[#34251F] p-2 text-center text-[10px] font-semibold uppercase leading-4 tracking-widest text-[#FFF5E7] shadow-md">
+              <div className="mt-6 flex min-w-0 gap-3 rounded-2xl border border-line bg-surface/70 p-3 sm:gap-4 sm:p-4">
+                <div className="flex h-24 w-16 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-[#B7794D] via-[#714331] to-[#34251F] p-2 text-center text-[10px] font-semibold uppercase leading-4 tracking-widest text-[#FFF5E7] shadow-md sm:h-28 sm:w-20">
                   The<br />Book of<br />Days
                 </div>
                 <div className="min-w-0 flex-1 py-1">
                   <p className="text-xs font-semibold text-accent">CURRENTLY READING</p>
                   <h3 className="mt-1 font-serif text-lg font-semibold">The Book of Days</h3>
                   <p className="text-sm text-ink-soft">M. L. Rowan</p>
-                  <div className="mt-4 flex items-center justify-between text-xs text-ink-soft">
-                    <span>Page 184 of 320</span><span className="font-semibold text-ink">58%</span>
+                  <div className="mt-4 flex min-w-0 flex-wrap items-center justify-between gap-2 text-xs text-ink-soft">
+                    <span className="min-w-0">Page 184 of 320</span><span className="shrink-0 font-semibold text-ink">58%</span>
                   </div>
                   <div className="mt-2 h-2 overflow-hidden rounded-full bg-subtle">
                     <div className="h-full w-[58%] rounded-full bg-accent" />
@@ -165,22 +181,22 @@ function LandingPage() {
                   <p className="text-xs text-ink-soft">Your 2026 reading goal</p>
                   <p className="mt-1 font-serif text-lg font-semibold">12 of 20 books</p>
                 </div>
-                <div className="flex items-center gap-1" aria-label="Rated 4 out of 5 stars">
+                <div role="img" className="flex items-center gap-1" aria-label="Rated 4 out of 5 stars">
                   {[1, 2, 3, 4, 5].map((n) => <Star key={n} className={`h-4 w-4 ${n < 5 ? "fill-star text-star" : "text-muted"}`} />)}
                 </div>
               </div>
               <div className="mt-4 flex items-center gap-2 text-xs text-ink-soft">
                 <Check className="h-4 w-4 text-accent-sage" /> One home for your shelves, notes, and reading friends.
               </div>
-              <div className="mt-4 flex items-center gap-3 rounded-2xl border border-line bg-surface/60 p-3">
+              <div className="mt-4 flex min-w-0 items-center gap-3 rounded-2xl border border-line bg-surface/60 p-3">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-sage/15 text-xs font-semibold text-accent-sage">AM</span>
                 <p className="min-w-0 flex-1 truncate text-xs text-ink-soft"><strong className="text-ink">Avery</strong> finished <em className="font-serif text-ink">Beloved</em> and left a review</p>
                 <Heart className="h-4 w-4 shrink-0 text-accent" />
               </div>
             </div>
-            <a href="#features" className="mx-auto mt-7 flex w-fit items-center gap-2 text-xs font-semibold text-ink-soft hover:text-ink">
+            <button type="button" onClick={scrollToFeatures} className="mx-auto mt-7 flex w-fit cursor-pointer items-center gap-2 text-xs font-semibold text-ink-soft transition-colors hover:text-accent">
               See what you can do <ArrowDown className="h-4 w-4" />
-            </a>
+            </button>
           </div>
         </section>
 
@@ -252,23 +268,47 @@ function LandingPage() {
             <p className="max-w-md text-sm leading-6 text-ink-soft">Browse by mood, genre, or the author you can never read just once.</p>
           </div>
           <div className="mt-6 flex flex-wrap gap-2">
-            {genres.map((genre, i) => <span key={genre} className={`rounded-full border px-4 py-2 text-xs font-semibold ${i === 0 ? "border-accent/30 bg-accent/10 text-accent" : "border-line bg-surface/60 text-ink-soft"}`}>{genre}</span>)}
+            {genres.map((genre) => (
+              <button
+                key={genre}
+                type="button"
+                onClick={() => setSelectedGenre(genre)}
+                aria-pressed={selectedGenre === genre}
+                className={`cursor-pointer rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
+                  selectedGenre === genre
+                    ? "border-accent/30 bg-accent/10 text-accent"
+                    : "border-line bg-surface/60 text-ink-soft hover:border-accent/40 hover:text-accent"
+                }`}
+              >
+                {genre}
+              </button>
+            ))}
           </div>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {samples.map((book) => (
-              <article key={book.title} className="liquid-glass flex min-w-0 items-center gap-4 rounded-2xl border border-line bg-surface p-4">
+            {visibleSamples.map((book) => (
+              <Link
+                key={book.title}
+                href={`/search?genre=${encodeURIComponent(book.genre)}`}
+                className="liquid-glass group flex min-w-0 items-center gap-4 rounded-2xl border border-line bg-surface p-4 transition-transform hover:-translate-y-0.5"
+              >
                 <div className={`flex h-28 w-[4.5rem] shrink-0 items-end rounded-lg bg-linear-to-br ${book.tone} p-2 text-[9px] font-bold uppercase leading-3 tracking-widest text-white shadow-md`}>
                   <span>{book.title}</span>
                 </div>
                 <div className="min-w-0">
-                  <span className="rounded-full bg-accent/10 px-2.5 py-1 text-[10px] font-semibold text-accent">{book.tag}</span>
-                  <h3 className="mt-3 line-clamp-2 font-serif text-lg font-semibold">{book.title}</h3>
+                  <span className="rounded-full bg-accent/10 px-2.5 py-1 text-[10px] font-semibold text-accent">{book.genre}</span>
+                  <h3 className="mt-3 line-clamp-2 font-serif text-lg font-semibold group-hover:text-accent">{book.title}</h3>
                   <p className="mt-1 text-sm text-ink-soft">{book.author}</p>
-                  <div className="mt-2 flex items-center gap-1 text-star"><Star className="h-3.5 w-3.5 fill-star" /><span className="text-xs font-semibold text-ink-soft">Reader favorite</span></div>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <span className="flex items-center gap-1 text-star"><Star className="h-3.5 w-3.5 fill-star" /><span className="text-xs font-semibold text-ink-soft">{book.rating}</span></span>
+                    <span className="rounded-full bg-subtle px-2 py-1 text-[10px] font-semibold text-ink-soft">{book.status}</span>
+                  </div>
                 </div>
-              </article>
+              </Link>
             ))}
           </div>
+          <Link href={`/search?genre=${encodeURIComponent(selectedGenre)}`} className="mx-auto mt-6 flex w-fit items-center gap-2 text-sm font-semibold text-accent hover:underline">
+            Explore more in {selectedGenre} <ArrowRight className="h-4 w-4" />
+          </Link>
         </section>
 
         <section className="py-16 sm:py-20">
@@ -285,7 +325,7 @@ function LandingPage() {
       </main>
 
       <footer className="border-t border-shell-border">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-7 text-sm text-ink-soft sm:flex-row sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-7 text-sm text-ink-soft sm:flex-row sm:px-6 lg:px-8">
           <Link href="/" className="flex items-center gap-2 font-serif font-semibold text-ink"><BookMarked className="h-4 w-4 text-accent" /> BookShelf</Link>
           <nav aria-label="Footer" className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
             <Link href="/auth/sign-in" className="hover:text-ink">Sign In</Link>

@@ -53,7 +53,13 @@ export default function SettingsPage() {
 
       setPrivacy(privacyData);
       setNotifications(notifData);
-      setDefaultStatus(readingData.defaultStatus);
+      const statusAliases: Record<string, string> = {
+        "Currently Reading": "READING",
+        CURRENTLY_READING: "READING",
+        "Want to Read": "WANT_TO_READ",
+        "Finished": "READ",
+      };
+      setDefaultStatus(statusAliases[readingData.defaultStatus] ?? readingData.defaultStatus);
       setSelectedGenres(readingData.preferredGenres);
       setAnnualGoal(readingData.annualGoal.toString());
     } catch (err) {
@@ -78,7 +84,7 @@ export default function SettingsPage() {
     emailNotifications: false,
   });
 
-  const [defaultStatus, setDefaultStatus] = useState("Currently Reading");
+  const [defaultStatus, setDefaultStatus] = useState("READING");
   const [selectedGenres, setSelectedGenres] = useState([
     "Literary Fiction",
     "Sci-Fi",
@@ -100,6 +106,7 @@ export default function SettingsPage() {
 
   // Handle Privacy Settings Update
   const handlePrivacyChange = async (key: string, value: any) => {
+    const previous = privacy;
     const updated = { ...privacy, [key]: value };
     setPrivacy(updated);
     
@@ -107,6 +114,7 @@ export default function SettingsPage() {
       await settingsService.updatePrivacySettings({ [key]: value });
       toast.success("Privacy settings updated");
     } catch (err: any) {
+      setPrivacy(previous);
       toast.error("Couldn't update privacy settings", {
         description: err?.message,
       });
@@ -115,6 +123,7 @@ export default function SettingsPage() {
 
   // Handle Notification Settings Update
   const handleNotificationChange = async (key: string, value: any) => {
+    const previous = notifications;
     const updated = { ...notifications, [key]: value };
     setNotifications(updated);
     
@@ -122,6 +131,7 @@ export default function SettingsPage() {
       await settingsService.updateNotificationSettings({ [key]: value });
       toast.success("Notification settings updated");
     } catch (err: any) {
+      setNotifications(previous);
       toast.error("Couldn't update notification settings", {
         description: err?.message,
       });
@@ -130,12 +140,14 @@ export default function SettingsPage() {
 
   // Handle Reading Preferences Update
   const handleReadingStatusChange = async (value: string) => {
+    const previous = defaultStatus;
     setDefaultStatus(value);
     
     try {
       await settingsService.updateReadingPreferences({ defaultStatus: value });
       toast.success("Default reading status updated");
     } catch (err: any) {
+      setDefaultStatus(previous);
       toast.error("Couldn't update the reading status", {
         description: err?.message,
       });
@@ -154,6 +166,7 @@ export default function SettingsPage() {
   };
 
   const handleSaveGenres = async () => {
+    const previous = selectedGenres;
     setSelectedGenres(tempGenres);
     setIsGenreModalOpen(false);
     
@@ -163,6 +176,7 @@ export default function SettingsPage() {
       });
       toast.success("Preferred genres updated");
     } catch (err: any) {
+      setSelectedGenres(previous);
       toast.error("Couldn't update your genres", {
         description: err?.message,
       });
@@ -170,6 +184,7 @@ export default function SettingsPage() {
   };
 
   const handleAnnualGoalChange = async (value: string) => {
+    const previous = annualGoal;
     setAnnualGoal(value);
     
     try {
@@ -178,6 +193,7 @@ export default function SettingsPage() {
       });
       toast.success("Annual goal updated");
     } catch (err: any) {
+      setAnnualGoal(previous);
       toast.error("Couldn't update your annual goal", {
         description: err?.message,
       });
@@ -230,13 +246,13 @@ export default function SettingsPage() {
   ];
 
   return (
-    <div className="w-full bg-surface dark:bg-canvas p-4 sm:p-6 lg:p-8 text-ink dark:text-ink transition-colors">
+    <div className="w-full bg-transparent p-4 sm:p-6 lg:p-8 text-ink dark:text-ink transition-colors">
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Header */}
         <div className="flex items-center gap-4">
           <Link
             href="/profile"
-            className="w-10 h-10 rounded-xl bg-subtle dark:bg-subtle flex items-center justify-center text-ink-soft dark:text-muted hover:bg-subtle dark:hover:bg-subtle transition-colors"
+                      className="w-10 h-10 rounded-xl bg-transparent flex items-center justify-center text-ink-soft dark:text-muted hover:bg-subtle transition-colors"
           >
             <ArrowLeft className="w-5 h-5" />
           </Link>
@@ -388,16 +404,16 @@ export default function SettingsPage() {
               <SettingsSection title="APPEARANCE">
                 <SettingsRow title="Theme" isLast>
                   {!mounted ? (
-                    <div className="bg-subtle dark:bg-subtle p-1 rounded-xl flex gap-1 h-8 w-44 animate-pulse" />
+                    <div className="bg-transparent p-1 rounded-xl flex gap-1 h-8 w-44 animate-pulse" />
                   ) : (
-                    <div className="bg-subtle dark:bg-subtle p-1 rounded-xl flex gap-1 border border-line dark:border-line">
+                    <div className="bg-transparent p-1 rounded-xl flex gap-1 border border-line dark:border-line">
                       {(["light", "dark", "system"] as const).map((t) => (
                         <button
                           key={t}
                           onClick={() => setTheme(t)}
                           className={`px-3 py-1.5 rounded-lg text-xs capitalize transition-all cursor-pointer font-medium ${
                             theme === t
-                              ? "bg-surface dark:bg-surface text-ink dark:text-ink shadow-xs liquid-glass-active"
+                              ? "bg-transparent text-ink dark:text-ink shadow-xs liquid-glass-active"
                               : "text-ink-soft dark:text-muted hover:text-ink dark:hover:text-ink"
                           }`}
                         >
@@ -416,7 +432,11 @@ export default function SettingsPage() {
                 <SettingsRow title="Default reading status">
                   <SelectDropdown
                     value={defaultStatus}
-                    options={["Currently Reading", "Want to Read", "Finished"]}
+                    options={[
+                      { value: "READING", label: "Currently Reading" },
+                      { value: "WANT_TO_READ", label: "Want to Read" },
+                      { value: "READ", label: "Read" },
+                    ]}
                     onChange={handleReadingStatusChange}
                   />
                 </SettingsRow>
@@ -437,7 +457,7 @@ export default function SettingsPage() {
                       type="number"
                       value={annualGoal}
                       onChange={(e) => handleAnnualGoalChange(e.target.value)}
-                      className="w-16 px-3 py-1.5 text-center bg-subtle dark:bg-subtle border border-line dark:border-line rounded-xl text-xs focus:outline-none"
+                      className="w-16 px-3 py-1.5 text-center bg-transparent border border-line dark:border-line rounded-xl text-xs focus:outline-none"
                     />
                     <span className="text-xs text-ink-soft dark:text-muted">books</span>
                   </div>
@@ -456,7 +476,7 @@ export default function SettingsPage() {
                   >
                     <button
                       onClick={handleSignOut}
-                      className="px-4 py-2 border border-line dark:border-line bg-surface dark:bg-surface text-xs font-semibold rounded-xl hover:bg-canvas dark:hover:bg-subtle transition-colors cursor-pointer"
+                      className="px-4 py-2 border border-line dark:border-line bg-transparent text-xs font-semibold rounded-xl hover:bg-subtle transition-colors cursor-pointer"
                     >
                       Sign Out
                     </button>
@@ -470,7 +490,7 @@ export default function SettingsPage() {
                   >
                     <button
                       onClick={() => setIsDeleteModalOpen(true)}
-                      className="px-4 py-2 border border-danger/40 bg-surface dark:bg-surface text-danger text-xs font-semibold rounded-xl hover:bg-danger-soft dark:hover:bg-danger-soft transition-colors cursor-pointer"
+                      className="px-4 py-2 border border-danger/40 bg-transparent text-danger text-xs font-semibold rounded-xl hover:bg-danger-soft transition-colors cursor-pointer"
                     >
                       Delete
                     </button>
