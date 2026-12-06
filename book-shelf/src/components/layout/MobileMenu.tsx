@@ -5,10 +5,10 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookMarked, Settings, X } from "lucide-react";
-import { useAuth } from "@/src/app/context/AuthContext";
+import { useAuth } from "@/context/AuthContext";
 // UNUSED: the slide-in menu was replaced by the bottom bar. Safe to delete this
 // file (rm src/components/layout/MobileMenu.tsx).
-import { isNavActive, navItems } from "@/src/components/layout/navItems";
+import { isNavActive, navItems } from "@/components/layout/navItems";
 
 interface MobileMenuProps {
   isOpen: boolean;

@@ -4,8 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Settings } from "lucide-react";
-import { useAuth } from "@/src/app/context/AuthContext";
-import { isNavActive, navItems } from "@/src/components/layout/navItems";
+import { useAuth } from "@/context/AuthContext";
+import { isNavActive, navItems } from "@/components/layout/navItems";
 
 export default function Sidebar() {
   const pathname = usePathname();

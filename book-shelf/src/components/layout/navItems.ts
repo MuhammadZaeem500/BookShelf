@@ -60,6 +60,6 @@ export const navItems: NavItem[] = [
 
 export function isNavActive(pathname: string, href: string) {
   if (href === "/notifications") return pathname === href;
-  if (href === "/home") return pathname === "/home" || pathname === "/homepage";
+  if (href === "/home") return pathname === "/home";
   return pathname.startsWith(href);
 }

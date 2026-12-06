@@ -5,10 +5,10 @@ import Link from "next/link";
 import { Bell, BookMarked, Moon, Settings, Sun } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import ProfileAvatarModal from "@/src/components/profile/ProfileAvatarModal";
-import NotificationDropdown from "@/src/components/layout/NotificationDropdown";
-import BookSearchBox from "@/src/components/search/BookSearchBox";
-import { useAuth } from "@/src/app/context/AuthContext";
+import ProfileAvatarModal from "@/components/profile/ProfileAvatarModal";
+import NotificationDropdown from "@/components/layout/NotificationDropdown";
+import BookSearchBox from "@/components/search/BookSearchBox";
+import { useAuth } from "@/context/AuthContext";
 
 export default function Navbar() {
   const router = useRouter();
@@ -54,7 +54,7 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full min-w-0 overflow-x-hidden border-b border-shell-border pt-[env(safe-area-inset-top)] transition-colors">
+    <header className="sticky top-0 z-50 w-full min-w-0 overflow-x-clip border-b border-shell-border pt-[env(safe-area-inset-top)] transition-colors">
       {/* The frosted background is its own layer: a backdrop-filter on the
           header itself would trap the fixed modals and panels inside it. */}
       <div

@@ -1,11 +1,11 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import HomePageRightSidebar from "@/src/components/home/HomePageSideBar";
-import SearchRightSidebar from "@/src/components/search/SearchRightSidebar";
-import LibraryRightSidebar from "@/src/components/library/LibraryRightSidebar";
-import ActivityRightSidebar from "@/src/components/activity/ActivityRightSidebar";
-import ProfileRightSidebar from "@/src/components/profile/ProfileRightSidebar";
+import HomePageRightSidebar from "@/components/home/HomePageSideBar";
+import SearchRightSidebar from "@/components/search/SearchRightSidebar";
+import LibraryRightSidebar from "@/components/library/LibraryRightSidebar";
+import ActivityRightSidebar from "@/components/activity/ActivityRightSidebar";
+import ProfileRightSidebar from "@/components/profile/ProfileRightSidebar";
 
 export default function RightSidebar() {
   const pathname = usePathname();

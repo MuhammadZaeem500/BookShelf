@@ -6,10 +6,10 @@ import {
   Bell, BookMarked, Check, CheckCircle2, Heart, MessageSquare,
   ShieldAlert, UserPlus, Users, X, Trash2,
 } from "lucide-react";
-import { fetchApi } from "@/src/app/lib/api";
-import { NotificationDropdownProps, NotificationItem } from "@/src/types";
-import { useToast } from "@/src/components/ui/Toast";
-import { useAuth } from "@/src/app/context/AuthContext";
+import { fetchApi } from "@/lib/api";
+import { NotificationDropdownProps, NotificationItem } from "@/types";
+import { useToast } from "@/components/ui/Toast";
+import { useAuth } from "@/context/AuthContext";
 
 type NotificationPage = {
   items: NotificationItem[];
@@ -139,7 +139,7 @@ export default function NotificationDropdown({
     const destination = item.type === "follow" || item.type === "friend"
       ? "/activity"
       : item.type === "security" ? "/settings"
-      : action.includes("shelf") ? "/library" : "/homepage";
+      : action.includes("shelf") ? "/library" : "/home";
     router.push(destination);
   };
 
@@ -169,17 +169,17 @@ export default function NotificationDropdown({
   return <>
     <div className="fixed inset-0 z-40 bg-scrim/20 backdrop-blur-[1px] sm:bg-transparent sm:backdrop-blur-none" onClick={onClose} />
     <section aria-label="Notifications" className="liquid-glass fixed inset-x-4 top-16 z-50 flex max-h-[80dvh] w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96">
-      <header className="flex items-center justify-between gap-2 border-b border-line bg-subtle/50 px-4 py-3">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-subtle/50 px-3 py-3 sm:px-4">
         <div className="flex items-center gap-2"><h2 className="text-sm font-semibold text-ink">Notifications</h2><span className="pill pill-neutral">{unreadCount} unread</span></div>
         <button type="button" onClick={onClose} className="btn btn-ghost h-9 w-9 p-0 sm:hidden" aria-label="Close notifications"><X className="h-4 w-4" /></button>
       </header>
-      <div className="flex items-center justify-between border-b border-line px-3 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-2">
         <div className="flex gap-1">
           {(["All", "Unread"] as const).map((label) => <button key={label} type="button" onClick={() => setUnreadOnly(label === "Unread")} className={`rounded-full px-3 py-1.5 text-xs font-semibold ${unreadOnly === (label === "Unread") ? "bg-accent/10 text-accent" : "text-ink-soft"}`}>{label}</button>)}
         </div>
         <div className="flex items-center gap-2">
-          <button type="button" disabled={!unreadCount} onClick={() => void markAllRead()} className="flex items-center gap-1 whitespace-nowrap text-xs font-medium text-accent disabled:opacity-50"><Check className="h-3.5 w-3.5" />Mark all read</button>
-          {notifications.length > 0 && <button type="button" onClick={() => void clearAll()} className="whitespace-nowrap text-xs font-medium text-ink-soft opacity-70 hover:text-danger hover:opacity-100 focus-visible:text-danger">Clear all</button>}
+        <button type="button" disabled={!unreadCount} onClick={() => void markAllRead()} className="flex items-center gap-1 text-xs font-medium text-accent disabled:opacity-50"><Check className="h-3.5 w-3.5 shrink-0" />Mark all read</button>
+        {notifications.length > 0 && <button type="button" onClick={() => void clearAll()} className="text-xs font-medium text-ink-soft opacity-70 hover:text-danger hover:opacity-100 focus-visible:text-danger">Clear all</button>}
         </div>
       </div>
       <div className="max-h-[60dvh] divide-y divide-line overflow-y-auto">
