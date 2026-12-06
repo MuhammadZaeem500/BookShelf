@@ -547,44 +547,18 @@ export class UsersService {
   // The reader's pinned favorites, newest first. They are chosen explicitly
   // (see addFavoriteBook), not guessed from what was read.
   async getFavoriteBooks(userId: string) {
-    const favorites = await this.prisma.favoriteBook.findMany({
-      where: { userId },
-      include: { book: true },
-      orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
-    });
-
-    return favorites.map((fav) => ({
-      id: fav.book.id,
-      title: fav.book.title,
-      author: fav.book.author,
-      coverUrl: fav.book.coverImage,
-      genre: fav.book.genre,
-      coverGradient: 'from-[#8B4513] to-[#5C2E0B]',
-    }));
+    const favorites = await this.prisma.userBook.findMany({ where: { userId, isFavorite: true }, include: { book: true }, orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }] });
+    return favorites.map((item) => ({ id: item.book.id, title: item.book.title, author: item.book.author, coverUrl: item.book.coverImage, genre: item.book.genre, status: item.status, isFavorite: item.isFavorite, coverGradient: 'from-[#8B4513] to-[#5C2E0B]' }));
   }
-
   async addFavoriteBook(userId: string, bookId: string) {
-    if (typeof bookId !== 'string' || !bookId.trim()) {
-      throw new BadRequestException('bookId is required');
-    }
-    const book = await this.prisma.book.findUnique({
-      where: { id: bookId },
-      select: { id: true },
-    });
+    if (typeof bookId !== 'string' || !bookId.trim()) throw new BadRequestException('bookId is required');
+    const book = await this.prisma.book.findUnique({ where: { id: bookId }, select: { id: true } });
     if (!book) throw new NotFoundException('Book not found');
-
-    // Adding the same book twice is not an error
-    await this.prisma.favoriteBook.upsert({
-      where: { userId_bookId: { userId, bookId } },
-      update: {},
-      create: { userId, bookId },
-    });
+    await this.prisma.userBook.upsert({ where: { userId_bookId: { userId, bookId } }, update: { isFavorite: true }, create: { userId, bookId, isFavorite: true } });
     return { success: true };
   }
-
   async removeFavoriteBook(userId: string, bookId: string) {
-    // Removing a book that isn't a favorite is not an error either
-    await this.prisma.favoriteBook.deleteMany({ where: { userId, bookId } });
+    await this.prisma.userBook.updateMany({ where: { userId, bookId }, data: { isFavorite: false } });
     return { success: true };
   }
 

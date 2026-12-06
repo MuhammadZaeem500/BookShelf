@@ -270,6 +270,16 @@ export class BooksService {
     return userBook;
   }
 
+  async getUserBooks(userId: string, filters: { status?: ReadingStatus; favorite?: boolean }) {
+    return this.prisma.userBook.findMany({ where: { userId, ...(filters.status ? { status: filters.status } : {}), ...(filters.favorite !== undefined ? { isFavorite: filters.favorite } : {}) }, include: { book: true }, orderBy: { updatedAt: 'desc' } });
+  }
+
+  async setFavorite(userId: string, bookId: string, value: boolean) {
+    const book = await this.prisma.book.findUnique({ where: { id: bookId }, select: { id: true } });
+    if (!book) throw new NotFoundException('Book not found');
+    return this.prisma.userBook.upsert({ where: { userId_bookId: { userId, bookId } }, update: { isFavorite: value }, create: { userId, bookId, isFavorite: value }, include: { book: true } });
+  }
+
   async getUserBookshelf(userId: string) {
     return this.prisma.userBook.findMany({
       where: {

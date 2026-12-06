@@ -119,21 +119,15 @@ async function mergeGroup({ survivor, duplicates, inherit }: DuplicateGroup) {
           });
         }
 
-        // Favorites: move them too, or they would vanish with the duplicate
-        const favorites = await tx.favoriteBook.findMany({
-          where: { bookId: dup.id },
-        });
-        for (const favorite of favorites) {
-          const existing = await tx.favoriteBook.findUnique({
-            where: {
-              userId_bookId: { userId: favorite.userId, bookId: survivor.id },
-            },
-          });
-          if (existing) continue; // already a favorite of the kept copy
-          await tx.favoriteBook.update({
-            where: { id: favorite.id },
-            data: { bookId: survivor.id },
-          });
+        // Favorite flags live on UserBook, so move those relationships with the shelf row.
+        const favoriteEntries = await tx.userBook.findMany({ where: { bookId: dup.id, isFavorite: true } });
+        for (const entry of favoriteEntries) {
+          const existing = await tx.userBook.findUnique({ where: { userId_bookId: { userId: entry.userId, bookId: survivor.id } } });
+          if (existing) {
+            if (!existing.isFavorite) await tx.userBook.update({ where: { id: existing.id }, data: { isFavorite: true } });
+            continue;
+          }
+          await tx.userBook.update({ where: { id: entry.id }, data: { bookId: survivor.id } });
         }
 
         // Anything left on the duplicate (entries that lost) goes with it
@@ -161,11 +155,10 @@ async function writeBackup(plan: CleanupPlan): Promise<string> {
   plan.remove.forEach((book) => ids.add(book.id));
   const bookIds = [...ids];
 
-  const [books, userBooks, reviews, favoriteBooks] = await Promise.all([
+  const [books, userBooks, reviews] = await Promise.all([
     prisma.book.findMany({ where: { id: { in: bookIds } } }),
     prisma.userBook.findMany({ where: { bookId: { in: bookIds } } }),
     prisma.review.findMany({ where: { bookId: { in: bookIds } } }),
-    prisma.favoriteBook.findMany({ where: { bookId: { in: bookIds } } }),
   ]);
 
   const dir = join(process.cwd(), 'backups');
@@ -176,7 +169,7 @@ async function writeBackup(plan: CleanupPlan): Promise<string> {
   );
   writeFileSync(
     file,
-    JSON.stringify({ books, userBooks, reviews, favoriteBooks }, null, 2),
+    JSON.stringify({ books, userBooks, reviews }, null, 2),
   );
   return file;
 }
@@ -232,7 +225,7 @@ async function loadBooks(): Promise<CleanupBook[]> {
   const rows = await prisma.book.findMany({
     include: {
       _count: {
-        select: { userBooks: true, reviews: true, favoriteBooks: true },
+        select: { userBooks: true, reviews: true },
       },
     },
   });
@@ -249,7 +242,7 @@ async function loadBooks(): Promise<CleanupBook[]> {
     coverImage: row.coverImage,
     pageCount: row.pageCount,
     createdAt: row.createdAt,
-    usage: row._count.userBooks + row._count.reviews + row._count.favoriteBooks,
+    usage: row._count.userBooks + row._count.reviews,
   }));
 }
 
@@ -310,7 +303,6 @@ async function main() {
         : {
             userBooks: { none: {} },
             reviews: { none: {} },
-            favoriteBooks: { none: {} },
           }),
     },
   });

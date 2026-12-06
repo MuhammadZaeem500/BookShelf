@@ -55,6 +55,18 @@ export class BooksController {
     return this.booksService.getAvailableGenres();
   }
 
+  @Get('user-books')
+  async getUserBooks(@Request() req: any, @Query('status') status?: ReadingStatus, @Query('favorite') favorite?: string) {
+    const parsedStatus = status && Object.values(ReadingStatus).includes(status) ? status : undefined;
+    const parsedFavorite = favorite === undefined ? undefined : favorite === 'true';
+    return this.booksService.getUserBooks(this.extractUserId(req), { status: parsedStatus, favorite: parsedFavorite });
+  }
+
+  @Post('user-books/:bookId/favorite')
+  async setFavorite(@Request() req: any, @Param('bookId') bookId: string, @Body('isFavorite') isFavorite = true) {
+    return this.booksService.setFavorite(this.extractUserId(req), bookId, Boolean(isFavorite));
+  }
+
   @Get('want-to-read')
   async getWantToRead(@Request() req: any, @Query('limit') limit?: string) {
     const take = limit ? parseInt(limit, 10) : 3;
