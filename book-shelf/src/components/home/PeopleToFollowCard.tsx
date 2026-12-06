@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useAuth } from "@/src/app/context/AuthContext";
-import { fetchApi } from "@/src/app/lib/api";
+import { useAuth } from "@/context/AuthContext";
+import { fetchApi } from "@/lib/api";
 
 type FollowUser = {
   id: string;

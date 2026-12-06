@@ -1,12 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useAuth } from "@/src/app/context/AuthContext";
+import { useAuth } from "@/context/AuthContext";
 import Link from "next/link";
 import { Loader2 } from "lucide-react";
-import { fetchApi } from "@/src/app/lib/api";
-import RecommendedRow from "@/src/components/recommended/RecommendedRow";
-import { RecommendedBook } from "@/src/types";
+import { fetchApi } from "@/lib/api";
+import RecommendedRow from "@/components/recommended/RecommendedRow";
+import { RecommendedBook } from "@/types";
 
 const PAGE_LIMIT = 30;
 
@@ -53,7 +53,7 @@ export default function RecommendedPage() {
         </div>
         <Link
           href="/want-to-read"
-          className="text-sm font-medium text-accent hover:underline whitespace-nowrap"
+          className="max-w-full text-sm font-medium text-accent hover:underline"
         >
           Your Want to Read list →
         </Link>

@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { fetchApi } from "@/src/app/lib/api";
-import { useAuth } from "@/src/app/context/AuthContext";
+import { fetchApi } from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
 
 interface UserStats {
   booksRead: number;

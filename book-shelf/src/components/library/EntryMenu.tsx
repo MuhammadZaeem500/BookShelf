@@ -46,7 +46,7 @@ export default function EntryMenu({ onEdit, onDelete }: EntryMenuProps) {
       {open && (
         <div
           role="menu"
-          className="liquid-glass absolute right-0 top-full z-20 mt-1.5 min-w-[180px] rounded-xl border border-line bg-surface p-1.5 shadow-lg"
+          className="liquid-glass absolute right-0 top-full z-20 mt-1.5 w-max max-w-[calc(100vw-1.5rem)] rounded-xl border border-line bg-surface p-1.5 shadow-lg"
         >
           <button
             type="button"

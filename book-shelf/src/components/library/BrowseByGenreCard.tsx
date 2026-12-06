@@ -1,21 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { fetchApi } from "@/src/app/lib/api";
-import { BrowseByGenreCardProps, Book } from "@/src/types";
-
-const DEFAULT_GENRES = [
-  "Fiction",
-  "Non-Fiction",
-  "Sci-Fi",
-  "Fantasy",
-  "Mystery",
-  "Thriller",
-  "Romance",
-  "History",
-  "Biography",
-  "Self-Help",
-];
+import { fetchApi } from "@/lib/api";
+import { BrowseByGenreCardProps, Book } from "@/types";
 
 export default function BrowseByGenreCard({
   genres: initialGenres,
@@ -37,14 +24,10 @@ export default function BrowseByGenreCard({
     const loadGenres = async () => {
       try {
         const data = await fetchApi<string[]>("/books/genres");
-        if (data && data.length > 0) {
-          setGenres(data);
-        } else {
-          setGenres(DEFAULT_GENRES);
-        }
+        setGenres(Array.isArray(data) ? data : []);
       } catch (err) {
-        console.error("Failed to load backend genres, using fallbacks:", err);
-        setGenres(DEFAULT_GENRES);
+        console.error("Failed to load backend genres:", err);
+        setGenres([]);
       } finally {
         setLoading(false);
       }
@@ -120,7 +103,7 @@ export default function BrowseByGenreCard({
               />
             ))}
           </div>
-        ) : (
+        ) : genres.length > 0 ? (
           <div className="flex flex-wrap gap-2">
             {genres.map((genre) => (
               <button
@@ -132,13 +115,15 @@ export default function BrowseByGenreCard({
               </button>
             ))}
           </div>
+        ) : (
+          <p className="py-3 text-sm text-muted">No genres available yet.</p>
         )}
       </div>
 
       {/* Genre Books Modal */}
       {selectedGenre && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/40 backdrop-blur-xs p-4">
-          <div className="liquid-glass bg-surface border border-line rounded-3xl max-w-lg w-full max-h-[90dvh] flex flex-col shadow-xl overflow-hidden">
+          <div className="liquid-glass bg-surface border border-line rounded-3xl w-full max-w-[calc(100vw-2rem)] sm:max-w-lg max-h-[85dvh] flex flex-col shadow-xl overflow-hidden">
             {/* Modal Header */}
             <div className="flex items-center justify-between p-5 border-b border-line">
               <div>

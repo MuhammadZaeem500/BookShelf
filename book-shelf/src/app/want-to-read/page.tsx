@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Bookmark, Loader2 } from "lucide-react";
-import { fetchApi } from "@/src/app/lib/api";
-import { LIBRARY_UPDATED_EVENT } from "@/src/app/lib/events";
-import WantToReadRow from "@/src/components/library/WantToReadRow";
-import { WantToReadBook, WantToReadResponse } from "@/src/types";
+import { fetchApi } from "@/lib/api";
+import { LIBRARY_UPDATED_EVENT } from "@/lib/events";
+import WantToReadRow from "@/components/library/WantToReadRow";
+import { WantToReadBook, WantToReadResponse } from "@/types";
 
 // Every book the reader saved for later (for example with the + on
 // "Recommended for You"), each with a next step.

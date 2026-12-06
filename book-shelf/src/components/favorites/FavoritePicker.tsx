@@ -3,12 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Heart, Loader2, Search, X } from "lucide-react";
-import { fetchApi } from "@/src/app/lib/api";
-import { notifyFavoritesUpdated } from "@/src/app/lib/events";
-import { useTypeAhead } from "@/src/app/lib/useTypeAhead";
-import { BookSuggestion } from "@/src/types";
-import BookCover from "@/src/components/ui/BookCover";
-import { useToast } from "@/src/components/ui/Toast";
+import { fetchApi } from "@/lib/api";
+import { notifyFavoritesUpdated } from "@/lib/events";
+import { useTypeAhead } from "@/hooks/useTypeAhead";
+import { BookSuggestion } from "@/types";
+import BookCover from "@/components/ui/BookCover";
+import { useToast } from "@/components/ui/Toast";
 
 const MIN_QUERY_LENGTH = 2;
 
@@ -178,7 +178,7 @@ export default function FavoritePicker({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="liquid-glass sheet-panel flex max-h-[90dvh] w-full max-w-lg flex-col rounded-b-none rounded-t-2xl border border-line bg-surface shadow-2xl sm:rounded-2xl">
+      <div className="liquid-glass sheet-panel flex max-h-[85dvh] w-full max-w-[calc(100vw-1.5rem)] flex-col rounded-b-none rounded-t-2xl border border-line bg-surface shadow-2xl sm:max-w-lg sm:rounded-2xl">
         <div className="flex items-start justify-between gap-3 p-5 pb-3">
           <div className="min-w-0">
             <h2

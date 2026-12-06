@@ -1,17 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useAuth } from "@/src/app/context/AuthContext";
+import { useAuth } from "@/context/AuthContext";
 import Link from "next/link";
 import { Check, Loader2, Plus, Sparkles } from "lucide-react";
-import { fetchApi } from "@/src/app/lib/api";
+import { fetchApi } from "@/lib/api";
 import {
   LIBRARY_UPDATED_EVENT,
   notifyLibraryUpdated,
-} from "@/src/app/lib/events";
-import { RecommendedBook } from "@/src/types";
-import BookCover from "@/src/components/ui/BookCover";
-import { useToast } from "@/src/components/ui/Toast";
+} from "@/lib/events";
+import { RecommendedBook } from "@/types";
+import BookCover from "@/components/ui/BookCover";
+import { useToast } from "@/components/ui/Toast";
 
 const SIDEBAR_LIMIT = 5;
 
@@ -89,7 +89,7 @@ export default function RecommendedSideCard() {
         </h3>
         <Link
           href="/recommended-for-you"
-          className="shrink-0 whitespace-nowrap text-sm font-semibold text-accent hover:underline"
+          className="max-w-full text-sm font-semibold text-accent hover:underline"
         >
           See all →
         </Link>

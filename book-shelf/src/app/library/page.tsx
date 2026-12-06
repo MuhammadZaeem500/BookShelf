@@ -2,12 +2,12 @@
 
 import { useState, useEffect } from "react";
 import { SlidersHorizontal, Star, Loader2 } from "lucide-react";
-import { fetchApi } from "@/src/app/lib/api";
-import { LIBRARY_UPDATED_EVENT } from "@/src/app/lib/events";
-import ReviewModal from "@/src/components/library/ReviewModal";
-import EntryMenu from "@/src/components/library/EntryMenu";
-import { useToast } from "@/src/components/ui/Toast";
-import type { DiaryGroupItem } from "@/src/types";
+import { fetchApi } from "@/lib/api";
+import { LIBRARY_UPDATED_EVENT } from "@/lib/events";
+import ReviewModal from "@/components/library/ReviewModal";
+import EntryMenu from "@/components/library/EntryMenu";
+import { useToast } from "@/components/ui/Toast";
+import type { DiaryGroupItem } from "@/types";
 
 interface BookToDelete {
   bookId: string;
@@ -266,7 +266,7 @@ export default function MyLibrary() {
           role="alertdialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-sm bg-surface border border-line rounded-3xl p-6 space-y-4 shadow-2xl">
+          <div className="w-full max-w-[calc(100vw-2rem)] sm:max-w-sm bg-surface border border-line rounded-3xl p-4 sm:p-6 space-y-4 shadow-2xl">
             <h3 className="font-serif font-bold text-xl text-ink">
               Delete this entry?
             </h3>

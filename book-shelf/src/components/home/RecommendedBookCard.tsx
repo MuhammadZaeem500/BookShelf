@@ -1,6 +1,6 @@
-import { RecommendedBookProps } from "@/src/types";
+import { RecommendedBookProps } from "@/types";
 import { Plus } from "lucide-react";
-import BookCover from "@/src/components/ui/BookCover";
+import BookCover from "@/components/ui/BookCover";
 
 export default function RecommendedBookCard({
   title,

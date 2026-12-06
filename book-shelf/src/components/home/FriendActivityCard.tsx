@@ -1,5 +1,5 @@
-import { FriendActivityProps } from "@/src/types";
-import BookCover from "@/src/components/ui/BookCover";
+import { FriendActivityProps } from "@/types";
+import BookCover from "@/components/ui/BookCover";
 
 export default function FriendActivityCard({
   initials,

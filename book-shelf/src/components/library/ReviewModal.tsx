@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { X, Loader2 } from "lucide-react";
-import { fetchApi } from "@/src/app/lib/api";
-import StarRatingInput from "@/src/components/library/StarRatingInput";
-import BookCover from "@/src/components/ui/BookCover";
+import { fetchApi } from "@/lib/api";
+import StarRatingInput from "@/components/library/StarRatingInput";
+import BookCover from "@/components/ui/BookCover";
 
 const MAX_REVIEW_LENGTH = 500;
 
@@ -78,7 +78,7 @@ export default function ReviewModal({
         if (e.target === e.currentTarget && !saving) handleDismiss();
       }}
     >
-      <div className="liquid-glass sheet-panel w-full max-h-[90dvh] max-w-lg space-y-5 overflow-y-auto rounded-b-none rounded-t-2xl border border-line bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-2xl sm:p-6">
+      <div className="liquid-glass sheet-panel w-full max-h-[85dvh] max-w-[calc(100vw-1.5rem)] space-y-5 overflow-y-auto rounded-b-none rounded-t-2xl border border-line bg-surface p-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:max-w-lg sm:rounded-2xl sm:p-6">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h2
@@ -174,7 +174,7 @@ export default function ReviewModal({
               </div>
             )}
 
-            <div className="flex gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row">
               <button
                 type="button"
                 onClick={onClose}

@@ -3,8 +3,8 @@
 import Image from "next/image";
 import { useState } from "react";
 import { Trash2, Plus, Bookmark, X, Loader2 } from "lucide-react";
-import { EnhancedWantToReadProps } from "@/src/types";
-import { fetchApi } from "@/src/app/lib/api";
+import { EnhancedWantToReadProps } from "@/types";
+import { fetchApi } from "@/lib/api";
 
 export default function WantToReadCard({
   totalCount,
@@ -164,7 +164,7 @@ export default function WantToReadCard({
       {/* Complete List Modal / Drawer with Scrollbar */}
       {isModalOpen && (
         <div className="fixed inset-0 bg-scrim/40 z-50 flex items-center justify-center p-4">
-          <div className="bg-surface rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-xl flex flex-col max-h-[75vh] min-h-[350px]">
+          <div className="bg-surface rounded-3xl w-full max-w-[calc(100vw-2rem)] sm:max-w-lg p-4 sm:p-6 space-y-4 shadow-xl flex flex-col max-h-[85dvh] min-h-[350px] overflow-y-auto">
             <div className="flex items-center justify-between border-b pb-3 border-line shrink-0">
               <div className="flex items-center gap-2">
                 <Bookmark className="w-5 h-5 text-accent" />

@@ -3,15 +3,15 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Heart, Loader2, Plus, Trash2 } from "lucide-react";
-import { fetchApi } from "@/src/app/lib/api";
+import { fetchApi } from "@/lib/api";
 import {
   FAVORITES_UPDATED_EVENT,
   notifyFavoritesUpdated,
-} from "@/src/app/lib/events";
-import { BookGridItem } from "@/src/types";
-import FavoritePicker from "@/src/components/favorites/FavoritePicker";
-import BookCover from "@/src/components/ui/BookCover";
-import { useToast } from "@/src/components/ui/Toast";
+} from "@/lib/events";
+import { BookGridItem, UserBook } from "@/types";
+import FavoritePicker from "@/components/favorites/FavoritePicker";
+import BookCover from "@/components/ui/BookCover";
+import { useToast } from "@/components/ui/Toast";
 
 // Every book the reader pinned as a favorite, with add and remove.
 export default function FavoriteBooksPage() {
@@ -25,8 +25,9 @@ export default function FavoriteBooksPage() {
 
   const load = useCallback(async () => {
     try {
-      const data = await fetchApi<BookGridItem[]>("/users/me/favorites");
-      setBooks(Array.isArray(data) ? data : []);
+      const data = await fetchApi<UserBook[]>("/books/user-books?favorite=true");
+      const rows = Array.isArray(data) ? data : [];
+      setBooks(rows.map(({ book, status, isFavorite }) => ({ ...book, status, isFavorite } as BookGridItem)));
       setLoadError(null);
     } catch (err: unknown) {
       console.error("Failed to load favorites:", err);
@@ -72,7 +73,7 @@ export default function FavoriteBooksPage() {
     if (removingId) return;
     try {
       setRemovingId(book.id);
-      await fetchApi(`/users/me/favorites/${book.id}`, { method: "DELETE" });
+      await fetchApi(`/books/user-books/${book.id}/favorite`, { method: "POST", body: JSON.stringify({ isFavorite: false }) });
       setBooks((prev) => prev.filter((b) => b.id !== book.id));
       notifyFavoritesUpdated();
       toast.info("Removed from favorites", { description: book.title });

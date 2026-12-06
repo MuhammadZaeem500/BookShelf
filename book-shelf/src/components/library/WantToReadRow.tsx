@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import { BookOpen, Loader2, Plus } from "lucide-react";
-import { fetchApi } from "@/src/app/lib/api";
-import { notifyLibraryUpdated } from "@/src/app/lib/events";
-import { BookSuggestion, WantToReadBook } from "@/src/types";
-import AddToLibraryModal from "@/src/components/library/AddToLibraryModal";
-import WantToReadRemove from "@/src/components/library/WantToReadRemove";
-import BookCover from "@/src/components/ui/BookCover";
-import { useToast } from "@/src/components/ui/Toast";
+import { fetchApi } from "@/lib/api";
+import { notifyLibraryUpdated } from "@/lib/events";
+import { BookSuggestion, WantToReadBook } from "@/types";
+import AddToLibraryModal from "@/components/library/AddToLibraryModal";
+import WantToReadRemove from "@/components/library/WantToReadRemove";
+import BookCover from "@/components/ui/BookCover";
+import { useToast } from "@/components/ui/Toast";
 
 interface WantToReadRowProps {
   book: WantToReadBook;

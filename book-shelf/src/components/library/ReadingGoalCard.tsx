@@ -1,6 +1,6 @@
 "use client";
 
-import { ReadingGoalProps } from "@/src/types";
+import { ReadingGoalProps } from "@/types";
 
 export default function ReadingGoalCard({
   year,

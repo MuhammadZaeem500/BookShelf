@@ -1,5 +1,5 @@
-import { BooksCardProps } from "@/src/types";
-import BookCover from "@/src/components/ui/BookCover";
+import { BooksCardProps } from "@/types";
+import BookCover from "@/components/ui/BookCover";
 
 export default function BooksCard({ imageSrc, title, author }: BooksCardProps) {
   return (

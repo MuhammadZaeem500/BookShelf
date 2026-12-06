@@ -1,9 +1,9 @@
 "use client";
 
-import PeopleToFollowCard from "@/src/components/home/PeopleToFollowCard";
+import PeopleToFollowCard from "@/components/home/PeopleToFollowCard";
 import BrowseByGenreCard from "../library/BrowseByGenreCard";
-import ReadingStatsCard from "@/src/components/home/ReadingStatsCard";
-import RecommendedSideCard from "@/src/components/home/RecommendedSideCard";
+import ReadingStatsCard from "@/components/home/ReadingStatsCard";
+import RecommendedSideCard from "@/components/home/RecommendedSideCard";
 
 const genres = [
   "Literary Fiction",

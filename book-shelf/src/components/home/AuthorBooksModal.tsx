@@ -2,11 +2,11 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { X, Loader2, BookOpen, Plus, ChevronRight } from "lucide-react";
-import { fetchApi } from "@/src/app/lib/api";
-import { useToast } from "@/src/components/ui/Toast";
-import BookCover from "@/src/components/ui/BookCover";
-import { notifyLibraryUpdated } from "@/src/app/lib/events";
-import { AuthorItem } from "@/src/types";
+import { fetchApi } from "@/lib/api";
+import { useToast } from "@/components/ui/Toast";
+import BookCover from "@/components/ui/BookCover";
+import { notifyLibraryUpdated } from "@/lib/events";
+import { AuthorItem } from "@/types";
 
 interface AuthorBook {
   id: string;

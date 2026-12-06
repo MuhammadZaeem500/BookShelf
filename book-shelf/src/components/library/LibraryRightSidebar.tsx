@@ -1,12 +1,12 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import CurrentlyReadingCard from "@/src/components/library/CurrentlyReadingCard";
-import WantToReadCard from "@/src/components/library/WantToReadCard";
-import ReadingGoalCard from "@/src/components/library/ReadingGoalCard";
-import { fetchApi } from "@/src/app/lib/api";
-import { CurrentlyReading } from "@/src/types";
-import { WantToReadResponse, ReadingGoalResponse } from "@/src/types";
+import CurrentlyReadingCard from "@/components/library/CurrentlyReadingCard";
+import WantToReadCard from "@/components/library/WantToReadCard";
+import ReadingGoalCard from "@/components/library/ReadingGoalCard";
+import { fetchApi } from "@/lib/api";
+import { CurrentlyReading } from "@/types";
+import { WantToReadResponse, ReadingGoalResponse } from "@/types";
 
 export default function LibraryRightSidebar() {
   const [currentlyReading, setCurrentlyReading] =

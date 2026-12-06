@@ -3,9 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Check, Loader2, Plus } from "lucide-react";
-import { fetchApi } from "@/src/app/lib/api";
-import { RecommendedBook } from "@/src/types";
-import BookCover from "@/src/components/ui/BookCover";
+import { fetchApi } from "@/lib/api";
+import { RecommendedBook } from "@/types";
+import BookCover from "@/components/ui/BookCover";
 
 type SaveState = "idle" | "saving" | "saved";
 

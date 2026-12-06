@@ -2,10 +2,10 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import { fetchApi } from "@/src/app/lib/api";
-import { DynamicContinueReadingProps } from "@/src/types";
-import ReviewModal from "@/src/components/library/ReviewModal";
-import { useToast } from "@/src/components/ui/Toast";
+import { fetchApi } from "@/lib/api";
+import { DynamicContinueReadingProps } from "@/types";
+import ReviewModal from "@/components/library/ReviewModal";
+import { useToast } from "@/components/ui/Toast";
 
 export default function ContinueReadingCard({
   bookId,
@@ -272,7 +272,7 @@ export default function ContinueReadingCard({
                   <button
                     onClick={() => handleUpdatePages(safeCurrent + quickStep)}
                     disabled={isUpdating}
-                    className="flex-1 min-w-max py-2.5 px-5 rounded-full border border-line bg-surface/70 hover:bg-subtle text-ink text-sm font-medium transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                    className="min-w-0 max-w-full flex-1 py-2.5 px-3 sm:px-5 rounded-full border border-line bg-surface/70 hover:bg-subtle text-ink text-sm font-medium transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                   >
                     {quickStep < 10
                       ? `Read last ${quickStep} ${quickStep === 1 ? "Page" : "Pages"} →`

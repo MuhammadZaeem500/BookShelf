@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AddBookModalProps } from "@/src/types";
+import { AddBookModalProps } from "@/types";
 
 export default function AddBookModal({
   isOpen,
@@ -66,7 +66,7 @@ export default function AddBookModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/40 backdrop-blur-xs p-4">
-      <div className="liquid-glass bg-surface border border-line rounded-3xl p-6 w-full max-w-md max-h-[90dvh] overflow-y-auto space-y-5 shadow-xl">
+      <div className="liquid-glass bg-surface border border-line rounded-3xl p-4 sm:p-6 w-full max-w-[calc(100vw-2rem)] sm:max-w-md max-h-[85dvh] overflow-y-auto space-y-5 shadow-xl">
         <div className="flex items-center justify-between border-b border-line pb-3">
           <h2 className="font-serif font-bold text-xl text-ink">
             Add Book to Want to Read
