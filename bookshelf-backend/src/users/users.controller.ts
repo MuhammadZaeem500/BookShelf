@@ -9,12 +9,14 @@ import {
   Request,
   Query,
   Delete,
+  BadRequestException,
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { UsersService } from './users.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { ReadingStatus } from '@prisma/client'; // Fixed: use curly braces for enum import
 import { AppearanceSettingsDto, NotificationSettingsDto, PrivacySettingsDto, ReadingPreferencesDto } from './dto/settings.dto';
+import { FavoriteShareCardDto, UpdateFavoriteShareCardDto } from './dto/favorite-share-card.dto';
 
 @Controller('users')
 @UseGuards(JwtAuthGuard)
@@ -25,7 +27,9 @@ export class UsersController {
   ) {}
 
   private extractUserId(req: any): string {
-    return req.user?.sub || req.user?.userId || req.user?.id;
+    const userId = req.user?.sub || req.user?.userId || req.user?.id;
+    if (!userId) throw new BadRequestException('User ID missing from token');
+    return userId;
   }
 
   @Get('me')
@@ -168,6 +172,26 @@ export class UsersController {
   ) {
     const userId = this.extractUserId(req);
     return this.usersService.removeFavoriteBook(userId, bookId);
+  }
+
+  @Post('me/favorites/share-card')
+  createFavoriteShareCard(@Request() req: any, @Body() dto: FavoriteShareCardDto) {
+    return this.usersService.createFavoriteShareCard(this.extractUserId(req), dto);
+  }
+
+  @Get('me/favorites/share-card')
+  getFavoriteShareCards(@Request() req: any, @Query('bookId') bookId?: string) {
+    return this.usersService.getFavoriteShareCards(this.extractUserId(req), bookId);
+  }
+
+  @Patch('me/favorites/share-card/:id')
+  updateFavoriteShareCard(@Request() req: any, @Param('id') id: string, @Body() dto: UpdateFavoriteShareCardDto) {
+    return this.usersService.updateFavoriteShareCard(this.extractUserId(req), id, dto);
+  }
+
+  @Delete('me/favorites/share-card/:id')
+  deleteFavoriteShareCard(@Request() req: any, @Param('id') id: string) {
+    return this.usersService.deleteFavoriteShareCard(this.extractUserId(req), id);
   }
 
   @Get('me/diary')

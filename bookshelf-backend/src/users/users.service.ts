@@ -72,6 +72,63 @@ export class UsersService {
     };
   }
 
+  async createFavoriteShareCard(userId: string, input: { bookId: string; note?: string }) {
+    const favorite = await this.prisma.userBook.findFirst({
+      where: { userId, bookId: input.bookId, isFavorite: true },
+    });
+    if (!favorite) throw new NotFoundException('Book is not one of your favorites.');
+    const card = await this.prisma.favoriteShareCard.upsert({
+      where: { userId_bookId: { userId, bookId: input.bookId } },
+      create: { userId, bookId: input.bookId, note: input.note?.trim() || null },
+      update: { note: input.note?.trim() || null, isPublic: true },
+      include: { book: true },
+    });
+    return {
+      shareCard: {
+        ...card,
+        book: { ...card.book, coverUrl: card.book.coverImage },
+      },
+      shareUrl: `/share/${card.shareSlug}`,
+    };
+  }
+
+  async getFavoriteShareCards(userId: string, bookId?: string) {
+    return this.prisma.favoriteShareCard.findMany({
+      where: { userId, ...(bookId ? { bookId } : {}) },
+      include: { book: true },
+      orderBy: { updatedAt: 'desc' },
+    });
+  }
+
+  async updateFavoriteShareCard(userId: string, id: string, input: { note?: string; isPublic?: boolean }) {
+    const existing = await this.prisma.favoriteShareCard.findFirst({ where: { id, userId } });
+    if (!existing) throw new NotFoundException('Share card not found.');
+    return this.prisma.favoriteShareCard.update({
+      where: { id },
+      data: { ...(input.note !== undefined ? { note: input.note.trim() || null } : {}), ...(input.isPublic !== undefined ? { isPublic: input.isPublic } : {}) },
+      include: { book: true },
+    });
+  }
+
+  async deleteFavoriteShareCard(userId: string, id: string) {
+    const result = await this.prisma.favoriteShareCard.deleteMany({ where: { id, userId } });
+    if (!result.count) throw new NotFoundException('Share card not found.');
+    return { message: 'Share card revoked' };
+  }
+
+  async getPublicFavoriteShareCard(slug: string) {
+    const card = await this.prisma.favoriteShareCard.findUnique({
+      where: { shareSlug: slug },
+      include: { book: true, user: { select: { name: true, username: true } } },
+    });
+    if (!card || !card.isPublic) throw new NotFoundException('Share card not found.');
+    await this.prisma.favoriteShareCard.update({ where: { id: card.id }, data: { viewCount: { increment: 1 } } });
+    return {
+      shareSlug: card.shareSlug, note: card.note, viewCount: card.viewCount + 1,
+      reader: card.user.name || card.user.username || 'A Bookshelf reader',
+      book: card.book,
+    };
+  }
   async getFollowers(userId: string) {
     const friendships = await this.prisma.friendship.findMany({
       where: { receiverId: userId, status: 'ACCEPTED' },
