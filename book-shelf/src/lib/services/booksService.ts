@@ -15,6 +15,23 @@ import {
   ReadingStatus,
 } from "@/types/books";
 
+export interface ExternalBook {
+  externalId: string;
+  source: "google_books" | "open_library";
+  title: string;
+  subtitle: string | null;
+  authors: string[];
+  description: string;
+  isbn13: string | null;
+  isbn10: string | null;
+  pageCount: number | null;
+  publishedDate: string | null;
+  publisher: string | null;
+  categories: string[];
+  averageRating: number | null;
+  coverUrl: string | null;
+}
+
 class BooksService {
   /**
    * Add a book to user's shelf
@@ -97,9 +114,15 @@ class BooksService {
   /**
    * Search external books (Penguin API)
    */
-  async searchExternalBooks(query: string): Promise<SearchResult[]> {
-    if (!query) return [];
-    return apiClient.get<SearchResult[]>(`/books/external-search?q=${encodeURIComponent(query)}`);
+  async searchExternalBooks(
+    query: string,
+    options: { maxResults?: number; startIndex?: number } = {},
+  ): Promise<{ items: ExternalBook[]; totalItems: number; source: ExternalBook["source"] }> {
+    if (!query) return { items: [], totalItems: 0, source: "open_library" };
+    const params = new URLSearchParams({ q: query });
+    if (options.maxResults !== undefined) params.set("maxResults", String(options.maxResults));
+    if (options.startIndex !== undefined) params.set("startIndex", String(options.startIndex));
+    return apiClient.get(`/books/external/search?${params.toString()}`);
   }
 
   /**

@@ -170,6 +170,7 @@ export interface BookGridItem {
   author: string;
   coverGradient?: string;
   coverUrl?: string | null;
+  coverImage?: string | null;
   genre?: string | null;
 }
 

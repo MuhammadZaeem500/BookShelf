@@ -30,11 +30,13 @@ export default function RecommendedSideCard() {
       if (showSpinner) setLoading(true);
       const res = await fetchApi<RecommendedBook[]>(
         `/books/recommended?limit=${SIDEBAR_LIMIT}`,
+        { suppressError: true },
       );
       setBooks(Array.isArray(res) ? res : []);
-      setFailed(false);
+      setFailed(!Array.isArray(res));
     } catch (err) {
       console.error("Failed to load sidebar recommendations:", err);
+      setBooks([]);
       setFailed(true);
     } finally {
       setLoading(false);
@@ -119,9 +121,12 @@ export default function RecommendedSideCard() {
           </button>
         </div>
       ) : books.length === 0 ? (
-        <p className="py-2 text-sm text-ink-soft">
-          No new picks right now. Start or finish a book and check back.
-        </p>
+          <div className="space-y-2 py-2 text-sm text-ink-soft">
+            <p>Add books to your shelf to get personalized recommendations.</p>
+            <Link href="/search" className="font-semibold text-accent hover:underline">
+              Find a book →
+            </Link>
+          </div>
       ) : (
         <ul className="space-y-1">
           {books.map((book) => {
