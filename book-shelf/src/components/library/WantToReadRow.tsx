@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BookOpen, Loader2, Plus } from "lucide-react";
+import ReadingPriorityModal from "@/components/library/ReadingPriorityModal";
 import { fetchApi } from "@/lib/api";
 import { notifyLibraryUpdated } from "@/lib/events";
 import { BookSuggestion, WantToReadBook } from "@/types";
@@ -9,6 +10,8 @@ import AddToLibraryModal from "@/components/library/AddToLibraryModal";
 import WantToReadRemove from "@/components/library/WantToReadRemove";
 import BookCover from "@/components/ui/BookCover";
 import { useToast } from "@/components/ui/Toast";
+import { useAuth } from "@/context/AuthContext";
+import type { ReadingPriority } from "@/components/library/ReadingPriorityModal";
 
 interface WantToReadRowProps {
   book: WantToReadBook;
@@ -21,9 +24,25 @@ interface WantToReadRowProps {
 // form for books the reader has already finished).
 export default function WantToReadRow({ book, onMoved }: WantToReadRowProps) {
   const toast = useToast();
+  const { user } = useAuth();
   const [busy, setBusy] = useState<"reading" | "remove" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [showModal, setShowModal] = useState(false);
+  const [priorityOpen, setPriorityOpen] = useState(false);
+  const [priority, setPriority] = useState<ReadingPriority | null>(null);
+  const [priorityNote, setPriorityNote] = useState("");
+
+  useEffect(() => {
+    const key = `bookshelf:priority:${user?.id || "anonymous"}:${book.id}`;
+    try {
+      const saved = JSON.parse(localStorage.getItem(key) || "null");
+      if (saved?.priority) setPriority(saved.priority);
+      setPriorityNote(typeof saved?.note === "string" ? saved.note : "");
+    } catch {
+      setPriority(null);
+      setPriorityNote("");
+    }
+  }, [book.id, user?.id]);
 
   const cover = book.coverImage || book.coverUrl || null;
 
@@ -75,19 +94,25 @@ export default function WantToReadRow({ book, onMoved }: WantToReadRowProps) {
 
   return (
     <div className="liquid-glass flex min-w-0 gap-4 rounded-2xl border border-line bg-surface p-4 shadow-sm">
-      <BookCover
+      <div className="shrink-0"><BookCover
         title={book.title}
         author={book.author}
         src={cover}
         className="w-20 sm:w-24"
-      />
+      /></div>
 
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <div className="min-w-0 space-y-1">
-          <h3 className="line-clamp-2 font-serif text-base font-medium leading-snug text-ink">
+          <h3 className="line-clamp-2 cursor-pointer font-serif text-base font-medium leading-snug text-ink">
             {book.title}
           </h3>
           <p className="line-clamp-1 text-sm text-ink-soft">{book.author}</p>
+          {(priority || priorityNote) && (
+            <div className="flex min-w-0 flex-wrap items-center gap-2 pt-1">
+              {priority && <span className="pill pill-want">{priority}</span>}
+              {priorityNote && <p className="min-w-0 break-words text-xs text-ink-soft">{priorityNote}</p>}
+            </div>
+          )}
           {book.genre && (
             <span className="pill pill-neutral mt-1 min-w-0 max-w-full whitespace-normal break-words">
               {book.genre}
@@ -96,6 +121,7 @@ export default function WantToReadRow({ book, onMoved }: WantToReadRowProps) {
         </div>
 
         <div className="mt-auto flex flex-wrap items-center gap-2">
+          <button type="button" onClick={() => setPriorityOpen(true)} className="btn btn-secondary btn-sm">Set Priority</button>
           <button
             type="button"
             onClick={addToContinueReading}
@@ -131,6 +157,20 @@ export default function WantToReadRow({ book, onMoved }: WantToReadRowProps) {
           </p>
         )}
       </div>
+
+      <ReadingPriorityModal
+        isOpen={priorityOpen}
+        onClose={() => setPriorityOpen(false)}
+        bookId={book.id}
+        userId={user?.id}
+        initialPriority={priority || "Soon"}
+        initialNote={priorityNote}
+        onSaved={(nextPriority, nextNote) => {
+          setPriority(nextPriority);
+          setPriorityNote(nextNote);
+          toast.success("Reading priority saved");
+        }}
+      />
 
       {showModal && (
         <AddToLibraryModal

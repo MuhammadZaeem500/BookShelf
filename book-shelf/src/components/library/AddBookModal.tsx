@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { AddBookModalProps } from "@/types";
+import { fetchApi } from "@/lib/api";
+import { notifyLibraryUpdated } from "@/lib/events";
 
 export default function AddBookModal({
   isOpen,
@@ -27,34 +29,19 @@ export default function AddBookModal({
     setError(null);
 
     try {
-      const token = localStorage.getItem("token");
-      const res = await fetch("http://localhost:3000/books/add", {
+      await fetchApi("/books/want-to-read", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
         body: JSON.stringify({
           title,
           author,
           genre,
-          status: "WANT_TO_READ",
         }),
       });
-
-      if (res.status === 401) {
-        localStorage.removeItem("token");
-        window.location.href = "/login";
-        return;
-      }
-
-      if (!res.ok) {
-        throw new Error("Failed to add book to reading list.");
-      }
 
       // Reset form state & notify parent
       setTitle("");
       setAuthor("");
+      notifyLibraryUpdated();
       onBookAdded();
       onClose();
     } catch (err: any) {

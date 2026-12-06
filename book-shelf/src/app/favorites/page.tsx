@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Heart, Loader2, Plus, Trash2 } from "lucide-react";
+import FavoriteShareCardModal from "@/components/favorites/FavoriteShareCardModal";
 import { fetchApi } from "@/lib/api";
 import {
   FAVORITES_UPDATED_EVENT,
@@ -22,6 +23,7 @@ export default function FavoriteBooksPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [removingId, setRemovingId] = useState<string | null>(null);
+  const [sharingBook, setSharingBook] = useState<BookGridItem | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -66,7 +68,15 @@ export default function FavoriteBooksPage() {
     // Changed from the picker, or from another tab of the app
     const refresh = () => load();
     window.addEventListener(FAVORITES_UPDATED_EVENT, refresh);
-    return () => window.removeEventListener(FAVORITES_UPDATED_EVENT, refresh);
+    const openSpotlight = () => setBooks((current) => {
+      if (current[0]) setSharingBook(current[0]);
+      return current;
+    });
+    window.addEventListener("bookshelf:open-favorite-share-card", openSpotlight);
+    return () => {
+      window.removeEventListener(FAVORITES_UPDATED_EVENT, refresh);
+      window.removeEventListener("bookshelf:open-favorite-share-card", openSpotlight);
+    };
   }, [load]);
 
   const remove = async (book: BookGridItem) => {
@@ -197,7 +207,7 @@ export default function FavoriteBooksPage() {
                   </span>
                 )}
               </div>
-              <button
+              <div className="flex flex-wrap gap-2"><button type="button" onClick={() => setSharingBook(book)} className="btn btn-secondary btn-sm">Share Card</button><button
                 type="button"
                 onClick={() => remove(book)}
                 disabled={removingId !== null}
@@ -210,7 +220,7 @@ export default function FavoriteBooksPage() {
                   <Trash2 className="h-3.5 w-3.5" />
                 )}
                 Remove
-              </button>
+              </button></div>
             </li>
           ))}
         </ul>
@@ -223,6 +233,7 @@ export default function FavoriteBooksPage() {
           onChanged={load}
         />
       )}
+      {sharingBook && <FavoriteShareCardModal book={sharingBook} onClose={() => setSharingBook(null)} />}
     </div>
   );
 }

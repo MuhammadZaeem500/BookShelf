@@ -6,6 +6,7 @@ import { Bookmark, Loader2 } from "lucide-react";
 import { fetchApi } from "@/lib/api";
 import { LIBRARY_UPDATED_EVENT } from "@/lib/events";
 import WantToReadRow from "@/components/library/WantToReadRow";
+import AddBookModal from "@/components/library/AddBookModal";
 import { WantToReadBook, WantToReadResponse } from "@/types";
 
 // Every book the reader saved for later (for example with the + on
@@ -14,6 +15,7 @@ export default function WantToReadPage() {
   const [books, setBooks] = useState<WantToReadBook[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [loadFailed, setLoadFailed] = useState<boolean>(false);
+  const [addOpen, setAddOpen] = useState(false);
 
   const loadBooks = useCallback(async (showSpinner: boolean) => {
     try {
@@ -38,7 +40,12 @@ export default function WantToReadPage() {
     // A book was added from somewhere else (e.g. the search bar)
     const refresh = () => loadBooks(false);
     window.addEventListener(LIBRARY_UPDATED_EVENT, refresh);
-    return () => window.removeEventListener(LIBRARY_UPDATED_EVENT, refresh);
+    const openAddBook = () => setAddOpen(true);
+    window.addEventListener("bookshelf:open-add-want-to-read", openAddBook);
+    return () => {
+      window.removeEventListener(LIBRARY_UPDATED_EVENT, refresh);
+      window.removeEventListener("bookshelf:open-add-want-to-read", openAddBook);
+    };
   }, [loadBooks]);
 
   // The row already finished its request; drop it right away instead of
@@ -48,7 +55,8 @@ export default function WantToReadPage() {
 
   return (
     <div className="w-full max-w-4xl mx-auto bg-transparent p-4 sm:p-6 space-y-6 text-ink dark:text-ink">
-      <div className="space-y-1">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="space-y-1">
         <div className="flex items-center gap-2.5">
           <Bookmark className="w-6 h-6 text-accent" />
           <h1 className="font-serif text-3xl sm:text-4xl font-bold text-ink dark:text-ink">
@@ -60,6 +68,7 @@ export default function WantToReadPage() {
             ? "Loading your list..."
             : `${books.length} ${books.length === 1 ? "book" : "books"} saved for later`}
         </p>
+        </div>
       </div>
 
       {loading ? (
@@ -91,6 +100,7 @@ export default function WantToReadPage() {
           ))}
         </div>
       )}
+      <AddBookModal isOpen={addOpen} onClose={() => setAddOpen(false)} onBookAdded={() => { setAddOpen(false); loadBooks(false); window.dispatchEvent(new Event(LIBRARY_UPDATED_EVENT)); }} />
     </div>
   );
 }

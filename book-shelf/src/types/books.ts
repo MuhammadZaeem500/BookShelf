@@ -33,6 +33,8 @@ export interface Book {
   totalPages?: number;
   description?: string;
   coverUrl?: string;
+  pageCount?: number;
+  isFavorite?: boolean;
 }
 
 export interface BookItem {

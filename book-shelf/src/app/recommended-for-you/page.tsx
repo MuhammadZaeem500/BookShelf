@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import Link from "next/link";
 import { Loader2 } from "lucide-react";
+import RecommendationTuningModal from "@/components/recommended/RecommendationTuningModal";
 import { fetchApi } from "@/lib/api";
 import RecommendedRow from "@/components/recommended/RecommendedRow";
 import { RecommendedBook } from "@/types";
@@ -17,6 +18,7 @@ export default function RecommendedPage() {
   const [books, setBooks] = useState<RecommendedBook[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [loadFailed, setLoadFailed] = useState<boolean>(false);
+  const [tuningOpen, setTuningOpen] = useState(false);
 
   const loadBooks = useCallback(async () => {
     try {
@@ -51,12 +53,10 @@ export default function RecommendedPage() {
             Based on the authors and genres you read.
           </p>
         </div>
-        <Link
-          href="/want-to-read"
-          className="max-w-full text-sm font-medium text-accent hover:underline"
-        >
-          Your Want to Read list →
-        </Link>
+        <div className="flex flex-wrap items-center gap-3">
+          <button type="button" onClick={() => setTuningOpen(true)} className="btn btn-secondary btn-sm">Tune Recommendations</button>
+          <Link href="/want-to-read" className="max-w-full text-sm font-medium text-accent hover:underline">Your Want to Read list →</Link>
+        </div>
       </div>
 
       {loading ? (
@@ -97,6 +97,7 @@ export default function RecommendedPage() {
           ))}
         </div>
       )}
+      <RecommendationTuningModal isOpen={tuningOpen} onClose={() => setTuningOpen(false)} onSaved={loadBooks} />
     </div>
   );
 }
