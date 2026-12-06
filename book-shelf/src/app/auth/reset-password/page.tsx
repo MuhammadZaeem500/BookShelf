@@ -78,8 +78,8 @@ function ResetPasswordForm() {
 
   if (!token) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4">
-        <div className="w-full max-w-md bg-canvas p-8 rounded-2xl border border-line shadow-sm text-center">
+      <div className="flex min-h-[100dvh] items-center justify-center px-4 py-6">
+        <div className="w-full max-w-[calc(100vw-2rem)] rounded-2xl border border-line bg-canvas p-5 text-center shadow-sm sm:max-w-md sm:p-8">
           <h2 className="text-xl font-bold text-ink">Invalid Link</h2>
           <p className="text-xs text-muted mt-2">
             This password reset link is missing or invalid.
@@ -96,8 +96,8 @@ function ResetPasswordForm() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-canvas p-8 rounded-2xl border border-line shadow-sm">
+    <div className="flex min-h-[100dvh] items-center justify-center px-4 py-6">
+      <div className="w-full max-w-[calc(100vw-2rem)] rounded-2xl border border-line bg-canvas p-5 shadow-sm sm:max-w-md sm:p-8">
         <div className="text-center mb-6">
           <h1 className="text-2xl font-bold text-ink">Reset Password</h1>
           <p className="text-xs text-muted mt-1">

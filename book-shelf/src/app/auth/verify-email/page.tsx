@@ -3,7 +3,7 @@
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { fetchApi } from "@/src/app/lib/api";
+import { fetchApi } from "@/lib/api";
 
 function VerifyForm() {
   const searchParams = useSearchParams();
@@ -119,8 +119,8 @@ function VerifyForm() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-canvas p-8 rounded-2xl border border-line shadow-sm">
+    <div className="flex min-h-[100dvh] items-center justify-center px-4 py-6">
+      <div className="w-full max-w-[calc(100vw-2rem)] rounded-2xl border border-line bg-canvas p-5 shadow-sm sm:max-w-md sm:p-8">
         <h1 className="text-xl font-bold text-ink text-center">
           Verify Email
         </h1>

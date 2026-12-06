@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/src/app/context/AuthContext";
+import { useAuth } from "@/context/AuthContext";
 
 export default function ProtectedRoute({
   children,

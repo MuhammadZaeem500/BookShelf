@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, BookOpen, Mail } from "lucide-react";
-import { fetchApi } from "@/src/app/lib/api";
+import { fetchApi } from "@/lib/api";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -36,7 +36,7 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-subtle flex items-center justify-center p-4 sm:p-6 lg:p-8 text-ink">
+    <div className="flex min-h-[100dvh] w-full items-center justify-center bg-subtle px-4 py-6 text-ink sm:p-6 lg:p-8">
       <div className="w-full max-w-md space-y-6">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-accent flex items-center justify-center text-on-accent shadow-xs">

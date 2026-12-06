@@ -3,8 +3,8 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Eye, EyeOff, BookOpen } from "lucide-react";
-import { useAuth } from "@/src/app/context/AuthContext";
-import { fetchApi } from "@/src/app/lib/api";
+import { useAuth } from "@/context/AuthContext";
+import { fetchApi } from "@/lib/api";
 import { useRouter } from "next/navigation";
 
 export default function SignInPage() {
@@ -77,7 +77,7 @@ export default function SignInPage() {
   };
 
   return (
-    <div className="min-h-screen w-full dark:bg-canvas flex items-center justify-center p-4 sm:p-6 lg:p-8 text-ink dark:text-ink">
+    <div className="flex min-h-[100dvh] w-full items-center justify-center px-4 py-6 text-ink sm:p-6 lg:p-8">
       <div className="w-full max-w-md space-y-6">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-accent flex items-center justify-center text-on-accent shadow-xs">
@@ -118,7 +118,7 @@ export default function SignInPage() {
               value={formData.email}
               onChange={handleChange}
               required
-              className="w-full px-4 py-3 rounded-xl bg-canvas dark:bg-subtle border border-line dark:border-line text-sm text-ink dark:text-ink placeholder-muted dark:placeholder-muted focus:outline-none focus:border-accent dark:focus:border-accent focus:ring-1 focus:ring-accent transition-all"
+              className="w-full px-4 py-3 rounded-xl bg-canvas border border-line text-sm text-ink placeholder-muted focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-all"
             />
           </div>
 
@@ -138,7 +138,7 @@ export default function SignInPage() {
                 onChange={handleChange}
                 placeholder="••••••••"
                 required
-                className="w-full px-4 py-3 rounded-xl bg-canvas dark:bg-subtle border border-line dark:border-line text-sm text-ink dark:text-ink placeholder-muted dark:placeholder-muted focus:outline-none focus:border-accent dark:focus:border-accent focus:ring-1 focus:ring-accent transition-all pr-11"
+                className="w-full px-4 py-3 rounded-xl bg-canvas border border-line text-sm text-ink placeholder-muted focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-all pr-11"
               />
               <button
                 type="button"
@@ -167,7 +167,7 @@ export default function SignInPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 px-4 bg-accent hover:bg-accent active:bg-accent-hover text-on-accent font-semibold text-sm rounded-xl transition-colors shadow-xs mt-2 disabled:opacity-50 dark:bg-accent dark:hover:bg-accent"
+            className="w-full py-3.5 px-4 bg-accent hover:bg-accent active:bg-accent-hover text-on-accent font-semibold text-sm rounded-xl transition-colors shadow-xs mt-2 disabled:opacity-50"
           >
             {loading ? "Signing in..." : "Sign In"}
           </button>
