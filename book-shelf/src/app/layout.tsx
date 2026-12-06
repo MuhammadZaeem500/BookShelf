@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import ClientLayout from "@/src/app/clientlayout";
+import ClientLayout from "@/app/clientlayout";
 import { Analytics } from "@vercel/analytics/next";
-import { ThemeProvider } from "@/src/app/providers/ThemeProvider";
-import { ToastProvider } from "@/src/components/ui/Toast";
+import { ThemeProvider } from "@/providers/ThemeProvider";
+import { ToastProvider } from "@/components/ui/Toast";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Lora, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
       { url: "/icon.png", type: "image/png", sizes: "512x512" },
       { url: "/icon.png", type: "image/png", sizes: "32x32" },
     ],
-    apple: [{ url: "/apple-icon.png", type: "image/png", sizes: "512x512" }],
+    apple: [{ url: "/apple-icon.png", type: "image/png", sizes: "180x180" }],
   },
 };
 

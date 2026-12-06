@@ -3,6 +3,12 @@
 /* 1. Define Tailwind v4 Dark Mode Variant using .dark class */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Add a narrow-phone breakpoint without changing Tailwind's standard
+   mobile-first sm/md/lg breakpoints. */
+@theme {
+  --breakpoint-xs: 360px;
+}
+
 /* 2. Light Theme Variables */
 :root {
   color-scheme: light;
@@ -241,6 +247,7 @@ body {
    containers (overflow-x: hidden would break the sticky navbar and sidebar). */
 html,
 body {
+  max-width: 100%;
   overflow-x: clip;
 }
 body {

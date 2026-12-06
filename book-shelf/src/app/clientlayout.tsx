@@ -1,12 +1,12 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import Sidebar from "@/src/components/layout/SideBar";
-import Navbar from "@/src/components/layout/Navbar";
-import RightSidebar from "@/src/components/layout/RightSideBar";
-import SunsetScrollEffect from "@/src/components/layout/SunsetScrollEffect";
-import { AuthProvider } from "@/src/app/context/AuthContext";
-import ProtectedRoute from "@/src/components/auth/ProtectedRoute";
+import Sidebar from "@/components/layout/SideBar";
+import Navbar from "@/components/layout/Navbar";
+import RightSidebar from "@/components/layout/RightSideBar";
+import SunsetScrollEffect from "@/components/layout/SunsetScrollEffect";
+import { AuthProvider } from "@/context/AuthContext";
+import ProtectedRoute from "@/components/auth/ProtectedRoute";
 
 export default function ClientLayout({
   children,
@@ -34,7 +34,6 @@ function ClientLayoutShell({ children }: { children: React.ReactNode }) {
   const isPublicLanding = pathname === "/";
   const knownRoutes = [
     "/home",
-    "/homepage",
     "/search",
     "/library",
     "/activity",

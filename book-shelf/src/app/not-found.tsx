@@ -5,8 +5,8 @@ import { ArrowLeft, ArrowRight, BookMarked, Compass } from "lucide-react";
 
 export default function NotFound() {
   return (
-    <main data-not-found-shell="true" className="flex min-h-screen min-h-dvh items-center justify-center overflow-x-hidden bg-transparent px-4 py-12 text-ink sm:px-6">
-      <section className="liquid-glass w-full max-w-2xl rounded-[2rem] border border-line bg-transparent p-7 text-center shadow-xl sm:p-12">
+    <main data-not-found-shell="true" className="flex min-h-[100dvh] items-center justify-center overflow-x-clip bg-transparent px-4 py-8 text-ink sm:px-6 sm:py-12">
+      <section className="liquid-glass w-full max-w-[calc(100vw-2rem)] rounded-[2rem] border border-line bg-transparent p-5 text-center shadow-xl sm:max-w-2xl sm:p-12">
         <Link href="/" className="mx-auto flex w-fit items-center gap-2 font-serif text-lg font-semibold text-ink">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-on-accent">
             <BookMarked className="h-5 w-5" />
@@ -22,7 +22,7 @@ export default function NotFound() {
         <p className="mx-auto mt-4 max-w-lg text-sm leading-7 text-ink-soft sm:text-base">
           The route or book you’re looking for doesn’t exist, may have moved, or needs a fresh search.
         </p>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <div className="mx-auto mt-8 flex w-full max-w-md flex-col items-stretch justify-center gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           <Link href="/home" className="btn btn-primary min-h-11 rounded-full px-5">
             Back to Home <ArrowRight className="h-4 w-4" />
           </Link>
