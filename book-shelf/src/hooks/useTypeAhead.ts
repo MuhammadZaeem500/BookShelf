@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { fetchApi } from "@/src/app/lib/api";
+import { fetchApi } from "@/lib/api";
 
 export interface TypeAheadState<T> {
   results: T[];

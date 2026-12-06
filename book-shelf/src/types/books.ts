@@ -8,6 +8,17 @@ export enum ReadingStatus {
   READ = "READ",
 }
 
+export interface UserBook {
+  id: string;
+  userId: string;
+  bookId: string;
+  status: ReadingStatus;
+  isFavorite: boolean;
+  pagesRead?: number;
+  percentage?: number;
+  book: Book;
+}
+
 export interface Book {
   id: string;
   title: string;

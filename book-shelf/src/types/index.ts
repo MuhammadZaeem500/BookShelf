@@ -32,6 +32,7 @@ export {
   type CurrentlyReading,
   type LoggedBook,
   type PopularBook,
+  type UserBook,
   type ReadingGoalResponse,
   type ReadingStatus,
   type RecentReadingItem,

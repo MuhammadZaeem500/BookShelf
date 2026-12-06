@@ -4,7 +4,7 @@
  */
 
 import { apiClient } from "./apiClient";
-import type { User } from "@/src/types";
+import type { User } from "@/types";
 
 interface PrivacySettings {
   publicProfile: boolean;
@@ -38,13 +38,7 @@ class SettingsService {
     try {
       return await apiClient.get<PrivacySettings>("/users/me/settings/privacy");
     } catch (error) {
-      // Return default if endpoint doesn't exist
-      return {
-        publicProfile: true,
-        whoCanFollow: "Anyone",
-        readingActivity: false,
-        reviewsVisible: true,
-      };
+      throw error;
     }
   }
 
@@ -76,14 +70,7 @@ class SettingsService {
         "/users/me/settings/notifications"
       );
     } catch (error) {
-      // Return default if endpoint doesn't exist
-      return {
-        newFollowers: true,
-        friendActivity: true,
-        bookRecommendations: true,
-        reviewLikesComments: true,
-        emailNotifications: false,
-      };
+      throw error;
     }
   }
 
@@ -121,12 +108,7 @@ class SettingsService {
       };
       return { ...data, defaultStatus: aliases[data.defaultStatus] ?? data.defaultStatus };
     } catch (error) {
-      // Return default if endpoint doesn't exist
-      return {
-        defaultStatus: "Currently Reading",
-        preferredGenres: ["Literary Fiction", "Sci-Fi", "Historical"],
-        annualGoal: 60,
-      };
+      throw error;
     }
   }
 

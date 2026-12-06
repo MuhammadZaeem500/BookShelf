@@ -8,4 +8,4 @@ export { searchService } from "./searchService";
 export { activitiesService } from "./activitiesService";
 export { settingsService } from "./settingsService";
 
-export * from "@/src/types";
+export * from "@/types";

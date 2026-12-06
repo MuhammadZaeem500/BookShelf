@@ -1,4 +1,4 @@
-import { BookSuggestion } from "@/src/types";
+import { BookSuggestion } from "@/types";
 
 // What POST /books/add needs to identify a book: books already in the app are
 // referenced by id; external ones send their details so the backend can create
