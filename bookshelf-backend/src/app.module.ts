@@ -20,14 +20,19 @@ import { JwtStrategy } from './auth/jwt.strategy';
     BullModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => {
-        const redisUrl = new URL(
-          config.get<string>('REDIS_URL') || 'redis://localhost:6379',
-        );
+        const rawUrl =
+          config.get<string>('REDIS_URL') || 'redis://localhost:6379';
+        const redisUrl = new URL(rawUrl);
+        const isTls = redisUrl.protocol === 'rediss:';
+
         return {
           connection: {
             host: redisUrl.hostname,
             port: Number(redisUrl.port) || 6379,
+            username: redisUrl.username || undefined,
             password: redisUrl.password || undefined,
+            maxRetriesPerRequest: null,
+            ...(isTls ? { tls: {} } : {}),
           },
         };
       },
