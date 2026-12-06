@@ -21,6 +21,58 @@ export class BooksService {
     @InjectQueue('bookshelf-jobs') private readonly jobsQueue: Queue,
   ) {}
 
+  async addWantToRead(
+    userId: string,
+    dto: { title: string; author: string; genre?: string },
+  ) {
+    return this.addBookToUser(userId, {
+      title: dto.title.trim(),
+      author: dto.author.trim(),
+      genre: dto.genre?.trim() || undefined,
+      status: ReadingStatus.WANT_TO_READ,
+    });
+  }
+
+  private normalizeGenres(value?: string[]) {
+    const seen = new Set<string>();
+    return (value ?? []).reduce<string[]>((genres, genre) => {
+      const trimmed = genre.trim();
+      const key = trimmed.toLowerCase();
+      if (trimmed && !seen.has(key)) {
+        seen.add(key);
+        genres.push(trimmed);
+      }
+      return genres;
+    }, []);
+  }
+
+  async getRecommendationPreferences(userId: string) {
+    const settings = await this.prisma.userSettings.findUnique({ where: { userId } });
+    return {
+      preferredGenres: settings?.preferredGenres ?? [],
+      prioritizeUnread: settings?.prioritizeUnread ?? true,
+    };
+  }
+
+  async updateRecommendationPreferences(
+    userId: string,
+    input: { preferredGenres: string[]; prioritizeUnread?: boolean },
+  ) {
+    const existing = await this.prisma.userSettings.findUnique({ where: { userId } });
+    const preferredGenres = this.normalizeGenres(input.preferredGenres);
+    const prioritizeUnread = input.prioritizeUnread ?? existing?.prioritizeUnread ?? true;
+    const settings = await this.prisma.userSettings.upsert({
+      where: { userId },
+      create: { userId, preferredGenres, prioritizeUnread },
+      update: { preferredGenres, prioritizeUnread },
+    });
+    return {
+      message: 'Recommendation preferences updated',
+      preferredGenres: settings.preferredGenres,
+      prioritizeUnread: settings.prioritizeUnread,
+    };
+  }
+
   async addBookToUser(
     userId: string,
     dto: {
@@ -732,12 +784,21 @@ export class BooksService {
       where: { id: { notIn: excludedBookIds } },
       take: 200,
     });
+    const recommendationSettings = await this.prisma.userSettings.findUnique({
+      where: { userId },
+      select: { preferredGenres: true, prioritizeUnread: true },
+    });
+    const preferredGenres = (recommendationSettings?.preferredGenres ?? []).map((genre) => genre.toLowerCase());
 
     const scored = candidates
       .map((book) => {
         const author = book.author?.trim().toLowerCase();
         const genre = book.genre?.trim().toLowerCase();
+        const preferredGenreMatch = genre && preferredGenres.some((preferred) =>
+          genre === preferred || genre.includes(preferred) || preferred.includes(genre),
+        );
         const score =
+          (preferredGenreMatch ? 1000 : 0) +
           (author ? (authors.get(author) ?? 0) * 3 : 0) +
           (genre ? (genres.get(genre) ?? 0) * 2 : 0);
         return { book, score };

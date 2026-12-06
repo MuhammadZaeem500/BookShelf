@@ -2,7 +2,9 @@ import {
   Body,
   Controller,
   Get,
+  Patch,
   Post,
+  Put,
   Delete,
   Param,
   Query,
@@ -14,6 +16,8 @@ import {
 import { BooksService } from './books.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { ReadingStatus } from '@prisma/client';
+import { UpdateRecommendationPreferencesDto } from './dto/update-recommendation-preferences.dto';
+import { AddWantToReadDto } from './dto/add-want-to-read.dto';
 
 @UseGuards(JwtAuthGuard)
 @Controller('books')
@@ -48,6 +52,11 @@ export class BooksController {
   ) {
     const userId = this.extractUserId(req);
     return this.booksService.addBookToUser(userId, dto);
+  }
+
+  @Post('want-to-read')
+  addWantToRead(@Request() req: any, @Body() dto: AddWantToReadDto) {
+    return this.booksService.addWantToRead(this.extractUserId(req), dto);
   }
 
   @Get('genres')
@@ -153,5 +162,20 @@ export class BooksController {
       userId,
       Number.isInteger(parsed) && parsed > 0 ? parsed : 10,
     );
+  }
+
+  @Get('recommendation-preferences')
+  getRecommendationPreferences(@Request() req: any) {
+    return this.booksService.getRecommendationPreferences(this.extractUserId(req));
+  }
+
+  @Put('recommendation-preferences')
+  updateRecommendationPreferences(@Request() req: any, @Body() dto: UpdateRecommendationPreferencesDto) {
+    return this.booksService.updateRecommendationPreferences(this.extractUserId(req), dto);
+  }
+
+  @Patch('recommendation-preferences')
+  patchRecommendationPreferences(@Request() req: any, @Body() dto: UpdateRecommendationPreferencesDto) {
+    return this.booksService.updateRecommendationPreferences(this.extractUserId(req), dto);
   }
 }
