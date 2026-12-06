@@ -52,6 +52,7 @@ export default function RightSidebar() {
               row
                 ? ({
                     ...row.book,
+                    coverUrl: row.book.coverUrl ?? row.book.coverImage ?? null,
                     status: row.status as Book["status"],
                     isFavorite: row.isFavorite,
                   } as BookGridItem)
@@ -81,11 +82,11 @@ export default function RightSidebar() {
 
   return (
     <aside
-      className={`relative h-full min-h-full bg-transparent text-ink transition-[width] duration-200 ${
-        collapsed ? "w-32" : "w-80"
+      className={`relative h-full min-h-full shrink-0 bg-transparent text-ink transition-[width] duration-200 ${
+        collapsed ? "w-24 md:w-24 lg:w-32" : "w-64 md:w-64 lg:w-72 xl:w-80"
       }`}
     >
-      <div className="sticky top-16 z-20 hidden justify-center bg-transparent p-2 xl:flex">
+      <div className="sticky top-16 z-20 hidden justify-center bg-transparent p-2 md:flex">
         {collapsed ? (
           <button
             type="button"

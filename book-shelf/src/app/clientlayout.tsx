@@ -62,12 +62,12 @@ function ClientLayoutShell({ children }: { children: React.ReactNode }) {
       <div className={`relative z-10 mx-auto flex min-h-0 w-full min-w-0 flex-1 ${isCleanPage ? "" : "max-w-8xl xl:min-h-[calc(100dvh-65px)]"}`}>
         {!isAuthPage && !isCleanPage && <Sidebar />}
 
-        <main className={`min-w-0 flex-1 ${isCleanPage || isAuthPage ? "" : "border-l border-shell-border pb-24 lg:pb-0"}`}>
+        <main className={`w-full min-w-0 flex-1 ${isCleanPage || isAuthPage ? "" : "border-l border-shell-border pb-20 lg:pb-0"}`}>
           {isAuthPage || isCleanPage ? children : <ProtectedRoute>{children}</ProtectedRoute>}
         </main>
 
         {!isAuthPage && !isCleanPage && (
-          <div className="hidden min-h-full min-w-0 self-stretch border-l border-shell-border bg-transparent transition-colors xl:block">
+          <div className="hidden min-h-full min-w-0 shrink-0 self-stretch border-l border-shell-border bg-transparent transition-colors md:block">
             <RightSidebar />
           </div>
         )}
