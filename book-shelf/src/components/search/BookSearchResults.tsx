@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { BookSuggestion, UserSearchResult } from "@/src/types";
-import { TypeAheadState } from "@/src/app/lib/useTypeAhead";
-import BookActions from "@/src/components/search/BookActions";
-import UserSearchRow from "@/src/components/search/UserSearchRow";
-import BookCover from "@/src/components/ui/BookCover";
+import { BookSuggestion, UserSearchResult } from "@/types";
+import { TypeAheadState } from "@/hooks/useTypeAhead";
+import BookActions from "@/components/search/BookActions";
+import UserSearchRow from "@/components/search/UserSearchRow";
+import BookCover from "@/components/ui/BookCover";
 
 type Tab = "books" | "people";
 

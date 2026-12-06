@@ -4,10 +4,10 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useAuth } from "@/src/app/context/AuthContext";
-import { fetchApi } from "@/src/app/lib/api";
-import { UserProfileData } from "@/src/types";
-import ProfileAvatarPicker from "@/src/components/profile/ProfileAvatarPicker";
+import { useAuth } from "@/context/AuthContext";
+import { fetchApi } from "@/lib/api";
+import { UserProfileData } from "@/types";
+import ProfileAvatarPicker from "@/components/profile/ProfileAvatarPicker";
 
 export default function EditProfilePage() {
   const router = useRouter();

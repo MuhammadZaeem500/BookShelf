@@ -3,10 +3,10 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Star } from "lucide-react";
-import { fetchApi } from "@/src/app/lib/api";
-import { FAVORITES_UPDATED_EVENT } from "@/src/app/lib/events";
-import { BookGridItem, DiaryGroupItem, ReviewItem } from "@/src/types";
-import BookCover from "@/src/components/ui/BookCover";
+import { fetchApi } from "@/lib/api";
+import { FAVORITES_UPDATED_EVENT } from "@/lib/events";
+import { BookGridItem, DiaryGroupItem, ReviewItem } from "@/types";
+import BookCover from "@/components/ui/BookCover";
 
 function CoverBox({
   coverUrl,

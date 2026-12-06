@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import ReadingGoalCard from "@/src/components/library/ReadingGoalCard";
-import RecentReadingSidebarCard from "@/src/components/profile/RecentReadingSidebarCard";
-import { fetchApi } from "@/src/app/lib/api";
-import { UserProfileStats } from "@/src/types";
+import ReadingGoalCard from "@/components/library/ReadingGoalCard";
+import RecentReadingSidebarCard from "@/components/profile/RecentReadingSidebarCard";
+import { fetchApi } from "@/lib/api";
+import { UserProfileStats } from "@/types";
 
 export default function ProfileRightSidebar() {
   const [stats, setStats] = useState<UserProfileStats>({

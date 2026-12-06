@@ -2,8 +2,8 @@
 
 import React, { useState, useEffect } from "react";
 import { Star } from "lucide-react";
-import { fetchApi } from "@/src/app/lib/api";
-import { RecentReadingItem } from "@/src/types";
+import { fetchApi } from "@/lib/api";
+import { RecentReadingItem } from "@/types";
 
 
 export default function RecentReadingSidebarCard() {

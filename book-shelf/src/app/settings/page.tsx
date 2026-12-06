@@ -5,15 +5,15 @@ import Link from "next/link";
 import { ArrowLeft, Loader2, CheckCircle2 } from "lucide-react";
 import { useTheme } from "next-themes";
 
-import SettingsSection from "@/src/components/settings/SettingsSection";
-import SettingsRow from "@/src/components/settings/SettingsRow";
-import ToggleSwitch from "@/src/components/settings/ToggleSwitch";
-import SelectDropdown from "@/src/components/settings/SelectDropdown";
-import EditGenresModal from "@/src/components/settings/EditGenresModal";
-import ChangeEmailModal from "@/src/components/settings/ChangeEmailModal";
-import UpdatePasswordModal from "@/src/components/settings/UpdatePasswordModal";
-import { settingsService } from "@/src/app/lib/services";
-import { useToast } from "@/src/components/ui/Toast";
+import SettingsSection from "@/components/settings/SettingsSection";
+import SettingsRow from "@/components/settings/SettingsRow";
+import ToggleSwitch from "@/components/settings/ToggleSwitch";
+import SelectDropdown from "@/components/settings/SelectDropdown";
+import EditGenresModal from "@/components/settings/EditGenresModal";
+import ChangeEmailModal from "@/components/settings/ChangeEmailModal";
+import UpdatePasswordModal from "@/components/settings/UpdatePasswordModal";
+import { settingsService } from "@/lib/services";
+import { useToast } from "@/components/ui/Toast";
 
 const ALL_GENRES = [
   "Literary Fiction",
@@ -530,7 +530,7 @@ export default function SettingsPage() {
       {/* --- DELETE ACCOUNT CONFIRMATION MODAL --- */}
       {isDeleteModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/40 backdrop-blur-xs p-4">
-          <div className="liquid-glass bg-surface dark:bg-surface rounded-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-6 space-y-4 border border-line dark:border-line shadow-xl">
+          <div className="liquid-glass bg-surface dark:bg-surface w-full max-w-[calc(100vw-2rem)] sm:max-w-md max-h-[85dvh] overflow-y-auto rounded-2xl p-4 sm:p-6 space-y-4 border border-line dark:border-line shadow-xl">
             {isDeletedSuccess ? (
               <div className="py-6 text-center space-y-3">
                 <CheckCircle2 className="w-12 h-12 text-accent-sage mx-auto" />

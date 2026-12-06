@@ -1,8 +1,8 @@
 "use client";
 
-import { BookSuggestion, LibraryBookResult } from "@/src/types";
-import BookActions from "@/src/components/search/BookActions";
-import BookCover from "@/src/components/ui/BookCover";
+import { BookSuggestion, LibraryBookResult } from "@/types";
+import BookActions from "@/components/search/BookActions";
+import BookCover from "@/components/ui/BookCover";
 
 // One result in the search page's "Results" grid: the real cover, the book's
 // details, and the same add-to-library actions as the search dropdown.

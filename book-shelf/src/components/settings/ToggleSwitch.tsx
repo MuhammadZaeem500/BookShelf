@@ -1,6 +1,6 @@
 "use client";
 
-import { ToggleSwitchProps } from "@/src/types";
+import { ToggleSwitchProps } from "@/types";
 
 export default function ToggleSwitch({ checked, onChange }: ToggleSwitchProps) {
   return (

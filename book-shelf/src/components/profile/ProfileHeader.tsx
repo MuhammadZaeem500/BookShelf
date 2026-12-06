@@ -4,8 +4,8 @@ import React from "react";
 import Link from "next/link";
 import { Edit3, Settings } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { ProfileHeaderProps } from "@/src/types";
-import ProfileAvatarPicker from "@/src/components/profile/ProfileAvatarPicker";
+import { ProfileHeaderProps } from "@/types";
+import ProfileAvatarPicker from "@/components/profile/ProfileAvatarPicker";
 
 export default function ProfileHeader({
   name,

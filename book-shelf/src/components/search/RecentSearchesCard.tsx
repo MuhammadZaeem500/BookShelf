@@ -1,7 +1,7 @@
 "use client";
 
 import { RotateCcw } from "lucide-react";
-import { RecentSearchesCardProps } from "@/src/types";
+import { RecentSearchesCardProps } from "@/types";
 
 export default function RecentSearchesCard({
   searches,

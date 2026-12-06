@@ -1,7 +1,7 @@
 import { UserPlus, Users } from "lucide-react";
-import { ActivityItem } from "@/src/types";
-import { avatarColor, initialsOf } from "@/src/app/lib/avatar";
-import { formatTimeAgo } from "@/src/app/lib/activity";
+import { ActivityItem } from "@/types";
+import { avatarColor, initialsOf } from "@/lib/avatar";
+import { formatTimeAgo } from "@/lib/activity";
 
 // One entry in "My Activity" about following: someone I followed, or someone
 // who started following me.

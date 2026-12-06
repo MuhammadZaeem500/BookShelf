@@ -2,9 +2,9 @@
 
 import { useRef, useState, type ChangeEvent } from "react";
 import { Camera, Loader2, RotateCcw } from "lucide-react";
-import { fetchApi } from "@/src/app/lib/api";
-import { useAuth } from "@/src/app/context/AuthContext";
-import { useToast } from "@/src/components/ui/Toast";
+import { fetchApi } from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
+import { useToast } from "@/components/ui/Toast";
 
 function toOptimizedDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -154,7 +154,7 @@ export default function ProfileAvatarPicker({
             type="button"
             disabled={busy}
             onClick={() => inputRef.current?.click()}
-            className="min-h-9 cursor-pointer whitespace-nowrap rounded-xl bg-subtle px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-subtle disabled:opacity-60"
+            className="min-h-9 max-w-full cursor-pointer rounded-xl bg-subtle px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-subtle disabled:opacity-60"
           >
             {user?.avatarUrl ? "Change Profile Picture" : "Upload Profile Picture"}
           </button>

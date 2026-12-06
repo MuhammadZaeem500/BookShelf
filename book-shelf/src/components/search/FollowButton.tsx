@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { Check, Loader2, UserPlus } from "lucide-react";
-import { fetchApi } from "@/src/app/lib/api";
-import { notifyFollowingUpdated } from "@/src/app/lib/events";
+import { fetchApi } from "@/lib/api";
+import { notifyFollowingUpdated } from "@/lib/events";
 
 interface FollowButtonProps {
   userId: string;
@@ -54,7 +54,7 @@ export default function FollowButton({
         onClick={toggle}
         disabled={busy}
         aria-pressed={following}
-        className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap px-3.5 py-1.5 rounded-full text-[13px] font-semibold transition-colors disabled:opacity-60 cursor-pointer ${
+        className={`inline-flex min-h-9 max-w-full shrink-0 items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[13px] font-semibold transition-colors disabled:opacity-60 cursor-pointer ${
           following
             ? "border border-line bg-surface hover:bg-subtle text-ink-soft"
             : "bg-accent hover:bg-accent-hover text-on-accent"

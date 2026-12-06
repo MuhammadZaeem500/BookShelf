@@ -1,8 +1,8 @@
 "use client";
 
-import { UserSearchResult } from "@/src/types";
-import FollowButton from "@/src/components/search/FollowButton";
-import { avatarColor, initialsOf } from "@/src/app/lib/avatar";
+import { UserSearchResult } from "@/types";
+import FollowButton from "@/components/search/FollowButton";
+import { avatarColor, initialsOf } from "@/lib/avatar";
 
 // One reader in the search dropdown: avatar, name, a little context, and a
 // follow button.

@@ -1,6 +1,6 @@
 "use client";
 
-import { SettingsSectionProps } from "@/src/types";
+import { SettingsSectionProps } from "@/types";
 
 export default function SettingsSection({
   title,

@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, X } from "lucide-react";
-import { EditGenresModalProps } from "@/src/types";
+import { EditGenresModalProps } from "@/types";
 
 export default function EditGenresModal({
   isOpen,
@@ -15,7 +15,7 @@ export default function EditGenresModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-scrim/40 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="liquid-glass w-full max-w-md max-h-[90dvh] overflow-y-auto bg-surface border border-line rounded-2xl p-6 space-y-4 shadow-xl">
+      <div className="liquid-glass w-full max-w-[calc(100vw-2rem)] sm:max-w-md max-h-[85dvh] overflow-y-auto bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-4 shadow-xl">
         <div className="flex items-center justify-between">
           <h3 className="font-serif text-xl   text-ink">
             Edit Preferred Genres

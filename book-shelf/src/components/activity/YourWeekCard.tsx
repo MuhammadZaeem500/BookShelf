@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { fetchApi } from "@/src/app/lib/api";
-import { YourWeekProps } from "@/src/types";
+import { fetchApi } from "@/lib/api";
+import { YourWeekProps } from "@/types";
 
 
 export default function YourWeekCard(props: YourWeekProps) {

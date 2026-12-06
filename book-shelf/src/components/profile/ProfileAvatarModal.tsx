@@ -2,9 +2,9 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/src/app/context/AuthContext";
-import { ProfileAvatarModalProps } from "@/src/types";
-import ProfileAvatarPicker from "@/src/components/profile/ProfileAvatarPicker";
+import { useAuth } from "@/context/AuthContext";
+import { ProfileAvatarModalProps } from "@/types";
+import ProfileAvatarPicker from "@/components/profile/ProfileAvatarPicker";
 
 export default function ProfileAvatarModal({
   isOpen,
@@ -50,7 +50,7 @@ export default function ProfileAvatarModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="liquid-glass sheet-panel w-full max-w-sm max-h-[90dvh] overflow-y-auto rounded-b-none rounded-t-2xl border border-line bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-2xl sm:p-6">
+      <div className="liquid-glass sheet-panel w-full max-w-[calc(100vw-1.5rem)] max-h-[85dvh] overflow-y-auto rounded-b-none rounded-t-2xl border border-line bg-surface p-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:max-w-sm sm:rounded-2xl sm:p-6">
         <div className="flex items-center gap-3 border-b border-line pb-4">
           <ProfileAvatarPicker name={name} sizeClassName="h-12 w-12" showActions={false} />
           <div className="min-w-0 flex-1">

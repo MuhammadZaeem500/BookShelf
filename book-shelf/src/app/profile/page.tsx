@@ -1,12 +1,12 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import ProfileHeader from "@/src/components/profile/ProfileHeader";
-import ProfileTabsView from "@/src/components/profile/ProfileTabsView";
-import { useAuth } from "@/src/app/context/AuthContext";
-import { fetchApi } from "@/src/app/lib/api";
-import { ProfileHeaderProps, ProfileStats, UserProfile } from "@/src/types";
-import { ConnectionUser } from "@/src/types";
+import ProfileHeader from "@/components/profile/ProfileHeader";
+import ProfileTabsView from "@/components/profile/ProfileTabsView";
+import { useAuth } from "@/context/AuthContext";
+import { fetchApi } from "@/lib/api";
+import { ProfileHeaderProps, ProfileStats, UserProfile } from "@/types";
+import { ConnectionUser } from "@/types";
 
 
 export default function ProfilePage() {
@@ -118,7 +118,7 @@ export default function ProfilePage() {
       {/* Followers / Following List Modal */}
       {activeModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/40 backdrop-blur-xs p-4">
-          <div className="liquid-glass bg-surface border border-line rounded-3xl max-w-md w-full max-h-[90dvh] flex flex-col shadow-xl overflow-hidden">
+          <div className="liquid-glass bg-surface border border-line rounded-3xl w-full max-w-[calc(100vw-2rem)] sm:max-w-md max-h-[85dvh] flex flex-col shadow-xl overflow-hidden">
             <div className="flex items-center justify-between p-5 border-b border-line">
               <h2 className="font-serif font-bold text-xl text-ink capitalize">
                 {activeModal}

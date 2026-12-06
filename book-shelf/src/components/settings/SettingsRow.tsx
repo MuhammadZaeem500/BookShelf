@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { SettingsRowProps } from "@/src/types";
+import { SettingsRowProps } from "@/types";
 
 export default function SettingsRow({
   title,

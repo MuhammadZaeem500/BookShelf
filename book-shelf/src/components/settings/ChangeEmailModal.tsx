@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { X } from "lucide-react";
-import { ChangeEmailModalProps } from "@/src/types";
+import { ChangeEmailModalProps } from "@/types";
 
 export default function ChangeEmailModal({
   isOpen,
@@ -26,7 +26,7 @@ export default function ChangeEmailModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-scrim/40 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="liquid-glass w-full max-w-md max-h-[90dvh] overflow-y-auto bg-surface border border-line rounded-2xl p-6 space-y-4 shadow-xl">
+      <div className="liquid-glass w-full max-w-[calc(100vw-2rem)] sm:max-w-md max-h-[85dvh] overflow-y-auto bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-4 shadow-xl">
         {/* Header */}
         <div className="flex items-center justify-between">
           <h3 className="font-serif text-xl   text-ink">

@@ -1,6 +1,6 @@
 "use client";
 
-import { TrendingSearchesCardProps } from "@/src/types";
+import { TrendingSearchesCardProps } from "@/types";
 
 interface ExtendedTrendingProps extends TrendingSearchesCardProps {
   onClearTrending?: () => void;

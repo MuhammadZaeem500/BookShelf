@@ -2,7 +2,7 @@
 
 import React from "react";
 import { ChevronUp, ChevronDown } from "lucide-react";
-import { AccordionItemProps } from "@/src/types";
+import { AccordionItemProps } from "@/types";
 
 export default function AccordionItem({
   label,

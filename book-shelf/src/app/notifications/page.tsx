@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useState, type MouseEvent } from "react";
 import { Bell, Check, CheckCheck, Trash2 } from "lucide-react";
-import { fetchApi } from "@/src/app/lib/api";
-import { NotificationItem } from "@/src/types";
-import { useToast } from "@/src/components/ui/Toast";
+import { fetchApi } from "@/lib/api";
+import { NotificationItem } from "@/types";
+import { useToast } from "@/components/ui/Toast";
 
 type Result = { items: NotificationItem[]; unreadCount: number; nextOffset: number | null };
 
@@ -98,8 +98,8 @@ export default function NotificationsPage() {
     <header className="flex flex-wrap items-center justify-between gap-3">
       <div><h1 className="font-serif text-2xl font-semibold text-ink">Notifications</h1><p className="mt-1 text-sm text-ink-soft">Updates from your reading community</p></div>
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" disabled={!unreadCount} onClick={() => void markAll()} className="btn btn-secondary whitespace-nowrap disabled:opacity-50"><CheckCheck className="h-4 w-4" />Mark all as read</button>
-        {items.length > 0 && <button type="button" onClick={() => void clearAll()} className="btn btn-ghost whitespace-nowrap">Clear all</button>}
+        <button type="button" disabled={!unreadCount} onClick={() => void markAll()} className="btn btn-secondary max-w-full whitespace-normal disabled:opacity-50"><CheckCheck className="h-4 w-4 shrink-0" />Mark all as read</button>
+        {items.length > 0 && <button type="button" onClick={() => void clearAll()} className="btn btn-ghost max-w-full whitespace-normal">Clear all</button>}
       </div>
     </header>
     <nav className="flex gap-2" aria-label="Notification filter">

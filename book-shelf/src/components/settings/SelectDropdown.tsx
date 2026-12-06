@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
-import { SelectDropdownProps } from "@/src/types";
+import { SelectDropdownProps } from "@/types";
 
 export default function SelectDropdown({
   value,
@@ -13,7 +13,7 @@ export default function SelectDropdown({
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="appearance-none bg-subtle border border-line rounded-xl px-4 py-2 pr-9 text-xs font-semibold text-ink focus:outline-none cursor-pointer"
+        className="w-full max-w-full appearance-none bg-subtle border border-line rounded-xl px-4 py-2 pr-9 text-base font-semibold text-ink focus:outline-none cursor-pointer sm:w-auto sm:text-sm"
       >
         {options.map((option) => {
           const item = typeof option === "string" ? { value: option, label: option } : option;

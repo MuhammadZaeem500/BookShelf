@@ -9,12 +9,12 @@ import {
   Plus,
   Trash2,
 } from "lucide-react";
-import { fetchApi } from "@/src/app/lib/api";
-import { notifyLibraryUpdated } from "@/src/app/lib/events";
-import { toBookRef } from "@/src/app/lib/bookRef";
-import { BookSuggestion } from "@/src/types";
-import AddToLibraryModal from "@/src/components/library/AddToLibraryModal";
-import { useToast } from "@/src/components/ui/Toast";
+import { fetchApi } from "@/lib/api";
+import { notifyLibraryUpdated } from "@/lib/events";
+import { toBookRef } from "@/lib/bookRef";
+import { BookSuggestion } from "@/types";
+import AddToLibraryModal from "@/components/library/AddToLibraryModal";
+import { useToast } from "@/components/ui/Toast";
 
 type ShelfStatus = BookSuggestion["userStatus"];
 
@@ -137,7 +137,7 @@ export default function BookActions({ book }: { book: BookSuggestion }) {
             {menuOpen && (
               <div
                 role="menu"
-                className="liquid-glass absolute left-0 top-full z-30 mt-1.5 min-w-[200px] rounded-xl border border-line bg-surface p-1.5 shadow-lg"
+                className="liquid-glass absolute left-0 top-full z-30 mt-1.5 w-max max-w-[calc(100vw-1.5rem)] rounded-xl border border-line bg-surface p-1.5 shadow-lg"
               >
                 {status !== "READ" && (
                   <button

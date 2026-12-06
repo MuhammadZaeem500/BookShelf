@@ -2,18 +2,18 @@
 
 import React, { useState, useEffect } from "react";
 import { Star } from "lucide-react";
-import { fetchApi } from "@/src/app/lib/api";
+import { fetchApi } from "@/lib/api";
 import {
   formatReadDate,
   formatTimeAgo,
   isFollowActivity,
-} from "@/src/app/lib/activity";
+} from "@/lib/activity";
 import {
   FOLLOWING_UPDATED_EVENT,
   LIBRARY_UPDATED_EVENT,
-} from "@/src/app/lib/events";
-import FollowActivityRow from "@/src/components/activity/FollowActivityRow";
-import { ActivityItem, ActivityApiResponse } from "@/src/types";
+} from "@/lib/events";
+import FollowActivityRow from "@/components/activity/FollowActivityRow";
+import { ActivityItem, ActivityApiResponse } from "@/types";
 
 function ActivityCover({
   coverImage,

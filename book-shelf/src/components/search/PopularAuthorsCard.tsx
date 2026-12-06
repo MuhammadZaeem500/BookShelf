@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { ChevronRight } from "lucide-react";
-import { PopularAuthorsCardProps, AuthorItem } from "@/src/types";
-import { fetchApi } from "@/src/app/lib/api";
-import AuthorBooksModal from "@/src/components/home/AuthorBooksModal";
-import { DiaryGroupItem } from "@/src/types";
+import { PopularAuthorsCardProps, AuthorItem } from "@/types";
+import { fetchApi } from "@/lib/api";
+import AuthorBooksModal from "@/components/home/AuthorBooksModal";
+import { DiaryGroupItem } from "@/types";
 
 const AVATAR_COLORS = [
   "var(--avatar-1)", "var(--avatar-2)", "var(--avatar-3)",

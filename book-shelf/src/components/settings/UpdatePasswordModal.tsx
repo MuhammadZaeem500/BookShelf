@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { X, Eye, EyeOff } from "lucide-react";
-import { UpdatePasswordModalProps } from "@/src/types";
+import { UpdatePasswordModalProps } from "@/types";
 
 export default function UpdatePasswordModal({
   isOpen,
@@ -103,7 +103,7 @@ export default function UpdatePasswordModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/40 p-4 backdrop-blur-xs">
-      <div className="liquid-glass w-full max-w-md max-h-[90dvh] overflow-y-auto bg-transparent rounded-2xl border border-line p-6 shadow-xl relative">
+      <div className="liquid-glass w-full max-w-[calc(100vw-2rem)] sm:max-w-md max-h-[85dvh] overflow-y-auto bg-transparent rounded-2xl border border-line p-4 sm:p-6 shadow-xl relative">
         <button
           type="button"
           onClick={handleClose}

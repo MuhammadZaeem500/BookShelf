@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Loader2, Search, X } from "lucide-react";
-import { useTypeAhead } from "@/src/app/lib/useTypeAhead";
-import { BookSuggestion, UserSearchResult } from "@/src/types";
-import BookSearchResults from "@/src/components/search/BookSearchResults";
+import { useTypeAhead } from "@/hooks/useTypeAhead";
+import { BookSuggestion, UserSearchResult } from "@/types";
+import BookSearchResults from "@/components/search/BookSearchResults";
 
 const MIN_QUERY_LENGTH = 2;
 const DEBOUNCE_MS = 300;

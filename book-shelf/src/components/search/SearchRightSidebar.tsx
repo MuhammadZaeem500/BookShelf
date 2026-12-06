@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import TrendingSearchesCard from "@/src/components/search/TrendingSearchesCard";
-import PopularAuthorsCard from "@/src/components/search/PopularAuthorsCard";
-import { fetchApi } from "@/src/app/lib/api";
+import TrendingSearchesCard from "@/components/search/TrendingSearchesCard";
+import PopularAuthorsCard from "@/components/search/PopularAuthorsCard";
+import { fetchApi } from "@/lib/api";
 
 export default function SearchRightSidebar() {
   const [trendingItems, setTrendingItems] = useState<string[]>([]);

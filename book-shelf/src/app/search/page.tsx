@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import AccordionItem from "@/src/components/search/AccordionItem";
-import BookSearchBox from "@/src/components/search/BookSearchBox";
-import BookResultCard from "@/src/components/search/BookResultCard";
-import { fetchApi } from "@/src/app/lib/api";
-import { LibraryBookResult } from "@/src/types";
+import AccordionItem from "@/components/search/AccordionItem";
+import BookSearchBox from "@/components/search/BookSearchBox";
+import BookResultCard from "@/components/search/BookResultCard";
+import { fetchApi } from "@/lib/api";
+import { LibraryBookResult } from "@/types";
 import {
   Type,
   PenTool,
