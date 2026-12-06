@@ -14,18 +14,23 @@ export default function FavoritesRightSidebar({
   featuredBook,
   onOpenShareCard,
 }: FavoritesRightSidebarProps) {
-  const item = featuredBook as BookGridItem & {
-    book?: { title?: string; author?: string; coverUrl?: string | null };
-    volumeInfo?: { title?: string; authors?: string[] };
-  };
+  const item = featuredBook as
+    | (BookGridItem & {
+        book?: { title?: string; author?: string; coverUrl?: string | null };
+        volumeInfo?: { title?: string; authors?: string[] };
+      })
+    | null;
   const title =
-    item.title ?? item.book?.title ?? item.volumeInfo?.title ?? "Untitled Book";
+    item?.title ??
+    item?.book?.title ??
+    item?.volumeInfo?.title ??
+    "Untitled Book";
   const author =
-    item.author ??
-    item.book?.author ??
-    item.volumeInfo?.authors?.[0] ??
+    item?.author ??
+    item?.book?.author ??
+    item?.volumeInfo?.authors?.[0] ??
     "";
-  const cover = item.coverUrl || item.coverImage || item.book?.coverUrl;
+  const cover = item?.coverUrl || item?.coverImage || item?.book?.coverUrl;
 
   return (
     <div className="space-y-4 p-4">
