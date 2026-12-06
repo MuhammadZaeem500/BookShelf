@@ -39,6 +39,7 @@ model User {
   notifications           Notification[]
   notificationPreferences NotificationPreferences?
   settings                UserSettings?
+  favoriteShareCards      FavoriteShareCard[]
 
   sentFriendRequests     Friendship[] @relation("SentRequests")
   receivedFriendRequests Friendship[] @relation("ReceivedRequests")
@@ -75,6 +76,7 @@ model UserSettings {
   defaultStatus   ReadingStatus    @default(READING)
   preferredGenres String[]         @default([])
   annualGoal      Int              @default(60)
+  prioritizeUnread Boolean         @default(true)
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
 
@@ -98,6 +100,25 @@ model Book {
 
   userBooks UserBook[]
   reviews   Review[]
+  favoriteShareCards FavoriteShareCard[]
+}
+
+model FavoriteShareCard {
+  id        String   @id @default(uuid())
+  shareSlug String   @unique @default(cuid())
+  userId    String
+  bookId    String
+  note      String?  @db.Text
+  isPublic  Boolean  @default(true)
+  viewCount Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, bookId])
+  @@index([shareSlug])
 }
 
 model UserBook {
