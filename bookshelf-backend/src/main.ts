@@ -3,7 +3,7 @@ import { json, urlencoded } from 'express';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
 
-async function bootstrap() {
+async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule, { bodyParser: false });
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
   app.use(json({ limit: '3mb' }));
@@ -16,10 +16,13 @@ async function bootstrap() {
     'http://localhost',
     'http://localhost:3000',
     'http://localhost:3001',
-  ].filter(Boolean);
+  ].filter((url): url is string => Boolean(url));
 
   app.enableCors({
-    origin: (origin, callback) => {
+    origin: (
+      origin: string | undefined,
+      callback: (err: Error | null, allow?: boolean) => void,
+    ) => {
       const allowed =
         !origin ||
         allowedOrigins.includes(origin) ||
@@ -41,4 +44,5 @@ async function bootstrap() {
   console.log('Starting listener on port:', port);
   await app.listen(port);
 }
-bootstrap();
+
+void bootstrap();
