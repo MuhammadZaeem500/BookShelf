@@ -20,28 +20,27 @@ enum FriendshipStatus {
 }
 
 model User {
-  id        String   @id @default(uuid())
-  email     String   @unique
-  password  String
-  name      String?
-  username  String?  @unique
-  bio       String?
-  location  String?
-  avatarUrl String?  @db.Text
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id               String   @id @default(uuid())
+  email            String   @unique
+  password         String
+  name             String?
+  username         String?  @unique
+  bio              String?
+  location         String?
+  avatarUrl        String?  @db.Text
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
   isVerified       Boolean  @default(false)
   verificationCode String?
 
-  userBooks UserBook[]
-  reviews   Review[]
-  favoriteBooks FavoriteBook[]
-  activity  Activity[]
-  notifications Notification[]
+  userBooks               UserBook[]
+  reviews                 Review[]
+  activity                Activity[]
+  notifications           Notification[]
   notificationPreferences NotificationPreferences?
-  settings UserSettings?
+  settings                UserSettings?
 
-    sentFriendRequests     Friendship[] @relation("SentRequests")
+  sentFriendRequests     Friendship[] @relation("SentRequests")
   receivedFriendRequests Friendship[] @relation("ReceivedRequests")
 }
 
@@ -66,26 +65,26 @@ enum FollowPermission {
 }
 
 model UserSettings {
-  id              String          @id @default(uuid())
-  userId          String          @unique
-  publicProfile   Boolean         @default(true)
+  id              String           @id @default(uuid())
+  userId          String           @unique
+  publicProfile   Boolean          @default(true)
   whoCanFollow    FollowPermission @default(ANYONE)
-  readingActivity Boolean         @default(false)
-  reviewsVisible  Boolean         @default(true)
-  theme           String          @default("system")
-  defaultStatus   ReadingStatus   @default(READING)
-  preferredGenres String[]        @default([])
-  annualGoal      Int             @default(60)
-  createdAt       DateTime        @default(now())
-  updatedAt       DateTime        @updatedAt
+  readingActivity Boolean          @default(false)
+  reviewsVisible  Boolean          @default(true)
+  theme           String           @default("system")
+  defaultStatus   ReadingStatus    @default(READING)
+  preferredGenres String[]         @default([])
+  annualGoal      Int              @default(60)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Book {
-  id          String     @id @default(uuid())
-  googleId    String?    @unique
-  isbn        String?    @unique
+  id          String    @id @default(uuid())
+  googleId    String?   @unique
+  isbn        String?   @unique
   title       String
   author      String
   genre       String?
@@ -94,12 +93,11 @@ model Book {
   releaseDate DateTime?
   coverImage  String?
   pageCount   Int?
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
-  userBooks   UserBook[]
-  reviews     Review[]
-  favoriteBooks FavoriteBook[]
+  userBooks UserBook[]
+  reviews   Review[]
 }
 
 model UserBook {
@@ -109,6 +107,7 @@ model UserBook {
   status     ReadingStatus @default(WANT_TO_READ)
   pagesRead  Int           @default(0)
   percentage Float         @default(0.0)
+  isFavorite Boolean       @default(false)
   startedAt  DateTime?
   finishedAt DateTime?
   createdAt  DateTime      @default(now())
@@ -118,35 +117,23 @@ model UserBook {
   book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
 
   @@unique([userId, bookId])
-}
-
-// Books a reader pinned as favorites (shown on their profile). Independent of
-// the reading shelves: a favorite does not need a UserBook entry.
-model FavoriteBook {
-  id        String   @id @default(uuid())
-  userId    String
-  bookId    String
-  createdAt DateTime @default(now())
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
-
-  @@unique([userId, bookId])
+  @@index([userId, status])
+  @@index([userId, isFavorite])
 }
 
 model Review {
   id        String   @id @default(uuid())
   userId    String
   bookId    String
-  rating    Int?    
-  content   String?  
+  rating    Int?
+  content   String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, bookId])  
+  @@unique([userId, bookId])
 }
 
 model Activity {
@@ -160,12 +147,12 @@ model Activity {
 }
 
 model Friendship {
-  id          String           @id @default(uuid())
-  senderId    String
-  receiverId  String
-  status      FriendshipStatus @default(PENDING)
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
+  id         String           @id @default(uuid())
+  senderId   String
+  receiverId String
+  status     FriendshipStatus @default(PENDING)
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
 
   sender   User @relation("SentRequests", fields: [senderId], references: [id], onDelete: Cascade)
   receiver User @relation("ReceivedRequests", fields: [receiverId], references: [id], onDelete: Cascade)
@@ -175,11 +162,11 @@ model Friendship {
 
 model Notification {
   id        String   @id @default(uuid())
-  userId    String   
-  type      String  
-  actorName String  
-  action    String  
-  target    String?  
+  userId    String
+  type      String
+  actorName String
+  action    String
+  target    String?
   unread    Boolean  @default(true)
   createdAt DateTime @default(now())
 
