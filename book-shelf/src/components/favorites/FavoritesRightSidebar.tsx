@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { BookOpen, Heart, Library, Share2 } from "lucide-react";
 import type { BookGridItem } from "@/types";
+import BookCover from "@/components/ui/BookCover";
 
 export interface FavoritesRightSidebarProps {
   featuredBook: BookGridItem | null;
@@ -13,6 +14,19 @@ export default function FavoritesRightSidebar({
   featuredBook,
   onOpenShareCard,
 }: FavoritesRightSidebarProps) {
+  const item = featuredBook as BookGridItem & {
+    book?: { title?: string; author?: string; coverUrl?: string | null };
+    volumeInfo?: { title?: string; authors?: string[] };
+  };
+  const title =
+    item.title ?? item.book?.title ?? item.volumeInfo?.title ?? "Untitled Book";
+  const author =
+    item.author ??
+    item.book?.author ??
+    item.volumeInfo?.authors?.[0] ??
+    "";
+  const cover = item.coverUrl || item.coverImage || item.book?.coverUrl;
+
   return (
     <div className="space-y-4 p-4">
       <div className="space-y-3 rounded-3xl border border-line bg-white p-5 dark:bg-surface">
@@ -23,9 +37,28 @@ export default function FavoritesRightSidebar({
         <h2 className="font-serif text-lg font-bold text-ink">
           Your All-Time Picks
         </h2>
+        {featuredBook && (
+          <div className="flex min-w-0 items-center gap-3 rounded-2xl border border-line bg-subtle/50 p-3">
+            <BookCover
+              title={title}
+              author={author}
+              src={cover}
+              compact
+              className="w-16"
+            />
+            <div className="min-w-0">
+              <p className="line-clamp-2 font-serif text-sm font-semibold text-ink">
+                {title}
+              </p>
+              <p className="mt-1 line-clamp-1 text-xs text-ink-soft">
+                {author}
+              </p>
+            </div>
+          </div>
+        )}
         <p className="text-sm leading-relaxed text-ink-soft">
           {featuredBook
-            ? `Highlight "${featuredBook.title}" with a shareable card or personal note.`
+            ? `Highlight "${title}" with a shareable card or personal note.`
             : "Mark books as favorites to highlight and share them here."}
         </p>
 

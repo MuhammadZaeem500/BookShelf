@@ -29,7 +29,12 @@ export default function FavoriteBooksPage() {
     try {
       const data = await fetchApi<UserBook[]>("/books/user-books?favorite=true");
       const rows = Array.isArray(data) ? data : [];
-      setBooks(rows.map(({ book, status, isFavorite }) => ({ ...book, status, isFavorite } as BookGridItem)));
+      setBooks(rows.map(({ book, status, isFavorite }) => ({
+        ...book,
+        coverUrl: book.coverUrl ?? book.coverImage ?? null,
+        status,
+        isFavorite,
+      } as BookGridItem)));
       setLoadError(null);
     } catch (err: unknown) {
       console.error("Failed to load favorites:", err);
