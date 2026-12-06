@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type ChangeEvent } from "react";
-import { Camera, Loader2, RotateCcw } from "lucide-react";
+import { Camera, Loader2 } from "lucide-react";
 import { fetchApi } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/components/ui/Toast";
@@ -149,12 +149,12 @@ export default function ProfileAvatarPicker({
         />
       </div>
       {showActions && (
-        <div className="min-w-0 space-y-1">
+        <div className="flex min-w-0 flex-wrap items-center gap-2.5">
           <button
             type="button"
             disabled={busy}
             onClick={() => inputRef.current?.click()}
-            className="min-h-9 max-w-full cursor-pointer rounded-xl bg-subtle px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-subtle disabled:opacity-60"
+            className="min-h-11 max-w-full cursor-pointer rounded-full border border-line bg-white px-5 py-2.5 text-sm font-medium text-ink shadow-xs transition hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-surface dark:hover:bg-white/5"
           >
             {user?.avatarUrl ? "Change Profile Picture" : "Upload Profile Picture"}
           </button>
@@ -163,9 +163,8 @@ export default function ProfileAvatarPicker({
               type="button"
               disabled={busy}
               onClick={() => void saveAvatar(null)}
-              className="flex min-h-8 items-center gap-1 text-xs font-medium text-ink-soft hover:text-accent disabled:opacity-60"
+              className="min-h-11 max-w-full cursor-pointer rounded-full border border-line bg-white px-5 py-2.5 text-sm font-medium text-ink shadow-xs transition hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-surface dark:hover:bg-white/5"
             >
-              <RotateCcw className="h-3 w-3" />
               Reset to initials
             </button>
           )}

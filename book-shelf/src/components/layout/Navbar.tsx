@@ -55,8 +55,6 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 w-full min-w-0 overflow-x-clip border-b border-shell-border pt-[env(safe-area-inset-top)] transition-colors">
-      {/* The frosted background is its own layer: a backdrop-filter on the
-          header itself would trap the fixed modals and panels inside it. */}
       <div
         aria-hidden="true"
         className="liquid-glass-bar absolute inset-0 -z-10 bg-canvas/90 backdrop-blur-md"
@@ -111,13 +109,6 @@ export default function Navbar() {
             ) : mounted ? initials : "U"}
           </button>
 
-          <Link
-            href="/settings"
-            className="btn btn-ghost h-9 w-9 shrink-0 rounded-full p-1.5"
-            aria-label="Settings"
-          >
-            <Settings className="h-5 w-5" />
-          </Link>
 
           <div className="relative">
             <button
@@ -143,6 +134,14 @@ export default function Navbar() {
               onUnreadCountChange={handleUnreadCountChange}
             />
           </div>
+          <Link
+            href="/settings"
+            className="btn btn-ghost h-9 w-9 shrink-0 rounded-full p-1.5"
+            aria-label="Settings"
+          >
+            <Settings className="h-5 w-5" />
+          </Link>
+
         </div>
       </div>
 

@@ -49,13 +49,13 @@ export const navItems: NavItem[] = [
     href: "/activity",
     icon: Activity,
   },
+  { label: "Profile", shortLabel: "Profile", href: "/profile", icon: User },
   {
     label: "Notifications",
     shortLabel: "Notifications",
     href: "/notifications",
     icon: Bell,
   },
-  { label: "Profile", shortLabel: "Profile", href: "/profile", icon: User },
 ];
 
 export function isNavActive(pathname: string, href: string) {
