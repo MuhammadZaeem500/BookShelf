@@ -6,6 +6,8 @@ import { Check, Loader2, Plus } from "lucide-react";
 import { fetchApi } from "@/lib/api";
 import { RecommendedBook } from "@/types";
 import BookCover from "@/components/ui/BookCover";
+import RecommendationBreakdownModal from "@/components/recommended/RecommendationBreakdownModal";
+import { notifyLibraryUpdated } from "@/lib/events";
 
 type SaveState = "idle" | "saving" | "saved";
 
@@ -14,6 +16,7 @@ type SaveState = "idle" | "saving" | "saved";
 export default function RecommendedRow({ book }: { book: RecommendedBook }) {
   const [state, setState] = useState<SaveState>("idle");
   const [error, setError] = useState<string | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   const cover = book.coverImage || book.coverUrl || null;
 
@@ -27,6 +30,7 @@ export default function RecommendedRow({ book }: { book: RecommendedBook }) {
         body: JSON.stringify({ bookId: book.id, status: "WANT_TO_READ" }),
       });
       setState("saved");
+      notifyLibraryUpdated();
     } catch (err: any) {
       setError(err?.message || "Could not save this book. Please try again.");
       setState("idle");
@@ -35,16 +39,16 @@ export default function RecommendedRow({ book }: { book: RecommendedBook }) {
 
   return (
     <div className="liquid-glass flex min-w-0 gap-4 rounded-2xl border border-line bg-surface p-4 shadow-sm">
-      <BookCover
+      <button type="button" onClick={() => setPreviewOpen(true)} aria-label={`Preview ${book.title}`} className="shrink-0"><BookCover
         title={book.title}
         author={book.author}
         src={cover}
         className="w-20 sm:w-24"
-      />
+      /></button>
 
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <div className="min-w-0 space-y-1">
-          <h3 className="line-clamp-2 font-serif text-base font-medium leading-snug text-ink">
+          <h3 className="line-clamp-2 cursor-pointer font-serif text-base font-medium leading-snug text-ink">
             {book.title}
           </h3>
           <p className="line-clamp-1 text-sm text-ink-soft">{book.author}</p>
@@ -91,6 +95,7 @@ export default function RecommendedRow({ book }: { book: RecommendedBook }) {
           )}
         </div>
       </div>
+      <RecommendationBreakdownModal book={{ ...book, coverImage: cover || undefined, coverUrl: cover || undefined, isbn: book.isbn || undefined, genre: book.genre || undefined, pageCount: book.pageCount || undefined }} isOpen={previewOpen} onClose={() => setPreviewOpen(false)} why={book.genre ? `It matches your interest in ${book.genre}.` : "It is a popular fit for readers with similar shelves."} actions={<><button type="button" onClick={save} className="btn btn-primary btn-sm">Add to Want to Read</button><button type="button" onClick={async () => { await fetchApi("/books/add", { method: "POST", body: JSON.stringify({ bookId: book.id, status: "READING" }) }); notifyLibraryUpdated(); setPreviewOpen(false); }} className="btn btn-secondary btn-sm">Start Reading</button></>} />
     </div>
   );
 }

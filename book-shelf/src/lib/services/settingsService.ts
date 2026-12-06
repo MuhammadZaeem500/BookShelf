@@ -27,7 +27,27 @@ interface ReadingPreferences {
   annualGoal: number;
 }
 
+interface RecommendationPreferences {
+  preferredGenres: string[];
+  prioritizeUnread: boolean;
+}
+
 class SettingsService {
+  async getRecommendationPreferences(): Promise<RecommendationPreferences> {
+    if (!apiClient.hasAuthToken()) throw new Error("You must be signed in.");
+    return apiClient.get<RecommendationPreferences>("/books/recommendation-preferences");
+  }
+
+  async updateRecommendationPreferences(
+    preferences: Partial<RecommendationPreferences>,
+  ): Promise<RecommendationPreferences> {
+    if (!apiClient.hasAuthToken()) throw new Error("You must be signed in.");
+    return apiClient.patch<RecommendationPreferences>(
+      "/books/recommendation-preferences",
+      preferences,
+    );
+  }
+
   /**
    * Get privacy settings
    */
