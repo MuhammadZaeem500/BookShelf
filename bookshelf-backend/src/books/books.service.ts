@@ -12,14 +12,132 @@ import { NotificationsService } from '../notifications/notifications.service';
 import { DEFAULT_PAGE_COUNT } from '../users/users.service';
 import { mapPrhTitle } from './prh.mapper';
 
+export interface ExternalBook {
+  externalId: string;
+  source: 'google_books' | 'open_library';
+  title: string;
+  subtitle: string | null;
+  authors: string[];
+  description: string;
+  isbn13: string | null;
+  isbn10: string | null;
+  pageCount: number | null;
+  publishedDate: string | null;
+  publisher: string | null;
+  categories: string[];
+  averageRating: number | null;
+  coverUrl: string | null;
+}
+
 @Injectable()
 export class BooksService {
+  private readonly externalSearchCache = new Map<
+    string,
+    { expiresAt: number; data: { items: ExternalBook[]; totalItems: number; source: ExternalBook['source'] } }
+  >();
+
   constructor(
     private prisma: PrismaService,
     private readonly activityFeedService: ActivityFeedService,
     private readonly notifications: NotificationsService,
     @InjectQueue('bookshelf-jobs') private readonly jobsQueue: Queue,
   ) {}
+
+  async searchExternalBooks(query: string, maxResults = 20, startIndex = 0) {
+    const trimmed = query.trim();
+    if (!trimmed) throw new BadRequestException('Search query is required.');
+    const take = Math.min(Math.max(Math.trunc(maxResults) || 20, 1), 40);
+    const offset = Math.max(Math.trunc(startIndex) || 0, 0);
+    const cacheKey = `${trimmed.toLowerCase()}:${take}:${offset}`;
+    const cached = this.externalSearchCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) return cached.data;
+
+    const apiKey = process.env.GOOGLE_BOOKS_API_KEY?.trim();
+    if (apiKey) {
+      try {
+        const url = new URL('https://www.googleapis.com/books/v1/volumes');
+        url.searchParams.set('q', trimmed);
+        url.searchParams.set('maxResults', String(take));
+        url.searchParams.set('startIndex', String(offset));
+        url.searchParams.set('printType', 'books');
+        url.searchParams.set('key', apiKey);
+        const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
+        if (response.ok) {
+          const data = (await response.json()) as {
+            totalItems?: number;
+            items?: Array<{ id: string; volumeInfo?: Record<string, any> }>;
+          };
+          const result = {
+            items: (data.items ?? []).map((item) => this.normalizeGoogleBook(item)),
+            totalItems: data.totalItems ?? 0,
+            source: 'google_books' as const,
+          };
+          this.externalSearchCache.set(cacheKey, { expiresAt: Date.now() + 15 * 60_000, data: result });
+          return result;
+        }
+      } catch {
+        // Open Library below is intentionally the zero-key/network fallback.
+      }
+    }
+
+    const openLibraryUrl = new URL('https://openlibrary.org/search.json');
+    openLibraryUrl.searchParams.set('q', trimmed);
+    openLibraryUrl.searchParams.set('limit', String(take));
+    openLibraryUrl.searchParams.set('offset', String(offset));
+    try {
+      const response = await fetch(openLibraryUrl, { signal: AbortSignal.timeout(8000) });
+      if (!response.ok) throw new Error(`Open Library returned ${response.status}`);
+      const data = (await response.json()) as { numFound?: number; docs?: Array<Record<string, any>> };
+      const result = {
+        items: (data.docs ?? []).map((doc) => this.normalizeOpenLibraryBook(doc)),
+        totalItems: data.numFound ?? 0,
+        source: 'open_library' as const,
+      };
+      this.externalSearchCache.set(cacheKey, { expiresAt: Date.now() + 15 * 60_000, data: result });
+      return result;
+    } catch {
+      throw new BadRequestException('External book search is temporarily unavailable.');
+    }
+  }
+
+  private normalizeGoogleBook(item: { id: string; volumeInfo?: Record<string, any> }): ExternalBook {
+    const info = item.volumeInfo ?? {};
+    const identifiers = Array.isArray(info.industryIdentifiers) ? info.industryIdentifiers : [];
+    const isbn13 = identifiers.find((id: any) => id.type === 'ISBN_13')?.identifier ?? null;
+    const isbn10 = identifiers.find((id: any) => id.type === 'ISBN_10')?.identifier ?? null;
+    const rawCover = info.imageLinks?.thumbnail ?? info.imageLinks?.smallThumbnail;
+    const coverUrl = rawCover
+      ? String(rawCover).replace(/^http:\/\//i, 'https://').replace('&edge=curl', '')
+      : isbn13 || isbn10
+        ? `https://covers.openlibrary.org/b/isbn/${isbn13 || isbn10}-L.jpg?default=false`
+        : null;
+    return {
+      externalId: item.id, source: 'google_books', title: info.title ?? 'Untitled',
+      subtitle: info.subtitle ?? null, authors: Array.isArray(info.authors) && info.authors.length ? info.authors : ['Unknown Author'],
+      description: info.description ?? '', isbn13, isbn10, pageCount: typeof info.pageCount === 'number' ? info.pageCount : null,
+      publishedDate: info.publishedDate ?? null, publisher: info.publisher ?? null,
+      categories: Array.isArray(info.categories) ? info.categories : [], averageRating: typeof info.averageRating === 'number' ? info.averageRating : null,
+      coverUrl,
+    };
+  }
+
+  private normalizeOpenLibraryBook(doc: Record<string, any>): ExternalBook {
+    const isbn13 = Array.isArray(doc.isbn) ? doc.isbn.find((value: string) => value.length === 13) ?? null : null;
+    const isbn10 = Array.isArray(doc.isbn) ? doc.isbn.find((value: string) => value.length === 10) ?? null : null;
+    const coverUrl = doc.cover_i
+      ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg`
+      : isbn13 || isbn10
+        ? `https://covers.openlibrary.org/b/isbn/${isbn13 || isbn10}-L.jpg?default=false`
+        : null;
+    return {
+      externalId: String(doc.key ?? doc.edition_key?.[0] ?? `${doc.title}-${doc.first_publish_year ?? ''}`),
+      source: 'open_library', title: doc.title ?? 'Untitled', subtitle: null,
+      authors: Array.isArray(doc.author_name) && doc.author_name.length ? doc.author_name : ['Unknown Author'],
+      description: '', isbn13, isbn10, pageCount: null, publishedDate: doc.first_publish_year ? String(doc.first_publish_year) : null,
+      publisher: Array.isArray(doc.publisher) ? doc.publisher[0] ?? null : null,
+      categories: Array.isArray(doc.subject) ? doc.subject.slice(0, 10) : [], averageRating: null, coverUrl,
+    };
+  }
 
   async addWantToRead(
     userId: string,
@@ -497,7 +615,7 @@ export class BooksService {
         take: 5,
         orderBy: { title: 'asc' },
       }),
-      this.searchPenguinBooks(q),
+      this.searchExternalBooks(q, 5),
     ]);
 
     // Which of the matching library books are already on this user's shelves
@@ -550,16 +668,18 @@ export class BooksService {
       });
     }
 
-    for (const item of external as any[]) {
-      if (isSeen(item.isbn, item.title, item.author)) continue;
-      markSeen(item.isbn, item.title, item.author);
+    for (const item of external.items) {
+      const isbn = item.isbn13 ?? item.isbn10;
+      const author = item.authors[0] ?? 'Unknown Author';
+      if (isSeen(isbn, item.title, author)) continue;
+      markSeen(isbn, item.title, author);
       results.push({
-        key: `ext-${item.isbn || item.id}`,
+        key: `ext-${item.externalId}`,
         title: item.title,
-        author: item.author,
-        coverImage: item.coverImage || null,
-        isbn: item.isbn || undefined,
-        genre: item.genre || undefined,
+        author,
+        coverImage: item.coverUrl,
+        isbn: isbn || undefined,
+        genre: item.categories[0] || undefined,
         pageCount: item.pageCount || undefined,
         source: 'external',
       });
@@ -754,6 +874,17 @@ export class BooksService {
   }
 
   async getRecommendedBooks(userId: string, limit = 10) {
+    try {
+      return await this.getRecommendedBooksUnsafe(userId, limit);
+    } catch (error) {
+      // Recommendations are an enhancement; an empty catalog or a transient
+      // database/provider failure must never take down the page.
+      console.error('Recommendations unavailable:', error);
+      return [];
+    }
+  }
+
+  private async getRecommendedBooksUnsafe(userId: string, limit = 10) {
     // The homepage asks for a few; the Recommended page asks for more
     const take =
       Number.isInteger(limit) && limit > 0 ? Math.min(limit, 50) : 10;

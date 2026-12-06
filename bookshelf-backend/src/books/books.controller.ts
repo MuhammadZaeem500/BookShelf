@@ -141,6 +141,20 @@ export class BooksController {
     return this.booksService.getTrendingSearches();
   }
 
+  @Get('external/search')
+  async searchExternalBooks(
+    @Query('q') query?: string,
+    @Query('maxResults') maxResults?: string,
+    @Query('startIndex') startIndex?: string,
+  ) {
+    if (!query?.trim()) throw new BadRequestException('Query parameter q is required.');
+    return this.booksService.searchExternalBooks(
+      query,
+      maxResults ? Number(maxResults) : 20,
+      startIndex ? Number(startIndex) : 0,
+    );
+  }
+
   @Delete('trending/clear')
   async clearTrendingSearches() {
     return this.booksService.clearTrendingSearches();
