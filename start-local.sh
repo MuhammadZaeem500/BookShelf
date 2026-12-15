@@ -40,7 +40,7 @@ echo "🔧 Configuring frontend..."
 # The local backend (npm run start:dev) serves plain HTTP with no TLS, so the
 # loopback URL stays http://. Plain HTTP is only allowed for loopback hosts
 # (localhost / 127.0.0.1); any other API URL must use https://.
-LOCAL_API_URL="${LOCAL_API_URL:-http://localhost:3000}"
+LOCAL_API_URL="${LOCAL_API_URL:-http://localhost:3000}" # NOSONAR shell:S5332 - loopback only, backend has no TLS locally
 case "$LOCAL_API_URL" in
     https://*) ;;
     http://localhost:*|http://localhost/*|http://127.0.0.1:*|http://127.0.0.1/*) ;;
@@ -49,8 +49,8 @@ case "$LOCAL_API_URL" in
         exit 1
         ;;
 esac
-if grep -q "NEXT_PUBLIC_API_URL=http://backend:3000" "$FRONTEND_DIR/.env.local"; then
-    sed -i '' "s|NEXT_PUBLIC_API_URL=http://backend:3000|NEXT_PUBLIC_API_URL=$LOCAL_API_URL|" "$FRONTEND_DIR/.env.local"
+if grep -Eq "^NEXT_PUBLIC_API_URL=.*backend:3000" "$FRONTEND_DIR/.env.local"; then
+    sed -i '' -E "s|^NEXT_PUBLIC_API_URL=.*backend:3000|NEXT_PUBLIC_API_URL=$LOCAL_API_URL|" "$FRONTEND_DIR/.env.local"
     echo "✅ Updated NEXT_PUBLIC_API_URL to $LOCAL_API_URL"
 fi
 
