@@ -232,7 +232,7 @@ export default function Home() {
       });
       notifyLibraryUpdated();
       setSelectedPopular(null);
-      loadDashboardData();
+      void loadDashboardData();
     } catch (err: unknown) {
       toast.error("Could not add this book", {
         description: err instanceof Error ? err.message : "Please try again.",

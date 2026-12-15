@@ -7,13 +7,21 @@ import { useAuth } from "@/context/AuthContext";
 import { fetchApi } from "@/lib/api";
 import { useRouter, useSearchParams } from "next/navigation";
 
-// Only a well-formed address from the query string may prefill the form
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Only a well-formed address from the query string may prefill the form.
+// A plain string check (no nested quantifiers, so no regex backtracking).
+function isPlausibleEmail(value: string): boolean {
+  const at = value.indexOf("@");
+  if (at <= 0 || at !== value.lastIndexOf("@")) return false;
+  if (/\s/.test(value)) return false;
+  const domain = value.slice(at + 1);
+  const dot = domain.indexOf(".");
+  return dot > 0 && dot < domain.length - 1;
+}
 
 function SignInForm() {
   const searchParams = useSearchParams();
   const emailParam = (searchParams.get("email") ?? "").trim().toLowerCase();
-  const initialEmail = EMAIL_PATTERN.test(emailParam) ? emailParam : "";
+  const initialEmail = isPlausibleEmail(emailParam) ? emailParam : "";
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);

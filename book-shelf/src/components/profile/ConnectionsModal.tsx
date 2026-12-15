@@ -66,6 +66,7 @@ export default function ConnectionsModal({
 
   return (
     <div
+      role="presentation"
       className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/40 backdrop-blur-xs p-4"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
