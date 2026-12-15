@@ -48,6 +48,7 @@ export {
 // Users & Profiles
 export {
   type ConnectionUser,
+  type ConnectionType,
   type Follower,
   type Following,
   type Notification,

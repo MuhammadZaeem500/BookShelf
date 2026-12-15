@@ -24,8 +24,13 @@ export interface UserSearchResult {
   id: string;
   name: string;
   username?: string | null;
-  booksRead: number;
+  // Null when a private account's reading is hidden from this viewer
+  booksRead: number | null;
   isFollowing: boolean;
+  // A follow request to this private profile is waiting for its owner
+  isRequested?: boolean;
+  // Private profiles need the owner to accept a follow request
+  isPrivate?: boolean;
   followsYou: boolean;
 }
 

@@ -10,9 +10,18 @@ export class ApiError extends Error {
 
 export async function fetchApi<T>(
   endpoint: string,
-  options?: RequestInit & { skipAuth?: boolean; suppressError?: boolean },
+  options?: RequestInit & {
+    skipAuth?: boolean;
+    suppressError?: boolean;
+    /** Abort and fail with a readable error if no response arrives in time. */
+    timeoutMs?: number;
+  },
 ): Promise<T | null> {
-  const { skipAuth, suppressError, ...requestInit } = options ?? {};
+  const { skipAuth, suppressError, timeoutMs, ...requestInit } = options ?? {};
+  const controller = timeoutMs ? new AbortController() : null;
+  const timer = controller
+    ? setTimeout(() => controller.abort(), timeoutMs)
+    : undefined;
   const token =
     !skipAuth && typeof window !== "undefined"
       ? localStorage.getItem("token") ||
@@ -26,6 +35,7 @@ export async function fetchApi<T>(
       `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000"}${endpoint}`,
       {
         ...requestInit,
+        signal: controller?.signal ?? requestInit.signal,
         headers: {
           "Content-Type": "application/json",
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -58,10 +68,16 @@ export async function fetchApi<T>(
     const text = await response.text();
     return text ? (JSON.parse(text) as T) : null;
   } catch (error) {
+    const timedOut = controller?.signal.aborted === true;
+    const failure = timedOut
+      ? new ApiError("The server took too long to respond. Please try again.", 408)
+      : error;
     if (suppressError) {
-      console.warn("API Error (suppressed):", error instanceof Error ? error.message : error);
+      console.warn("API Error (suppressed):", failure instanceof Error ? failure.message : failure);
       return null;
     }
-    throw error;
+    throw failure;
+  } finally {
+    clearTimeout(timer);
   }
 }

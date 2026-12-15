@@ -4,7 +4,7 @@
 
 import React from "react";
 import { Book } from "./books";
-import { ProfileStats } from "./users";
+import { ConnectionType, ProfileStats } from "./users";
 import { AuthorItem } from "./friends";
 
 // Profile & Stats Components
@@ -16,7 +16,7 @@ export interface ProfileHeaderProps {
   avatarUrl?: string | null;
   bio?: string;
   stats?: ProfileStats;
-  onStatClick?: (type: "followers" | "following") => void;
+  onStatClick?: (type: ConnectionType) => void;
   onUpdateProfile?: (data: {
     name?: string;
     username?: string;

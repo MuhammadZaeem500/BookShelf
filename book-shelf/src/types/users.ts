@@ -107,12 +107,19 @@ export interface UpdateProfileRequest {
   avatar?: string;
 }
 
+// One row in the Friends / Followers / Following lists. Never carries an email.
+export type ConnectionType = "friends" | "followers" | "following";
+
 export interface ConnectionUser {
   id: string;
-  name?: string;
-  username?: string;
-  email: string;
-  bio?: string;
+  name: string;
+  username?: string | null;
+  avatarUrl?: string | null;
+  // Null when a private account's bio is hidden from this viewer
+  bio?: string | null;
+  isPrivate: boolean;
+  isFollowing: boolean;
+  followsYou: boolean;
 }
 
 export interface UserProfileStats {
