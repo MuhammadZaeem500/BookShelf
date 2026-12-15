@@ -50,7 +50,7 @@ export default function Sidebar() {
           only the current tab shows its name, so eight tabs still fit. */}
       <nav
         aria-label="Primary"
-        className="fixed inset-x-0 bottom-0 z-40 flex items-stretch justify-around border-t border-line bg-transparent px-1 py-2 pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 flex items-stretch justify-around border-t border-line bg-surface px-1 py-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-1px_0_0_var(--border-subtle)] lg:hidden"
       >
         {navItems.map((item) => {
           const Icon = item.icon;

@@ -120,7 +120,7 @@ export default function ConnectionsModal({
           </button>
         </div>
 
-        <div role="tablist" aria-label="Connections" className="grid grid-cols-3 gap-1.5 px-5 pb-3 border-b border-line sm:flex sm:gap-2">
+        <div role="tablist" aria-label="Connections" className="flex gap-1.5 overflow-x-auto px-5 pb-3 pt-1 border-b border-line [scrollbar-width:none] sm:gap-2">
           {TABS.map((tab) => {
             const selected = tab.type === activeType;
             return (
@@ -137,7 +137,7 @@ export default function ConnectionsModal({
                 tabIndex={selected ? 0 : -1}
                 onKeyDown={onTabKeyDown}
                 onClick={() => setActiveType(tab.type)}
-                className={`min-w-0 truncate whitespace-nowrap rounded-full px-2 py-1.5 text-[13px] font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-accent sm:px-3.5 sm:text-sm ${
+                className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-accent sm:px-3.5 ${
                   selected ? "bg-accent/10 text-accent" : "bg-subtle text-ink-soft hover:text-ink"
                 }`}
               >
@@ -183,8 +183,9 @@ export default function ConnectionsModal({
               {items.map((item) => (
                 <li
                   key={item.id}
-                  className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3"
+                  className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-3 sm:flex-row sm:items-center"
                 >
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
                   {item.avatarUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={item.avatarUrl} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" />
@@ -199,23 +200,26 @@ export default function ConnectionsModal({
                   )}
 
                   <div className="min-w-0 flex-1">
-                    <p className="flex min-w-0 items-center gap-1.5 text-sm font-bold text-ink">
-                      <span className="truncate">{item.name}</span>
+                    <p className="flex min-w-0 flex-wrap items-center gap-1.5 text-sm font-bold text-ink">
+                      <span className="break-words sm:truncate">{item.name}</span>
                       {item.isPrivate && <PrivateTag />}
                     </p>
-                    <p className="truncate text-xs text-muted">
+                    <p className="break-all text-xs text-muted sm:truncate sm:break-normal">
                       {item.username ? `@${item.username}` : "Reader"}
                       {item.followsYou && activeType !== "followers" ? " · Follows you" : ""}
                     </p>
-                    {item.bio && <p className="truncate text-xs text-ink-soft">{item.bio}</p>}
+                    {item.bio && <p className="break-words text-xs text-ink-soft sm:truncate">{item.bio}</p>}
+                  </div>
                   </div>
 
-                  <FollowButton
-                    userId={item.id}
-                    initialFollowing={item.isFollowing}
-                    isPrivate={item.isPrivate}
-                    followsYou={item.followsYou}
-                  />
+                  <div className="shrink-0 sm:self-center">
+                    <FollowButton
+                      userId={item.id}
+                      initialFollowing={item.isFollowing}
+                      isPrivate={item.isPrivate}
+                      followsYou={item.followsYou}
+                    />
+                  </div>
                 </li>
               ))}
             </ul>
