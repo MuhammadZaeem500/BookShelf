@@ -148,10 +148,10 @@ export default function NotificationsPage() {
       <section aria-labelledby="follow-requests-heading" className="space-y-2">
         <h2 id="follow-requests-heading" className="text-sm font-semibold text-ink">Follow requests</h2>
         {followRequests.map((request) => (
-          <article key={request.id} className="liquid-glass flex min-w-0 items-center gap-3 rounded-2xl border border-line bg-surface p-4">
+          <article key={request.id} className="flex min-w-0 items-center gap-3 rounded-2xl border border-line bg-surface p-4">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-subtle text-accent"><UserPlus className="h-4 w-4" /></span>
             <div className="min-w-0 flex-1">
-              <p className="text-sm leading-relaxed text-ink"><strong>{request.user.name}</strong>{" "}wants to follow you</p>
+              <p className="break-words text-sm leading-relaxed text-ink"><strong>{request.user.name}</strong>{" "}wants to follow you</p>
               <time suppressHydrationWarning className="mt-1 block text-xs text-ink-soft">{new Date(request.createdAt).toLocaleString()}</time>
             </div>
             <div className="flex shrink-0 flex-wrap justify-end gap-2">
@@ -163,9 +163,9 @@ export default function NotificationsPage() {
       </section>
     )}
     <section className="space-y-2" aria-live="polite">
-      {!loading && items.length === 0 ? <div className="liquid-glass rounded-2xl border border-line bg-surface px-6 py-12 text-center text-sm text-ink-soft"><Bell className="mx-auto mb-3 h-6 w-6 text-accent" />{unread ? "You’re all caught up." : "No notifications yet."}</div> : items.map((item) => <article key={item.id} className={`liquid-glass flex min-w-0 items-start gap-3 rounded-2xl border border-line bg-surface p-4 ${item.unread ? "ring-1 ring-accent/10" : ""}`}>
+      {!loading && items.length === 0 ? <div className="rounded-2xl border border-line bg-surface px-6 py-12 text-center text-sm text-ink-soft"><Bell className="mx-auto mb-3 h-6 w-6 text-accent" />{unread ? "You’re all caught up." : "No notifications yet."}</div> : items.map((item) => <article key={item.id} className={`flex min-w-0 items-start gap-3 rounded-2xl border border-line bg-surface p-4 ${item.unread ? "ring-1 ring-accent/10" : ""}`}>
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-subtle text-accent"><Bell className="h-4 w-4" /></span>
-        <div className="min-w-0 flex-1"><p className="text-sm leading-relaxed text-ink"><strong>{item.user}</strong>{" "}{item.action}{" "}{item.target && <strong className="font-serif text-accent">“{item.target}”</strong>}</p><time suppressHydrationWarning className="mt-1 block text-xs text-ink-soft">{item.createdAt ? new Date(item.createdAt).toLocaleString() : item.time}</time></div>
+        <div className="min-w-0 flex-1 break-words"><p className="text-sm leading-relaxed text-ink"><strong>{item.user}</strong>{" "}{item.action}{" "}{item.target && <strong className="font-serif text-accent">“{item.target}”</strong>}</p><time suppressHydrationWarning className="mt-1 block text-xs text-ink-soft">{item.createdAt ? new Date(item.createdAt).toLocaleString() : item.time}</time></div>
         {item.unread && <button title="Mark as read" aria-label="Mark as read" onClick={() => void markRead(item)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-soft hover:text-accent"><Check className="h-4 w-4" /></button>}
         <button title="Delete notification" aria-label="Delete notification" onClick={(event) => void dismiss(item, event)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-soft opacity-70 transition-opacity hover:text-red-500 hover:opacity-100 focus-visible:text-red-500"><Trash2 className="h-4 w-4" /></button>
       </article>)}

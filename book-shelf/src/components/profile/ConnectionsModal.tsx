@@ -120,7 +120,7 @@ export default function ConnectionsModal({
           </button>
         </div>
 
-        <div role="tablist" aria-label="Connections" className="flex gap-2 px-5 pb-3 border-b border-line">
+        <div role="tablist" aria-label="Connections" className="grid grid-cols-3 gap-1.5 px-5 pb-3 border-b border-line sm:flex sm:gap-2">
           {TABS.map((tab) => {
             const selected = tab.type === activeType;
             return (
@@ -137,7 +137,7 @@ export default function ConnectionsModal({
                 tabIndex={selected ? 0 : -1}
                 onKeyDown={onTabKeyDown}
                 onClick={() => setActiveType(tab.type)}
-                className={`rounded-full px-3.5 py-1.5 text-sm font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-accent ${
+                className={`min-w-0 truncate whitespace-nowrap rounded-full px-2 py-1.5 text-[13px] font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-accent sm:px-3.5 sm:text-sm ${
                   selected ? "bg-accent/10 text-accent" : "bg-subtle text-ink-soft hover:text-ink"
                 }`}
               >

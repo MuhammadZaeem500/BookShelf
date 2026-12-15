@@ -168,25 +168,25 @@ export default function NotificationDropdown({
 
   return <>
     <div role="presentation" className="fixed inset-0 z-40 bg-scrim/20 backdrop-blur-[1px] sm:bg-transparent sm:backdrop-blur-none" onClick={onClose} />
-    <section aria-label="Notifications" className="liquid-glass fixed inset-x-4 top-16 z-50 flex max-h-[80dvh] w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96">
+    <section aria-label="Notifications" className="fixed inset-x-3 top-16 z-50 flex max-h-[80dvh] w-[calc(100vw-1.5rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 sm:max-w-none">
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-subtle/50 px-3 py-3 sm:px-4">
         <div className="flex items-center gap-2"><h2 className="text-sm font-semibold text-ink">Notifications</h2><span className="pill pill-neutral">{unreadCount} unread</span></div>
         <button type="button" onClick={onClose} className="btn btn-ghost h-9 w-9 p-0 sm:hidden" aria-label="Close notifications"><X className="h-4 w-4" /></button>
       </header>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-2">
-        <div className="flex gap-1">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line px-3 py-2">
+        <div className="flex shrink-0 gap-1">
           {(["All", "Unread"] as const).map((label) => <button key={label} type="button" onClick={() => setUnreadOnly(label === "Unread")} className={`rounded-full px-3 py-1.5 text-xs font-semibold ${unreadOnly === (label === "Unread") ? "bg-accent/10 text-accent" : "text-ink-soft"}`}>{label}</button>)}
         </div>
-        <div className="flex items-center gap-2">
-        <button type="button" disabled={!unreadCount} onClick={() => void markAllRead()} className="flex items-center gap-1 text-xs font-medium text-accent disabled:opacity-50"><Check className="h-3.5 w-3.5 shrink-0" />Mark all read</button>
-        {notifications.length > 0 && <button type="button" onClick={() => void clearAll()} className="text-xs font-medium text-ink-soft opacity-70 hover:text-danger hover:opacity-100 focus-visible:text-danger">Clear all</button>}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <button type="button" disabled={!unreadCount} onClick={() => void markAllRead()} className="flex items-center gap-1 whitespace-nowrap text-xs font-medium text-accent disabled:opacity-50"><Check className="h-3.5 w-3.5 shrink-0" />Mark all read</button>
+        {notifications.length > 0 && <button type="button" onClick={() => void clearAll()} className="whitespace-nowrap text-xs font-medium text-ink-soft opacity-70 hover:text-danger hover:opacity-100 focus-visible:text-danger">Clear all</button>}
         </div>
       </div>
       <div className="max-h-[60dvh] divide-y divide-line overflow-y-auto">
         {notifications.length === 0 && !loading ? <div className="px-5 py-10 text-center text-sm text-muted">{unreadOnly ? "You’re all caught up." : "No notifications yet."}</div> : notifications.map((item) => <article key={item.id} className={`flex items-start gap-3 p-3 ${item.unread ? "bg-subtle/70" : ""}`}>
           <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-subtle">{iconFor(item.type)}</span>
           <button type="button" onClick={() => navigate(item)} className="min-w-0 flex-1 text-left">
-            <span className="block text-sm leading-snug text-ink"><strong>{item.user}</strong>{" "}{item.action}{" "}{item.target && <strong className="font-serif text-accent">“{item.target}”</strong>}</span>
+            <span className="block break-words text-sm leading-snug text-ink"><strong>{item.user}</strong>{" "}{item.action}{" "}{item.target && <strong className="font-serif text-accent">“{item.target}”</strong>}</span>
             <span className="meta mt-1 block">{time(item)}</span>
           </button>
           {item.unread && <span aria-label="Unread" className="mt-2 h-2 w-2 shrink-0 rounded-full bg-accent" />}
