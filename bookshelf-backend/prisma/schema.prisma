@@ -146,7 +146,7 @@ model Review {
   id        String   @id @default(uuid())
   userId    String
   bookId    String
-  rating    Int?
+  rating    Float?
   content   String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

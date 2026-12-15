@@ -149,7 +149,7 @@ export class UsersController {
   @Get('me/reading-goal')
   getReadingGoal(@Request() req: any, @Query('year') yearStr?: string) {
     const userId = this.extractUserId(req);
-    const year = yearStr ? parseInt(yearStr, 10) : new Date().getFullYear();
+    const year = yearStr ? Number.parseInt(yearStr, 10) : new Date().getFullYear();
     return this.usersService.getReadingGoalStats(userId, year);
   }
 

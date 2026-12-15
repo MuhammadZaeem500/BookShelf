@@ -10,9 +10,6 @@ import { FollowPermission, ReadingStatus } from '@prisma/client';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { NotificationsService } from '../notifications/notifications.service';
 
-// Total used (and shown in the UI) when a book has no stored page count.
-export const DEFAULT_PAGE_COUNT = 300;
-
 export const DEFAULT_NOTIFICATION_SETTINGS = {
   newFollowers: true,
   friendActivity: true,
@@ -665,7 +662,7 @@ export class UsersService {
         bookId: ub.bookId,
         rating: review?.rating ?? 0,
         review: review?.content ?? '',
-        pages: ub.book?.pageCount || DEFAULT_PAGE_COUNT,
+        pages: ub.book?.pageCount ?? null,
         coverUrl: ub.book?.coverImage,
         hasReview: Boolean(review?.content?.trim()),
         coverGradient: 'from-[#8B4513] to-[#5C2E0B]',
@@ -767,7 +764,7 @@ export class UsersService {
       id: userBook.id,
       status: userBook.status,
       currentPage: userBook.pagesRead || 0,
-      totalPages: userBook.book?.pageCount || DEFAULT_PAGE_COUNT,
+      totalPages: userBook.book?.pageCount ?? null,
       book: {
         id: userBook.book.id,
         title: userBook.book.title,
@@ -817,8 +814,9 @@ export class UsersService {
     if (!bookInfo) {
       throw new NotFoundException('Book not found');
     }
-    const totalPages = bookInfo.pageCount || DEFAULT_PAGE_COUNT;
-    if (pagesRead > totalPages) {
+    const totalPages = bookInfo.pageCount;
+    // Unknown page count: nothing to check the entry against
+    if (totalPages && pagesRead > totalPages) {
       throw new BadRequestException(
         `This book has only ${totalPages} pages, so you can't log page ${pagesRead}.`,
       );

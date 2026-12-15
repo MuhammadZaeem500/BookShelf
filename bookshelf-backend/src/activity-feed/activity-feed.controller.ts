@@ -17,8 +17,8 @@ export class ActivityFeedController {
     const userId = req.user.sub || req.user.id;
     return this.activityFeedService.getTimeline(
       userId,
-      limit ? parseInt(limit, 10) : 20,
-      page ? parseInt(page, 10) : 1,
+      limit ? Number.parseInt(limit, 10) : 20,
+      page ? Number.parseInt(page, 10) : 1,
       scope === 'me' ? 'me' : 'friends',
     );
   }

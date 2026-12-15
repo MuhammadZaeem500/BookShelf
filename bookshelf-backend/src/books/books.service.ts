@@ -1,3 +1,4 @@
+import { isValidRating, RATING_ERROR } from '../reviews/rating';
 import {
   BadRequestException,
   Injectable,
@@ -9,7 +10,6 @@ import { PrismaService } from '../prisma/prisma.service';
 import { Book, ReadingStatus } from '@prisma/client';
 import { ActivityFeedService } from '../activity-feed/activity-feed.service';
 import { NotificationsService } from '../notifications/notifications.service';
-import { DEFAULT_PAGE_COUNT } from '../users/users.service';
 import { mapPrhTitle } from './prh.mapper';
 
 export interface ExternalBook {
@@ -221,13 +221,8 @@ export class BooksService {
     }
 
     const rating = dto.rating ?? undefined;
-    if (
-      rating !== undefined &&
-      (!Number.isInteger(rating) || rating < 1 || rating > 5)
-    ) {
-      throw new BadRequestException(
-        'Rating must be a whole number between 1 and 5.',
-      );
+    if (rating !== undefined && !isValidRating(rating)) {
+      throw new BadRequestException(RATING_ERROR);
     }
 
     const reviewText = dto.review?.trim() || undefined;
@@ -253,7 +248,7 @@ export class BooksService {
         : dto.finishedAt;
       explicitFinishedAt = new Date(raw);
       if (
-        isNaN(explicitFinishedAt.getTime()) ||
+        Number.isNaN(explicitFinishedAt.getTime()) ||
         explicitFinishedAt.getUTCFullYear() < 1900
       ) {
         throw new BadRequestException('Invalid date read.');
@@ -333,13 +328,14 @@ export class BooksService {
           ? previous.finishedAt
           : now))
       : null;
-    const totalPages = book.pageCount || DEFAULT_PAGE_COUNT;
+    const totalPages = book.pageCount ?? null;
     const statusChanged = !previous || previous.status !== status;
 
     // Finished books count as fully read. Re-starting a finished book resets
     // progress so it doesn't appear 100% done in "Continue reading".
+    // A finished book only gets a page count when the book has one stored
     const progress = isFinished
-      ? { pagesRead: totalPages, percentage: 100 }
+      ? { ...(totalPages ? { pagesRead: totalPages } : {}), percentage: 100 }
       : isReading && previous?.status === ReadingStatus.READ
         ? { pagesRead: 0, percentage: 0 }
         : {};
@@ -749,7 +745,7 @@ export class BooksService {
 
     if (releaseDate) {
       const parsedDate = new Date(releaseDate);
-      if (!isNaN(parsedDate.getTime())) {
+      if (!Number.isNaN(parsedDate.getTime())) {
         andConditions.push({ releaseDate: { gte: parsedDate } });
       }
     }
@@ -775,10 +771,62 @@ export class BooksService {
         : [];
     const statusByBook = new Map(shelved.map((s) => [s.bookId, s.status]));
 
+    const bookIds = books.map((b) => b.id);
+    const [ratingStats, reviewRows] =
+      bookIds.length > 0
+        ? await Promise.all([
+            this.prisma.review.groupBy({
+              by: ['bookId'],
+              where: { bookId: { in: bookIds }, rating: { not: null } },
+              _avg: { rating: true },
+              _count: { rating: true },
+            }),
+            this.prisma.review.findMany({
+              where: { bookId: { in: bookIds }, content: { not: null } },
+              orderBy: { updatedAt: 'desc' },
+              take: bookIds.length * 5,
+              include: {
+                user: { select: { name: true, username: true } },
+              },
+            }),
+          ])
+        : [[], []];
+
+    const statsByBook = new Map(
+      ratingStats.map((s) => [
+        s.bookId,
+        {
+          avgRating:
+            s._avg.rating === null ? null : Math.round(s._avg.rating * 10) / 10,
+          ratingCount: s._count.rating,
+        },
+      ]),
+    );
+
+    // Up to two written reviews per book, newest first
+    const reviewsByBook = new Map<string, typeof reviewRows>();
+    for (const review of reviewRows) {
+      if (!review.content?.trim()) continue;
+      const list = reviewsByBook.get(review.bookId) ?? [];
+      if (list.length < 2) {
+        list.push(review);
+        reviewsByBook.set(review.bookId, list);
+      }
+    }
+
     return {
       data: books.map((book) => ({
         ...book,
         userStatus: statusByBook.get(book.id),
+        avgRating: statsByBook.get(book.id)?.avgRating ?? null,
+        ratingCount: statsByBook.get(book.id)?.ratingCount ?? 0,
+        reviews: (reviewsByBook.get(book.id) ?? []).map((r) => ({
+          id: r.id,
+          rating: r.rating,
+          content: r.content,
+          updatedAt: r.updatedAt,
+          user: r.user,
+        })),
       })),
       meta: {
         total,

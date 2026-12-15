@@ -89,7 +89,7 @@ export function mapPrhTitle(item: any): MappedPrhBook | null {
         ? pages
         : undefined,
     releaseDate:
-      date && !isNaN(date.getTime()) && date.getUTCFullYear() >= 1400
+      date && !Number.isNaN(date.getTime()) && date.getUTCFullYear() >= 1400
         ? date
         : undefined,
     language: LANGUAGE_NAMES[String(item.language ?? '').toUpperCase()],

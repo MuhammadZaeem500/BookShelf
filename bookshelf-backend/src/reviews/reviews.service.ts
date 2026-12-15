@@ -1,3 +1,4 @@
+import { isValidRating, RATING_ERROR } from './rating';
 import {
   Injectable,
   NotFoundException,
@@ -168,10 +169,8 @@ export class ReviewsService {
 
   private assertValidRating(rating?: number | null) {
     if (rating === undefined || rating === null) return;
-    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
-      throw new BadRequestException(
-        'Rating must be a whole number between 1 and 5.',
-      );
+    if (!isValidRating(rating)) {
+      throw new BadRequestException(RATING_ERROR);
     }
   }
 
@@ -293,7 +292,7 @@ export class ReviewsService {
   }
 
   async getCurrentlyReading(userId: string) {
-    return this.prisma.userBook.findFirst({
+    const userBook = await this.prisma.userBook.findFirst({
       where: {
         userId,
         status: ReadingStatus.READING,
@@ -303,6 +302,14 @@ export class ReviewsService {
       },
       orderBy: { updatedAt: 'desc' },
     });
+    if (!userBook) return null;
+
+    // Same progress fields the dashboard reads from /users/me/currently-reading
+    return {
+      ...userBook,
+      currentPage: userBook.pagesRead,
+      totalPages: userBook.book.pageCount ?? null,
+    };
   }
 
   async getPopularBooks(limit = 6) {

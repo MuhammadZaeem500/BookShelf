@@ -78,7 +78,7 @@ export class BooksController {
 
   @Get('want-to-read')
   async getWantToRead(@Request() req: any, @Query('limit') limit?: string) {
-    const take = limit ? parseInt(limit, 10) : 3;
+    const take = limit ? Number.parseInt(limit, 10) : 3;
     const userId = this.extractUserId(req);
     return this.booksService.getWantToRead(userId, take);
   }
@@ -98,7 +98,7 @@ export class BooksController {
   @Get('recent')
   async getRecentReading(@Request() req: any, @Query('limit') limit?: string) {
     const userId = this.extractUserId(req);
-    const take = limit ? parseInt(limit, 10) : 5;
+    const take = limit ? Number.parseInt(limit, 10) : 5;
     return this.booksService.getRecentReading(userId, take);
   }
 
@@ -171,7 +171,7 @@ export class BooksController {
   @UseGuards(JwtAuthGuard)
   async getRecommendedBooks(@Req() req: any, @Query('limit') limit?: string) {
     const userId = req.user.sub || req.user.id;
-    const parsed = limit ? parseInt(limit, 10) : 10;
+    const parsed = limit ? Number.parseInt(limit, 10) : 10;
     return this.booksService.getRecommendedBooks(
       userId,
       Number.isInteger(parsed) && parsed > 0 ? parsed : 10,

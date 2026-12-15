@@ -67,7 +67,7 @@ export class ReviewsController {
 
   @Get('popular')
   getPopularBooks(@Query('limit') limit?: string) {
-    const parsedLimit = limit ? parseInt(limit, 10) : 6;
+    const parsedLimit = limit ? Number.parseInt(limit, 10) : 6;
     return this.reviewsService.getPopularBooks(parsedLimit);
   }
 }
