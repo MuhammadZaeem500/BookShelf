@@ -7,8 +7,12 @@ describe('UsersService people search and follow', () => {
     friendship: {
       findMany: jest.fn(),
       findUnique: jest.fn(),
+      findFirst: jest.fn(),
       upsert: jest.fn(),
+      update: jest.fn(),
+      deleteMany: jest.fn(),
     },
+    userSettings: { upsert: jest.fn(), findMany: jest.fn() },
     book: { findUnique: jest.fn() },
     favoriteBook: {
       findMany: jest.fn(),
@@ -21,6 +25,7 @@ describe('UsersService people search and follow', () => {
 
   beforeEach(() => {
     jest.resetAllMocks();
+    prisma.userSettings.findMany.mockResolvedValue([]);
     service = new UsersService(prisma as any, notifications as any);
   });
 
@@ -37,13 +42,22 @@ describe('UsersService people search and follow', () => {
           id: 'u1',
           name: 'Ada Lovelace',
           username: 'ada',
+          settings: { publicProfile: true },
           _count: { userBooks: 3 },
         },
-        { id: 'u2', name: null, username: 'grace', _count: { userBooks: 0 } },
+        {
+          id: 'u2',
+          name: null,
+          username: 'grace',
+          settings: { publicProfile: false },
+          _count: { userBooks: 5 },
+        },
       ]);
+      // u2 is private; the viewer has no approved follow to it
+      prisma.userSettings.findMany.mockResolvedValue([{ userId: 'u2' }]);
       prisma.friendship.findMany.mockResolvedValue([
-        { senderId: 'me', receiverId: 'u1' },
-        { senderId: 'u2', receiverId: 'me' },
+        { senderId: 'me', receiverId: 'u1', status: 'ACCEPTED', kind: 'FOLLOW' },
+        { senderId: 'u2', receiverId: 'me', status: 'ACCEPTED', kind: 'FOLLOW' },
       ]);
 
       const result = await service.searchUsers('me', ' gr ');
@@ -54,15 +68,20 @@ describe('UsersService people search and follow', () => {
           name: 'Ada Lovelace',
           username: 'ada',
           booksRead: 3,
+          isPrivate: false,
           isFollowing: true,
+          isRequested: false,
           followsYou: false,
         },
         {
           id: 'u2',
           name: 'grace',
           username: 'grace',
-          booksRead: 0,
+          // Private and the viewer is not an approved follower: count hidden
+          booksRead: null,
+          isPrivate: true,
           isFollowing: false,
+          isRequested: false,
           followsYou: true,
         },
       ]);
@@ -173,19 +192,106 @@ describe('UsersService people search and follow', () => {
       prisma.user.findUnique
         .mockResolvedValueOnce({ id: 'u1' }) // the person being followed
         .mockResolvedValueOnce({ name: 'Me', username: null, email: 'm@x.io' });
+      prisma.userSettings.upsert.mockResolvedValue({ publicProfile: true });
       prisma.friendship.findUnique.mockResolvedValue(null);
       prisma.friendship.upsert.mockResolvedValue({});
 
-      await service.followUser('me', 'u1');
+      const result = await service.followUser('me', 'u1');
 
+      expect(result.status).toBe('ACCEPTED');
       expect(notifications.notify).toHaveBeenCalledWith(
         'u1',
         expect.objectContaining({
           type: 'follow',
           actorName: 'Me',
+          action: 'started following you',
           dedupeMinutes: 60,
         }),
       );
+    });
+
+    it('sends a follow request, not a follow, to a private profile', async () => {
+      prisma.user.findUnique
+        .mockResolvedValueOnce({ id: 'u1' })
+        .mockResolvedValueOnce({ name: 'Me', username: null, email: 'm@x.io' });
+      prisma.userSettings.upsert.mockResolvedValue({ publicProfile: false });
+      prisma.friendship.findUnique.mockResolvedValue(null);
+      prisma.friendship.upsert.mockResolvedValue({});
+
+      const result = await service.followUser('me', 'u1');
+
+      expect(result.status).toBe('PENDING');
+      expect(prisma.friendship.upsert).toHaveBeenCalledWith(
+        expect.objectContaining({
+          update: { status: 'PENDING', kind: 'FOLLOW' },
+          create: expect.objectContaining({ status: 'PENDING', kind: 'FOLLOW' }),
+        }),
+      );
+      expect(notifications.notify).toHaveBeenCalledWith(
+        'u1',
+        expect.objectContaining({ action: 'requested to follow you' }),
+      );
+    });
+
+    it('does not create a second request while one is already pending', async () => {
+      prisma.user.findUnique.mockResolvedValueOnce({ id: 'u1' });
+      prisma.userSettings.upsert.mockResolvedValue({ publicProfile: false });
+      prisma.friendship.findUnique.mockResolvedValue({ status: 'PENDING' });
+
+      const result = await service.followUser('me', 'u1');
+
+      expect(result.status).toBe('PENDING');
+      expect(prisma.friendship.upsert).not.toHaveBeenCalled();
+      expect(notifications.notify).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('follow requests', () => {
+    it('only the private user can accept, and accepting makes it a follow', async () => {
+      prisma.friendship.findUnique.mockResolvedValue({
+        id: 'r1',
+        senderId: 'requester',
+        receiverId: 'me',
+        status: 'PENDING',
+        kind: 'FOLLOW',
+      });
+      prisma.user.findUnique.mockResolvedValue({ name: 'Me', username: null, email: 'm@x.io' });
+
+      const result = await service.acceptFollowRequest('me', 'r1');
+
+      expect(result.status).toBe('ACCEPTED');
+      expect(prisma.friendship.update).toHaveBeenCalledWith({
+        where: { id: 'r1' },
+        data: { status: 'ACCEPTED' },
+      });
+      expect(notifications.notify).toHaveBeenCalledWith(
+        'requester',
+        expect.objectContaining({ action: 'accepted your follow request' }),
+      );
+    });
+
+    it('refuses to accept a request addressed to someone else', async () => {
+      prisma.friendship.findUnique.mockResolvedValue({
+        id: 'r1',
+        senderId: 'requester',
+        receiverId: 'someone-else',
+        status: 'PENDING',
+      });
+
+      await expect(service.acceptFollowRequest('me', 'r1')).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+      expect(prisma.friendship.update).not.toHaveBeenCalled();
+    });
+
+    it('declining removes only the caller\'s pending request', async () => {
+      prisma.friendship.deleteMany.mockResolvedValue({ count: 1 });
+
+      await service.declineFollowRequest('me', 'r1');
+
+      expect(prisma.friendship.deleteMany).toHaveBeenCalledWith({
+        where: { id: 'r1', receiverId: 'me', status: 'PENDING', kind: 'FOLLOW' },
+      });
     });
   });
 });

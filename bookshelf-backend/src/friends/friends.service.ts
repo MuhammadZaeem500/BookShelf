@@ -7,6 +7,7 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { FriendshipStatus } from '@prisma/client';
 import { NotificationsService } from '../notifications/notifications.service';
+import { canViewProfile } from '../privacy/profile-visibility';
 
 @Injectable()
 export class FriendsService {
@@ -26,6 +27,7 @@ export class FriendsService {
   async searchUsers(currentUserId: string, query: string) {
     if (!query || query.trim().length === 0) return [];
 
+    // Emails are never returned, to anyone
     return this.prisma.user.findMany({
       where: {
         id: { not: currentUserId },
@@ -36,7 +38,6 @@ export class FriendsService {
       },
       select: {
         id: true,
-        email: true,
         name: true,
       },
       take: 10,
@@ -86,7 +87,8 @@ export class FriendsService {
       where: { id: requestId },
     });
 
-    if (!request || request.receiverId !== userId) {
+    // Follow requests are accepted or declined only via /users/me/follow-requests
+    if (!request || request.receiverId !== userId || request.kind !== 'FRIEND') {
       throw new NotFoundException('Friend request not found');
     }
 
@@ -126,8 +128,8 @@ export class FriendsService {
         OR: [{ senderId: userId }, { receiverId: userId }],
       },
       include: {
-        sender: { select: { id: true, email: true, name: true } },
-        receiver: { select: { id: true, email: true, name: true } },
+        sender: { select: { id: true, name: true, username: true } },
+        receiver: { select: { id: true, name: true, username: true } },
       },
     });
 
@@ -138,21 +140,28 @@ export class FriendsService {
 
   async getPendingRequests(userId: string) {
     return this.prisma.friendship.findMany({
-      where: { receiverId: userId, status: FriendshipStatus.PENDING },
+      where: {
+        receiverId: userId,
+        status: FriendshipStatus.PENDING,
+        kind: 'FRIEND',
+      },
       include: {
         sender: { select: { id: true, email: true, name: true } },
       },
     });
   }
 
-  async getUserProfile(targetUserId: string) {
+  // A private account shows only its name and join date to viewers who are
+  // not approved followers. Emails are never returned.
+  async getUserProfile(viewerId: string, targetUserId: string) {
     const user = await this.prisma.user.findUnique({
       where: { id: targetUserId },
       select: {
         id: true,
-        email: true,
         name: true,
+        username: true,
         createdAt: true,
+        settings: { select: { publicProfile: true } },
         _count: {
           select: {
             userBooks: true,
@@ -163,6 +172,23 @@ export class FriendsService {
     });
 
     if (!user) throw new NotFoundException('User profile not found');
-    return user;
+
+    const visible = await canViewProfile(this.prisma, viewerId, targetUserId);
+    if (!visible) {
+      return {
+        id: user.id,
+        name: user.name,
+        username: user.username,
+        createdAt: user.createdAt,
+        isPrivate: true,
+        counts: null,
+      };
+    }
+    const { settings, _count, ...rest } = user;
+    return {
+      ...rest,
+      isPrivate: settings?.publicProfile === false,
+      counts: { books: _count.userBooks, reviews: _count.reviews },
+    };
   }
 }

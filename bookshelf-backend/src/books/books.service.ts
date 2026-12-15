@@ -382,21 +382,27 @@ export class BooksService {
       });
     }
 
+    // Side effects below never change the saved shelf entry, so the reader's
+    // request does not wait for Redis, the activity feed, or notifications.
     if (isNewBook) {
-      await this.jobsQueue.add(
-        'book-created',
-        {
-          bookId: book.id,
-          title: book.title,
-          author: book.author,
-          userId,
-        },
-        {
-          attempts: 3,
-          backoff: { type: 'exponential', delay: 1000 },
-          removeOnComplete: true,
-        },
-      );
+      this.jobsQueue
+        .add(
+          'book-created',
+          {
+            bookId: book.id,
+            title: book.title,
+            author: book.author,
+            userId,
+          },
+          {
+            attempts: 3,
+            backoff: { type: 'exponential', delay: 1000 },
+            removeOnComplete: true,
+          },
+        )
+        .catch((error: unknown) =>
+          console.error('Failed to queue book-created job:', error),
+        );
     }
 
     // Log activity dynamically based on status (e.g., Want to Read vs Finished Reading)
@@ -416,20 +422,25 @@ export class BooksService {
       now.getTime() - explicitFinishedAt.getTime() > 2 * DAY_MS;
 
     if (statusChanged) {
-      await this.activityFeedService.logActivity(
-        userId,
-        isBackdated ? 'LOGGED_BOOK_PAST' : 'LOGGED_BOOK',
-        {
-          title: book.title,
-          author: book.author,
-          actionText: isBackdated ? 'added as read' : actionText,
-          rating,
-          review: reviewText,
-          ...(isBackdated ? { readOn: explicitFinishedAt?.toISOString() } : {}),
-        },
-      );
+      this.activityFeedService
+        .logActivity(
+          userId,
+          isBackdated ? 'LOGGED_BOOK_PAST' : 'LOGGED_BOOK',
+          {
+            title: book.title,
+            author: book.author,
+            actionText: isBackdated ? 'added as read' : actionText,
+            rating,
+            review: reviewText,
+            ...(isBackdated ? { readOn: explicitFinishedAt?.toISOString() } : {}),
+          },
+        )
+        .catch((error: unknown) =>
+          console.error('Failed to log book activity:', error),
+        );
       if (!isBackdated) {
-        await this.notifications.bookStatus(userId, status, book.title);
+        // notify() never throws; it is fire-and-forget like the activity log
+        void this.notifications.bookStatus(userId, status, book.title);
       }
     }
 
@@ -959,13 +970,42 @@ export class BooksService {
       if (genre) genres.set(genre, (genres.get(genre) ?? 0) + weight);
     }
 
-    const candidates = await this.prisma.book.findMany({
-      where: { id: { notIn: excludedBookIds } },
-      take: 200,
-    });
-    const recommendationSettings = await this.prisma.userSettings.findUnique({
-      where: { userId },
-      select: { preferredGenres: true, prioritizeUnread: true },
+    // Books by the reader's own authors and genres are fetched directly, so
+    // they are not lost in an unordered sample of the catalogue. The sample
+    // still runs for everything else, all in one parallel round trip.
+    const topAuthors = [...authors.keys()].slice(0, 25);
+    const topGenres = [...genres.keys()].slice(0, 25);
+    const [recommendationSettings, tasteMatches, sample] = await Promise.all([
+      this.prisma.userSettings.findUnique({
+        where: { userId },
+        select: { preferredGenres: true, prioritizeUnread: true },
+      }),
+      topAuthors.length + topGenres.length > 0
+        ? this.prisma.book.findMany({
+            where: {
+              id: { notIn: excludedBookIds },
+              OR: [
+                ...topAuthors.map((author) => ({
+                  author: { equals: author, mode: 'insensitive' as const },
+                })),
+                ...topGenres.map((genre) => ({
+                  genre: { equals: genre, mode: 'insensitive' as const },
+                })),
+              ],
+            },
+            take: 200,
+          })
+        : Promise.resolve([]),
+      this.prisma.book.findMany({
+        where: { id: { notIn: excludedBookIds } },
+        take: 200,
+      }),
+    ]);
+    const seenIds = new Set<string>();
+    const candidates = [...tasteMatches, ...sample].filter((book) => {
+      if (seenIds.has(book.id)) return false;
+      seenIds.add(book.id);
+      return true;
     });
     const preferredGenres = (recommendationSettings?.preferredGenres ?? []).map((genre) => genre.toLowerCase());
 

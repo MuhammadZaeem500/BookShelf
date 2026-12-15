@@ -146,6 +146,29 @@ export class UsersController {
     return this.usersService.unfollowUser(userId, targetId);
   }
 
+  @Get('me/connections')
+  getConnections(@Request() req: any, @Query('type') type?: string) {
+    if (type !== 'friends' && type !== 'followers' && type !== 'following') {
+      throw new BadRequestException('type must be friends, followers or following');
+    }
+    return this.usersService.getConnections(this.extractUserId(req), type);
+  }
+
+  @Get('me/follow-requests')
+  getFollowRequests(@Request() req: any) {
+    return this.usersService.getFollowRequests(this.extractUserId(req));
+  }
+
+  @Post('me/follow-requests/:requestId/accept')
+  acceptFollowRequest(@Request() req: any, @Param('requestId') requestId: string) {
+    return this.usersService.acceptFollowRequest(this.extractUserId(req), requestId);
+  }
+
+  @Post('me/follow-requests/:requestId/decline')
+  declineFollowRequest(@Request() req: any, @Param('requestId') requestId: string) {
+    return this.usersService.declineFollowRequest(this.extractUserId(req), requestId);
+  }
+
   @Get('me/reading-goal')
   getReadingGoal(@Request() req: any, @Query('year') yearStr?: string) {
     const userId = this.extractUserId(req);

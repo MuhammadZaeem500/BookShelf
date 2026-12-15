@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { FriendshipStatus } from '@prisma/client';
+import { visibleUserIds } from '../privacy/profile-visibility';
 
 // What friends never see. Who someone follows isn't announced (follows are
 // only shown to the people involved, on their own activity), books logged as
@@ -38,7 +39,8 @@ export class ActivityFeedService {
       f.senderId === userId ? f.receiverId : f.senderId,
     );
 
-    const targetUserIds = friendIds;
+    // A private account's activity reaches only its approved followers
+    const targetUserIds = [...(await visibleUserIds(this.prisma, userId, friendIds))];
 
     const activities = await this.prisma.activity.findMany({
       where: {

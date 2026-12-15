@@ -51,7 +51,8 @@ export class FriendsController {
   }
 
   @Get('profile/:userId')
-  getUserProfile(@Param('userId') targetUserId: string) {
-    return this.friendsService.getUserProfile(targetUserId);
+  getUserProfile(@Request() req: any, @Param('userId') targetUserId: string) {
+    const viewerId = req.user.userId || req.user.sub || req.user.id;
+    return this.friendsService.getUserProfile(viewerId, targetUserId);
   }
 }

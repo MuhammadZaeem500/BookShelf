@@ -1,5 +1,6 @@
 import {
   Injectable,
+  ConflictException,
   NotFoundException,
   InternalServerErrorException,
   BadRequestException,
@@ -9,6 +10,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { FollowPermission, ReadingStatus } from '@prisma/client';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { NotificationsService } from '../notifications/notifications.service';
+import { visibleUserIds } from '../privacy/profile-visibility';
 
 export const DEFAULT_NOTIFICATION_SETTINGS = {
   newFollowers: true,
@@ -17,6 +19,23 @@ export const DEFAULT_NOTIFICATION_SETTINGS = {
   reviewLikesComments: true,
   emailNotifications: false,
 } as const;
+
+export type ConnectionType = 'friends' | 'followers' | 'following';
+
+interface ConnectionSets {
+  followers: Set<string>;
+  following: Set<string>;
+}
+
+function mutualIds(sets: ConnectionSets): string[] {
+  return [...sets.following].filter((id) => sets.followers.has(id));
+}
+
+function connectionIds(sets: ConnectionSets, type: ConnectionType): string[] {
+  if (type === 'followers') return [...sets.followers];
+  if (type === 'following') return [...sets.following];
+  return mutualIds(sets);
+}
 
 @Injectable()
 export class UsersService {
@@ -42,7 +61,7 @@ export class UsersService {
   }
 
   async getUserStats(userId: string) {
-    const [booksRead, reading, wantToRead, reviews, followers, following] =
+    const [booksRead, reading, wantToRead, reviews, connections] =
       await Promise.all([
         this.prisma.userBook.count({ where: { userId, status: 'READ' } }),
         this.prisma.userBook.count({ where: { userId, status: 'READING' } }),
@@ -50,12 +69,7 @@ export class UsersService {
           where: { userId, status: 'WANT_TO_READ' },
         }),
         this.prisma.review.count({ where: { userId } }),
-        this.prisma.friendship.count({
-          where: { receiverId: userId, status: 'ACCEPTED' },
-        }),
-        this.prisma.friendship.count({
-          where: { senderId: userId, status: 'ACCEPTED' },
-        }),
+        this.connectionSets(userId),
       ]);
 
     return {
@@ -63,9 +77,69 @@ export class UsersService {
       reading,
       wantToRead,
       reviews,
-      followers,
-      following,
-      friends: followers + following,
+      followers: connections.followers.size,
+      following: connections.following.size,
+      // Friends are mutual follows, so the count matches the Friends list
+      friends: mutualIds(connections).length,
+    };
+  }
+
+  /** Accepted follow edges in both directions, as sets of user ids. */
+  private async connectionSets(userId: string): Promise<ConnectionSets> {
+    const links = await this.prisma.friendship.findMany({
+      where: {
+        status: 'ACCEPTED',
+        OR: [{ senderId: userId }, { receiverId: userId }],
+      },
+      select: { senderId: true, receiverId: true },
+    });
+    const following = new Set<string>();
+    const followers = new Set<string>();
+    for (const link of links) {
+      if (link.senderId === userId) following.add(link.receiverId);
+      else followers.add(link.senderId);
+    }
+    return { followers, following };
+  }
+
+  /**
+   * The people in one relationship group of the current user, with the
+   * fields needed for a row: name, handle, avatar, bio, private flag and the
+   * current follow state. Emails are never returned.
+   */
+  async getConnections(userId: string, type: ConnectionType) {
+    const sets = await this.connectionSets(userId);
+    const ids = connectionIds(sets, type);
+    if (ids.length === 0) return { items: [] };
+
+    const [users, visible] = await Promise.all([
+      this.prisma.user.findMany({
+        where: { id: { in: ids } },
+        select: {
+          id: true,
+          name: true,
+          username: true,
+          avatarUrl: true,
+          bio: true,
+          settings: { select: { publicProfile: true } },
+        },
+        orderBy: [{ name: 'asc' }, { username: 'asc' }],
+      }),
+      visibleUserIds(this.prisma, userId, ids),
+    ]);
+
+    return {
+      items: users.map((u) => ({
+        id: u.id,
+        name: u.name || u.username || 'Reader',
+        username: u.username,
+        avatarUrl: u.avatarUrl,
+        // A private account's bio is shown only to its approved followers
+        bio: visible.has(u.id) ? u.bio : null,
+        isPrivate: u.settings?.publicProfile === false,
+        isFollowing: sets.following.has(u.id),
+        followsYou: sets.followers.has(u.id),
+      })),
     };
   }
 
@@ -116,9 +190,16 @@ export class UsersService {
   async getPublicFavoriteShareCard(slug: string) {
     const card = await this.prisma.favoriteShareCard.findUnique({
       where: { shareSlug: slug },
-      include: { book: true, user: { select: { name: true, username: true } } },
+      include: {
+        book: true,
+        user: { select: { name: true, username: true, settings: { select: { publicProfile: true } } } },
+      },
     });
     if (!card || !card.isPublic) throw new NotFoundException('Share card not found.');
+    // A public link has no viewer, so a private account's cards stay hidden
+    if (card.user.settings?.publicProfile === false) {
+      throw new NotFoundException('Share card not found.');
+    }
     await this.prisma.favoriteShareCard.update({ where: { id: card.id }, data: { viewCount: { increment: 1 } } });
     return {
       shareSlug: card.shareSlug, note: card.note, viewCount: card.viewCount + 1,
@@ -135,7 +216,6 @@ export class UsersService {
             id: true,
             name: true,
             username: true,
-            email: true,
             bio: true,
           },
         },
@@ -153,7 +233,6 @@ export class UsersService {
             id: true,
             name: true,
             username: true,
-            email: true,
             bio: true,
           },
         },
@@ -421,18 +500,35 @@ export class UsersService {
         id: true,
         name: true,
         username: true,
+        settings: { select: { publicProfile: true } },
         _count: { select: { userBooks: true } },
       },
     });
 
-    return users.map((u) => ({
-      id: u.id,
-      name: u.name || u.username || 'Anonymous Reader',
-      username: u.username,
-      mutualCount: 0,
-      booksCount: u._count.userBooks,
-      isFollowing: false,
-    }));
+    // The current user's own outgoing follows and requests, so the button
+    // state survives a reload
+    const ids = users.map((u) => u.id);
+    const outgoing = await this.prisma.friendship.findMany({
+      where: { senderId: userId, receiverId: { in: ids } },
+      select: { receiverId: true, status: true, kind: true },
+    });
+    const status = new Map(outgoing.map((f) => [f.receiverId, f]));
+    const visible = await visibleUserIds(this.prisma, userId, ids);
+
+    return users.map((u) => {
+      const link = status.get(u.id);
+      return {
+        id: u.id,
+        name: u.name || u.username || 'Anonymous Reader',
+        username: u.username,
+        mutualCount: 0,
+        // Hidden for private accounts the viewer is not approved to see
+        booksCount: visible.has(u.id) ? u._count.userBooks : null,
+        isPrivate: u.settings?.publicProfile === false,
+        isFollowing: link?.status === 'ACCEPTED',
+        isRequested: link?.status === 'PENDING' && link.kind === 'FOLLOW',
+      };
+    });
   }
 
   // People search for the navbar. Only name and username are searched and no
@@ -457,6 +553,7 @@ export class UsersService {
         id: true,
         name: true,
         username: true,
+        settings: { select: { publicProfile: true } },
         _count: {
           select: { userBooks: { where: { status: ReadingStatus.READ } } },
         },
@@ -464,31 +561,47 @@ export class UsersService {
     });
     if (users.length === 0) return [];
 
-    // Follows run from sender (the follower) to receiver (the followed)
+    // Follows run from sender (the follower) to receiver (the followed).
+    // PENDING rows are follow requests to private profiles.
     const ids = users.map((u) => u.id);
     const links = await this.prisma.friendship.findMany({
       where: {
-        status: 'ACCEPTED',
         OR: [
           { senderId: userId, receiverId: { in: ids } },
           { receiverId: userId, senderId: { in: ids } },
         ],
       },
-      select: { senderId: true, receiverId: true },
+      select: { senderId: true, receiverId: true, status: true, kind: true },
     });
     const following = new Set(
-      links.filter((l) => l.senderId === userId).map((l) => l.receiverId),
+      links
+        .filter((l) => l.senderId === userId && l.status === 'ACCEPTED')
+        .map((l) => l.receiverId),
     );
+    const requested = new Set(
+      links
+        .filter(
+          (l) =>
+            l.senderId === userId && l.status === 'PENDING' && l.kind === 'FOLLOW',
+        )
+        .map((l) => l.receiverId),
+    );
+    const visible = await visibleUserIds(this.prisma, userId, ids);
     const followers = new Set(
-      links.filter((l) => l.receiverId === userId).map((l) => l.senderId),
+      links
+        .filter((l) => l.receiverId === userId && l.status === 'ACCEPTED')
+        .map((l) => l.senderId),
     );
 
     return users.map((u) => ({
       id: u.id,
       name: u.name || u.username || 'Reader',
       username: u.username,
-      booksRead: u._count.userBooks,
+      // Hidden for private accounts the viewer is not approved to see
+      booksRead: visible.has(u.id) ? u._count.userBooks : null,
+      isPrivate: u.settings?.publicProfile === false,
       isFollowing: following.has(u.id),
+      isRequested: requested.has(u.id),
       followsYou: followers.has(u.id),
     }));
   }
@@ -521,7 +634,7 @@ export class UsersService {
       throw new BadRequestException('This user is not accepting new followers');
     }
 
-    const alreadyFollowing = await this.prisma.friendship.findUnique({
+    const existing = await this.prisma.friendship.findUnique({
       where: {
         senderId_receiverId: {
           senderId: followerId,
@@ -529,6 +642,22 @@ export class UsersService {
         },
       },
     });
+
+    if (existing?.status === 'PENDING' && existing.kind === 'FRIEND') {
+      throw new ConflictException('A friend request is already pending with this user');
+    }
+    // Already following, or a follow request is already waiting: nothing to write
+    if (existing?.status === 'ACCEPTED' || existing?.status === 'PENDING') {
+      return {
+        success: true,
+        status: existing.status,
+        message: `Follow status for user ${targetId}: ${existing.status}`,
+      };
+    }
+
+    // A private profile receives a follow request that it must accept first
+    const isPrivate = !targetSettings.publicProfile;
+    const status = isPrivate ? 'PENDING' : 'ACCEPTED';
 
     await this.prisma.friendship.upsert({
       where: {
@@ -537,30 +666,94 @@ export class UsersService {
           receiverId: targetId,
         },
       },
-      update: { status: 'ACCEPTED' },
+      update: { status, kind: 'FOLLOW' },
       create: {
         senderId: followerId,
         receiverId: targetId,
-        status: 'ACCEPTED',
+        status,
+        kind: 'FOLLOW',
       },
     });
 
-    if (alreadyFollowing?.status !== 'ACCEPTED') {
-      const follower = await this.prisma.user.findUnique({
-        where: { id: followerId },
-        select: { name: true, username: true, email: true },
-      });
-      await this.notifications.notify(targetId, {
-        type: 'follow',
-        actorName:
-          follower?.name || follower?.username || follower?.email || 'Someone',
-        action: 'started following you',
-        // Follow / unfollow / follow again shouldn't spam the other person
-        dedupeMinutes: 60,
-      });
+    await this.notifications.notify(targetId, {
+      type: 'follow',
+      actorName: await this.displayName(followerId),
+      action: isPrivate ? 'requested to follow you' : 'started following you',
+      // Follow / unfollow / follow again shouldn't spam the other person
+      dedupeMinutes: 60,
+    });
+
+    return {
+      success: true,
+      status,
+      message: `Followed user ${targetId}`,
+    };
+  }
+
+  /** Incoming follow requests waiting on the current (private) user. */
+  async getFollowRequests(userId: string) {
+    const requests = await this.prisma.friendship.findMany({
+      where: { receiverId: userId, status: 'PENDING', kind: 'FOLLOW' },
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+      include: {
+        sender: { select: { id: true, name: true, username: true } },
+      },
+    });
+
+    return requests.map((request) => ({
+      id: request.id,
+      createdAt: request.createdAt.toISOString(),
+      user: {
+        id: request.sender.id,
+        name: request.sender.name || request.sender.username || 'Reader',
+        username: request.sender.username,
+      },
+    }));
+  }
+
+  async acceptFollowRequest(userId: string, requestId: string) {
+    const request = await this.prisma.friendship.findUnique({
+      where: { id: requestId },
+    });
+    if (
+      !request ||
+      request.receiverId !== userId ||
+      request.status !== 'PENDING' ||
+      request.kind !== 'FOLLOW'
+    ) {
+      throw new NotFoundException('Follow request not found');
     }
 
-    return { success: true, message: `Followed user ${targetId}` };
+    await this.prisma.friendship.update({
+      where: { id: requestId },
+      data: { status: 'ACCEPTED' },
+    });
+
+    await this.notifications.notify(request.senderId, {
+      type: 'follow',
+      actorName: await this.displayName(userId),
+      action: 'accepted your follow request',
+    });
+
+    return { success: true, status: 'ACCEPTED' };
+  }
+
+  /** Declining removes the request, so the requester may ask again later. */
+  async declineFollowRequest(userId: string, requestId: string) {
+    const result = await this.prisma.friendship.deleteMany({
+      where: { id: requestId, receiverId: userId, status: 'PENDING', kind: 'FOLLOW' },
+    });
+    if (!result.count) throw new NotFoundException('Follow request not found');
+    return { success: true, status: 'DECLINED' };
+  }
+
+  private async displayName(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { name: true, username: true, email: true },
+    });
+    return user?.name || user?.username || user?.email || 'Someone';
   }
 
   async unfollowUser(followerId: string, targetId: string) {

@@ -19,6 +19,13 @@ enum FriendshipStatus {
   REJECTED
 }
 
+// What a Friendship row is for. A FOLLOW row is a follow (or a follow request
+// to a private account); a FRIEND row is a friend request. Both share the table.
+enum FriendshipKind {
+  FRIEND
+  FOLLOW
+}
+
 model User {
   id               String   @id @default(uuid())
   email            String   @unique
@@ -172,6 +179,7 @@ model Friendship {
   senderId   String
   receiverId String
   status     FriendshipStatus @default(PENDING)
+  kind       FriendshipKind   @default(FRIEND)
   createdAt  DateTime         @default(now())
   updatedAt  DateTime         @updatedAt
 
@@ -179,6 +187,7 @@ model Friendship {
   receiver User @relation("ReceivedRequests", fields: [receiverId], references: [id], onDelete: Cascade)
 
   @@unique([senderId, receiverId])
+  @@index([receiverId, status, kind])
 }
 
 model Notification {

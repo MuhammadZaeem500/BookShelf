@@ -9,6 +9,11 @@ import { PrismaService } from '../prisma/prisma.service';
 import { ActivityFeedService } from '../activity-feed/activity-feed.service';
 import { NotificationsService } from '../notifications/notifications.service';
 
+// Matches readers whose account is public (no settings row means public)
+const PUBLIC_READER_FILTER = {
+  OR: [{ settings: null }, { settings: { publicProfile: true } }],
+};
+
 export enum ReadingStatus {
   WANT_TO_READ = 'WANT_TO_READ',
   READING = 'READING',
@@ -333,15 +338,20 @@ export class ReviewsService {
     };
 
     const [userBooks, reviews] = await Promise.all([
+      // Private accounts' reading never feeds app-wide popularity
       this.prisma.userBook.findMany({
         where: {
           updatedAt: { gte: sevenDaysAgo },
           status: { not: 'WANT_TO_READ' },
+          user: PUBLIC_READER_FILTER,
         },
         select: { bookId: true, userId: true, status: true },
       }),
       this.prisma.review.findMany({
-        where: { createdAt: { gte: sevenDaysAgo } },
+        where: {
+          createdAt: { gte: sevenDaysAgo },
+          user: PUBLIC_READER_FILTER,
+        },
         select: { bookId: true, userId: true, rating: true },
       }),
     ]);
