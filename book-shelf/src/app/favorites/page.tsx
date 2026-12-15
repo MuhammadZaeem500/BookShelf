@@ -1,15 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Heart, Loader2, Plus, Trash2 } from "lucide-react";
 import FavoriteShareCardModal from "@/components/favorites/FavoriteShareCardModal";
-import { fetchApi } from "@/lib/api";
+import {
+  useGetFavoriteBooksQuery,
+  useSetFavoriteMutation,
+} from "@/store/api/apiSlice";
+import { apiErrorMessage, describeLoadError } from "@/store/api/errors";
 import {
   FAVORITES_UPDATED_EVENT,
   notifyFavoritesUpdated,
 } from "@/lib/events";
-import { BookGridItem, UserBook } from "@/types";
+import { BookGridItem } from "@/types";
 import FavoritePicker from "@/components/favorites/FavoritePicker";
 import BookCover from "@/components/ui/BookCover";
 import { useToast } from "@/components/ui/Toast";
@@ -17,85 +21,55 @@ import { useToast } from "@/components/ui/Toast";
 // Every book the reader pinned as a favorite, with add and remove.
 export default function FavoriteBooksPage() {
   const toast = useToast();
-  const [books, setBooks] = useState<BookGridItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  // The reason the list could not load (null when it loaded fine)
-  const [loadError, setLoadError] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [removingId, setRemovingId] = useState<string | null>(null);
   const [sharingBook, setSharingBook] = useState<BookGridItem | null>(null);
 
-  const load = useCallback(async () => {
-    try {
-      const data = await fetchApi<UserBook[]>("/books/user-books?favorite=true");
-      const rows = Array.isArray(data) ? data : [];
-      setBooks(rows.map(({ book, status, isFavorite }) => ({
-        ...book,
-        coverUrl: book.coverUrl ?? book.coverImage ?? null,
-        status,
-        isFavorite,
-      } as BookGridItem)));
-      setLoadError(null);
-    } catch (err: unknown) {
-      console.error("Failed to load favorites:", err);
-      const status = err && typeof err === "object" && "status" in err
-        ? (err as { status: number }).status
-        : undefined;
-      const message = err && typeof err === "object" && "message" in err
-        ? (err as { message: string }).message
-        : "";
-      if (err instanceof TypeError) {
-        // fetch itself failed: the backend is off or the URL is wrong
-        setLoadError(
-          "Can't reach the server. Check that the backend is running.",
-        );
-      } else if (status === 404) {
-        setLoadError(
-          "The server doesn't have this feature yet. Restart the backend so it picks up the latest code.",
-        );
-      } else if (status === 401 || status === 403) {
-        setLoadError("Your session has expired. Please sign in again.");
-      } else if (status && status >= 500) {
-        setLoadError(
-          "The server hit an error. The database probably needs the Favorites update: stop the backend, run \"npm run db:update\" in the backend folder, then start it again.",
-        );
-      } else {
-        setLoadError(message || "Something went wrong.");
-      }
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  // Cached and refetched by RTK Query whenever a favorite or library entry changes
+  const { data: favoriteRows, isLoading: loading, error: favoritesError, refetch } =
+    useGetFavoriteBooksQuery();
+  const [setFavorite] = useSetFavoriteMutation();
+
+  const books = useMemo<BookGridItem[]>(
+    () =>
+      (favoriteRows ?? []).map(
+        ({ book, status, isFavorite }) =>
+          ({
+            ...book,
+            coverUrl: book.coverUrl ?? book.coverImage ?? null,
+            status,
+            isFavorite,
+          }) as BookGridItem,
+      ),
+    [favoriteRows],
+  );
+  const loadError = favoritesError ? describeLoadError(favoritesError) : null;
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    load();
     // Changed from the picker, or from another tab of the app
-    const refresh = () => load();
+    const refresh = () => void refetch();
     window.addEventListener(FAVORITES_UPDATED_EVENT, refresh);
-    const openSpotlight = () => setBooks((current) => {
-      if (current[0]) setSharingBook(current[0]);
-      return current;
-    });
-    window.addEventListener("bookshelf:open-favorite-share-card", openSpotlight);
-    return () => {
-      window.removeEventListener(FAVORITES_UPDATED_EVENT, refresh);
-      window.removeEventListener("bookshelf:open-favorite-share-card", openSpotlight);
+    return () => window.removeEventListener(FAVORITES_UPDATED_EVENT, refresh);
+  }, [refetch]);
+
+  useEffect(() => {
+    const openSpotlight = () => {
+      if (books[0]) setSharingBook(books[0]);
     };
-  }, [load]);
+    window.addEventListener("bookshelf:open-favorite-share-card", openSpotlight);
+    return () =>
+      window.removeEventListener("bookshelf:open-favorite-share-card", openSpotlight);
+  }, [books]);
 
   const remove = async (book: BookGridItem) => {
     if (removingId) return;
     try {
       setRemovingId(book.id);
-      await fetchApi(`/books/user-books/${book.id}/favorite`, { method: "POST", body: JSON.stringify({ isFavorite: false }) });
-      setBooks((prev) => prev.filter((b) => b.id !== book.id));
+      await setFavorite({ bookId: book.id, isFavorite: false }).unwrap();
       notifyFavoritesUpdated();
       toast.info("Removed from favorites", { description: book.title });
     } catch (err: unknown) {
-      const message = err && typeof err === "object" && "message" in err
-        ? (err as { message: string }).message
-        : "Please try again.";
+      const message = apiErrorMessage(err) ?? "Please try again.";
       toast.error("Couldn't remove the book", {
         description: message,
       });
@@ -166,7 +140,7 @@ export default function FavoriteBooksPage() {
           <p className="mx-auto max-w-md text-sm text-ink-soft">{loadError}</p>
           <button
             type="button"
-            onClick={() => load()}
+            onClick={() => void refetch()}
             className="btn btn-secondary btn-sm"
           >
             Try again
@@ -235,7 +209,7 @@ export default function FavoriteBooksPage() {
         <FavoritePicker
           favoriteIds={books.map((b) => b.id)}
           onClose={() => setPickerOpen(false)}
-          onChanged={load}
+          onChanged={() => void refetch()}
         />
       )}
       {sharingBook && <FavoriteShareCardModal book={sharingBook} onClose={() => setSharingBook(null)} />}

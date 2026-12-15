@@ -1,12 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import { fetchApi } from "@/lib/api";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { avatarColor, initialsOf } from "@/lib/avatar";
-import { FOLLOWING_UPDATED_EVENT } from "@/lib/events";
+import { useGetConnectionsQuery } from "@/store/api/apiSlice";
 import FollowButton from "@/components/search/FollowButton";
 import { PrivateTag } from "@/components/ui/PrivateTag";
-import type { ConnectionType, ConnectionUser } from "@/types";
+import type { ConnectionType } from "@/types";
 
 const TABS: { type: ConnectionType; label: string }[] = [
   { type: "friends", label: "Friends" },
@@ -20,8 +19,6 @@ const EMPTY_MESSAGE: Record<ConnectionType, string> = {
   following: "You aren't following anyone yet.",
 };
 
-const LOAD_TIMEOUT_MS = 15000;
-
 type LoadState = "loading" | "ready" | "error";
 
 // Friends, Followers and Following for the signed-in reader. Opens on the tab
@@ -34,37 +31,13 @@ export default function ConnectionsModal({
   onClose: () => void;
 }) {
   const [activeType, setActiveType] = useState<ConnectionType>(initialType);
-  const [items, setItems] = useState<ConnectionUser[]>([]);
-  const [loadState, setLoadState] = useState<LoadState>("loading");
+  // Cached per tab and refetched automatically when a follow changes anywhere
+  const { data: items = [], isLoading, isError, refetch } = useGetConnectionsQuery({ type: activeType });
+  const loadState: LoadState = isError ? "error" : isLoading ? "loading" : "ready";
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<Partial<Record<ConnectionType, HTMLButtonElement | null>>>({});
 
-  const load = useCallback(async (type: ConnectionType) => {
-    setLoadState("loading");
-    try {
-      const res = await fetchApi<{ items: ConnectionUser[] }>(
-        `/users/me/connections?type=${type}`,
-        { timeoutMs: LOAD_TIMEOUT_MS },
-      );
-      setItems(res?.items ?? []);
-      setLoadState("ready");
-    } catch (err) {
-      console.error(`Failed to load ${type}:`, err);
-      setItems([]);
-      setLoadState("error");
-    }
-  }, []);
-
-  // Reload the visible tab whenever it changes, and when a follow changes
-  // anywhere (for example an unfollow removes the row)
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void load(activeType);
-    const refresh = () => void load(activeType);
-    window.addEventListener(FOLLOWING_UPDATED_EVENT, refresh);
-    return () => window.removeEventListener(FOLLOWING_UPDATED_EVENT, refresh);
-  }, [activeType, load]);
 
   // Move focus into the dialog, close on Escape
   useEffect(() => {
@@ -166,7 +139,7 @@ export default function ConnectionsModal({
               <p className="text-danger">Couldn&apos;t load this list.</p>
               <button
                 type="button"
-                onClick={() => void load(activeType)}
+                onClick={() => void refetch()}
                 className="px-4 py-2 rounded-full bg-accent hover:bg-accent-hover text-on-accent text-xs font-semibold cursor-pointer"
               >
                 Try again

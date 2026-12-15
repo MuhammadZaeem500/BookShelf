@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { SlidersHorizontal, Star, Loader2 } from "lucide-react";
-import { fetchApi } from "@/lib/api";
+import { useGetDiaryQuery, useRemoveBookMutation } from "@/store/api/apiSlice";
+import { apiErrorMessage } from "@/store/api/errors";
 import { LIBRARY_UPDATED_EVENT } from "@/lib/events";
 import ReviewModal from "@/components/library/ReviewModal";
 import EntryMenu from "@/components/library/EntryMenu";
@@ -17,10 +18,27 @@ interface BookToDelete {
 export default function MyLibrary() {
   const toast = useToast();
   const [selectedMonth, setSelectedMonth] = useState<string>("All");
-  const [libraryGroups, setLibraryGroups] = useState<DiaryGroupItem[]>([]);
-  const [availableMonths, setAvailableMonths] = useState<string[]>([]);
-  const [totalBooksRead, setTotalBooksRead] = useState<number>(0);
-  const [loading, setLoading] = useState<boolean>(true);
+  // The diary is cached by RTK Query; deletes and other shelf changes refetch it
+  const { data: diary, isLoading: loading, refetch } = useGetDiaryQuery();
+  const [removeBook] = useRemoveBookMutation();
+
+  const totalBooksRead = useMemo(
+    () => (diary ?? []).reduce((count, group) => count + (group.books?.length ?? 0), 0),
+    [diary],
+  );
+  const availableMonths = useMemo(() => {
+    const months = new Set<string>();
+    (diary ?? []).forEach((group) => {
+      if (group.dateLabel) months.add(group.dateLabel);
+    });
+    return ["All", ...Array.from(months)];
+  }, [diary]);
+  const libraryGroups = useMemo(() => {
+    const groups = diary ?? [];
+    return selectedMonth === "All"
+      ? groups
+      : groups.filter((group) => group.dateLabel === selectedMonth);
+  }, [diary, selectedMonth]);
 
   const [editingBook, setEditingBook] = useState<DiaryGroupItem["books"][0] | null>(null);
   const [deletingBook, setDeletingBook] = useState<BookToDelete | null>(null);
@@ -32,67 +50,25 @@ export default function MyLibrary() {
     try {
       setIsDeleting(true);
       setDeleteError(null);
-      await fetchApi(`/books/${deletingBook.bookId}`, { method: "DELETE" });
+      await removeBook(deletingBook.bookId).unwrap();
       toast.info("Removed from your library", {
         description: deletingBook.title,
       });
       setDeletingBook(null);
-      await loadLibraryData();
     } catch (err: unknown) {
-      const message =
-        err && typeof err === "object" && "message" in err
-          ? (err as { message: string }).message
-          : "Could not delete this entry.";
+      const message = apiErrorMessage(err) ?? "Could not delete this entry.";
       setDeleteError(message);
     } finally {
       setIsDeleting(false);
     }
   };
 
-  const loadLibraryData = async () => {
-    try {
-      setLoading(true);
-      const response = await fetchApi<DiaryGroupItem[]>("/users/me/diary");
-      const diaryGroups = Array.isArray(response) ? response : [];
-
-      let count = 0;
-      diaryGroups.forEach((group) => {
-        if (group.books) count += group.books.length;
-      });
-      setTotalBooksRead(count);
-
-      const monthsSet = new Set<string>();
-      diaryGroups.forEach((group) => {
-        if (group.dateLabel) {
-          monthsSet.add(group.dateLabel);
-        }
-      });
-
-      setAvailableMonths(["All", ...Array.from(monthsSet)]);
-
-      const filteredGroups =
-        selectedMonth === "All"
-          ? diaryGroups
-          : diaryGroups.filter((group) => group.dateLabel === selectedMonth);
-
-      setLibraryGroups(filteredGroups);
-    } catch (err: unknown) {
-      console.error("Failed to fetch library data:", err);
-      setLibraryGroups([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    void loadLibraryData();
-
     // A book was logged as read from the search bar
-    window.addEventListener(LIBRARY_UPDATED_EVENT, loadLibraryData);
-    return () =>
-      window.removeEventListener(LIBRARY_UPDATED_EVENT, loadLibraryData);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedMonth]);
+    const refresh = () => void refetch();
+    window.addEventListener(LIBRARY_UPDATED_EVENT, refresh);
+    return () => window.removeEventListener(LIBRARY_UPDATED_EVENT, refresh);
+  }, [refetch]);
 
   return (
     <div className="w-full max-w-5xl mx-auto p-4 sm:p-8 space-y-8 text-ink">
@@ -108,7 +84,7 @@ export default function MyLibrary() {
 
         <button
           type="button"
-          onClick={loadLibraryData}
+          onClick={() => void refetch()}
           className="self-start sm:self-auto flex min-h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-line bg-surface px-4 py-2.5 text-xs font-semibold text-ink-soft transition-colors hover:bg-subtle"
         >
           <SlidersHorizontal className="w-3.5 h-3.5 text-ink-soft" />
@@ -255,7 +231,7 @@ export default function MyLibrary() {
           onClose={() => setEditingBook(null)}
           onSaved={() => {
             setEditingBook(null);
-            void loadLibraryData();
+            void refetch();
           }}
         />
       )}

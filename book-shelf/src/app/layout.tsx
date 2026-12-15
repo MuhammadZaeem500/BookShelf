@@ -3,6 +3,7 @@ import ClientLayout from "@/app/clientlayout";
 import { Analytics } from "@vercel/analytics/next";
 import { ThemeProvider } from "@/providers/ThemeProvider";
 import { ToastProvider } from "@/components/ui/Toast";
+import { StoreProvider } from "@/store/StoreProvider";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Lora, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
@@ -51,11 +52,13 @@ export default function RootLayout({
         />
       </head>
       <body className="flex min-h-dvh flex-col font-sans">
-        <ThemeProvider>
-          <ToastProvider>
-            <ClientLayout>{children}</ClientLayout>
-          </ToastProvider>
-        </ThemeProvider>
+        <StoreProvider>
+          <ThemeProvider>
+            <ToastProvider>
+              <ClientLayout>{children}</ClientLayout>
+            </ToastProvider>
+          </ThemeProvider>
+        </StoreProvider>
         {process.env.NEXT_PUBLIC_VERCEL_ENV ? <Analytics /> : null}
         {process.env.NEXT_PUBLIC_VERCEL_ENV ? <SpeedInsights /> : null}
       </body>
