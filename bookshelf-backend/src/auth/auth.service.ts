@@ -9,6 +9,7 @@ import {
   HttpException,
   HttpStatus,
 } from '@nestjs/common';
+import { randomInt } from 'crypto';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../prisma/prisma.service';
 import * as bcrypt from 'bcrypt';
@@ -64,7 +65,7 @@ export class AuthService {
     }
 
     const hashedPassword = await bcrypt.hash(dto.password, 10);
-    const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
+    const otpCode = randomInt(100000, 1000000).toString();
 
     try {
       // 3. Save user with both name and username
@@ -173,7 +174,7 @@ export class AuthService {
       throw new BadRequestException('This account is already verified');
     }
 
-    const newOtpCode = Math.floor(100000 + Math.random() * 900000).toString();
+    const newOtpCode = randomInt(100000, 1000000).toString();
 
     await this.prisma.user.update({
       where: { email: cleanEmail },

@@ -3,6 +3,6 @@
 set -o errexit
 
 npm install
-npx prisma generate
+./node_modules/.bin/prisma generate
 npm run build
-npx prisma migrate deploy
+./node_modules/.bin/prisma migrate deploy

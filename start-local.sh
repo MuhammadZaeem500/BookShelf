@@ -49,12 +49,12 @@ echo ""
 # Backend
 echo "Installing backend dependencies..."
 cd "$BACKEND_DIR"
-npm install --quiet
+npm install --quiet --ignore-scripts
 
 # Frontend
 echo "Installing frontend dependencies..."
 cd "$FRONTEND_DIR"
-npm install --quiet
+npm install --quiet --ignore-scripts
 
 echo ""
 echo "✅ All dependencies installed!"

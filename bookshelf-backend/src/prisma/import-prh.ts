@@ -91,14 +91,6 @@ function parseArgs(args: string[]): Options {
   return opts;
 }
 
-function databaseHost(): string {
-  try {
-    return new URL(process.env.DATABASE_URL ?? '').host || 'unknown';
-  } catch {
-    return 'unknown';
-  }
-}
-
 async function fetchPage(apiKey: string, opts: Options, start: number) {
   const params = new URLSearchParams({
     api_key: apiKey,
@@ -270,7 +262,7 @@ async function main() {
 
   console.log(
     opts.commit
-      ? `COMMIT mode: changes will be written to ${databaseHost()}`
+      ? "COMMIT mode: changes will be written to the configured database"
       : 'DRY RUN: nothing will be written (add --commit to save).',
   );
   console.log(

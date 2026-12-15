@@ -47,14 +47,6 @@ function parseArgs(args: string[]) {
   return opts;
 }
 
-function databaseHost(): string {
-  try {
-    return new URL(process.env.DATABASE_URL ?? '').host || 'unknown';
-  } catch {
-    return 'unknown';
-  }
-}
-
 const label = (book: CleanupBook) => `"${book.title}" by ${book.author}`;
 
 const STATUS_RANK: Record<ReadingStatus, number> = {
@@ -251,7 +243,7 @@ async function main() {
 
   console.log(
     opts.commit
-      ? `COMMIT mode: changes will be written to ${databaseHost()}`
+      ? "COMMIT mode: changes will be written to the configured database"
       : 'DRY RUN: nothing will be changed (add --commit to apply).',
   );
 
