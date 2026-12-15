@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Check, Clock, Loader2, UserPlus } from "lucide-react";
-import { fetchApi } from "@/lib/api";
+import { useFollowUserMutation, useUnfollowUserMutation } from "@/store/api/apiSlice";
 import { notifyFollowingUpdated } from "@/lib/events";
 
 type FollowRelation = "none" | "requested" | "following";
@@ -48,6 +48,8 @@ export default function FollowButton({
   const [relation, setRelation] = useState<FollowRelation>(() =>
     relationFor(initialFollowing, initialRequested),
   );
+  const [followUser] = useFollowUserMutation();
+  const [unfollowUser] = useUnfollowUserMutation();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -68,13 +70,10 @@ export default function FollowButton({
       if (active) {
         // Unfollow, or cancel a pending request
         setRelation("none");
-        await fetchApi(`/users/${userId}/unfollow`, { method: "POST" });
+        await unfollowUser(userId).unwrap();
       } else {
         setRelation(isPrivate ? "requested" : "following");
-        const res = await fetchApi<{ status?: string }>(
-          `/users/${userId}/follow`,
-          { method: "POST" },
-        );
+        const res = await followUser(userId).unwrap();
         // The server decides the final state, so trust its answer
         setRelation(res?.status === "PENDING" ? "requested" : "following");
       }
