@@ -85,7 +85,7 @@ export default function MyLibrary() {
   };
 
   useEffect(() => {
-    loadLibraryData();
+    void loadLibraryData();
 
     // A book was logged as read from the search bar
     window.addEventListener(LIBRARY_UPDATED_EVENT, loadLibraryData);
@@ -218,7 +218,7 @@ export default function MyLibrary() {
                         </div>
 
                         <span>·</span>
-                        <span>{book.pages || 300} pages</span>
+                        <span>{book.pages ? `${book.pages} pages` : "Page count unknown"}</span>
                       </div>
 
                       {book.review ? (
@@ -255,7 +255,7 @@ export default function MyLibrary() {
           onClose={() => setEditingBook(null)}
           onSaved={() => {
             setEditingBook(null);
-            loadLibraryData();
+            void loadLibraryData();
           }}
         />
       )}

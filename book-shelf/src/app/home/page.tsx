@@ -4,6 +4,8 @@ import { useState, useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
 import Link from "next/link";
 import BooksCard from "@/components/home/BooksCard";
+import RecommendationBreakdownModal from "@/components/recommended/RecommendationBreakdownModal";
+import { notifyLibraryUpdated } from "@/lib/events";
 import ContinueReadingCard from "@/components/home/ContinueReadingCard";
 import FriendActivityCard from "@/components/home/FriendActivityCard";
 import RecommendedBookCard from "@/components/home/RecommendedBookCard";
@@ -47,6 +49,8 @@ export default function Home() {
   const toast = useToast();
   const [currentlyReading, setCurrentlyReading] = useState<CurrentlyReading | null>(null);
   const [popularBooks, setPopularBooks] = useState<PopularBook[]>([]);
+  const [selectedPopular, setSelectedPopular] = useState<PopularBook | null>(null);
+  const [savingPopular, setSavingPopular] = useState(false);
   const [recommendedBooks, setRecommendedBooks] = useState<RecommendedBook[]>([]);
   const [friendsActivity, setFriendsActivity] = useState<FriendActivityProps[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -139,7 +143,7 @@ export default function Home() {
   useEffect(() => {
     if (!token) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    loadDashboardData();
+    void loadDashboardData();
 
     // A book was started / logged, or someone was followed, from the search bar
     window.addEventListener(LIBRARY_UPDATED_EVENT, loadDashboardData);
@@ -163,7 +167,7 @@ export default function Home() {
         description: book.title,
         action: { label: "View list", href: "/want-to-read" },
       });
-      loadDashboardData();
+      void loadDashboardData();
     } catch (err: unknown) {
       console.error("Failed to add book:", err);
       const message = err && typeof err === "object" && "message" in err
@@ -205,7 +209,7 @@ export default function Home() {
       });
       toast.success("Now reading", { description: book.title });
       setIsSearchOpen(false);
-      loadDashboardData();
+      void loadDashboardData();
     } catch (err: unknown) {
       console.error("Failed to set active book:", err);
       const message = err && typeof err === "object" && "message" in err
@@ -214,6 +218,27 @@ export default function Home() {
       toast.error("Couldn't start the book", {
         description: message,
       });
+    }
+  };
+
+  // Same shelf actions as the recommendations: save to Want to Read or start reading
+  const addPopularToShelf = async (status: "WANT_TO_READ" | "READING") => {
+    if (!selectedPopular) return;
+    try {
+      setSavingPopular(true);
+      await fetchApi("/books/add", {
+        method: "POST",
+        body: JSON.stringify({ bookId: selectedPopular.id, status }),
+      });
+      notifyLibraryUpdated();
+      setSelectedPopular(null);
+      loadDashboardData();
+    } catch (err: unknown) {
+      toast.error("Could not add this book", {
+        description: err instanceof Error ? err.message : "Please try again.",
+      });
+    } finally {
+      setSavingPopular(false);
     }
   };
 
@@ -239,7 +264,7 @@ export default function Home() {
             null
           }
           currentPage={currentlyReading.currentPage || 0}
-          totalPages={currentlyReading.totalPages || 300}
+          totalPages={currentlyReading.totalPages ?? null}
           onProgressUpdated={loadDashboardData}
         />
       ) : (
@@ -363,17 +388,67 @@ export default function Home() {
                 key={card.id || index}
                 className="shrink-0 w-50 sm:w-62.5 md:w-auto snap-center flex flex-col gap-2"
               >
-                <BooksCard
-                  imageSrc={card.coverUrl || card.coverImage || ""}
-                  imageAlt={card.title}
-                  title={card.title}
-                  author={card.author}
-                />
+                <div
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Open ${card.title}`}
+                  onClick={() => setSelectedPopular(card)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setSelectedPopular(card);
+                    }
+                  }}
+                  className="cursor-pointer rounded-2xl transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-accent"
+                >
+                  <BooksCard
+                    imageSrc={card.coverUrl || card.coverImage || ""}
+                    imageAlt={card.title}
+                    title={card.title}
+                    author={card.author}
+                  />
+                </div>
               </div>
             ))}
           </div>
         )}
       </section>
+
+      {selectedPopular && (
+        <RecommendationBreakdownModal
+          isOpen
+          onClose={() => setSelectedPopular(null)}
+          book={{
+            id: selectedPopular.id,
+            title: selectedPopular.title,
+            author: selectedPopular.author,
+            coverImage: selectedPopular.coverImage,
+            coverUrl: selectedPopular.coverUrl,
+            genre: selectedPopular.genre,
+          }}
+          why="Popular with readers this week."
+          actions={
+            <>
+              <button
+                type="button"
+                disabled={savingPopular}
+                onClick={() => addPopularToShelf("WANT_TO_READ")}
+                className="btn btn-primary btn-sm"
+              >
+                Add to Want to Read
+              </button>
+              <button
+                type="button"
+                disabled={savingPopular}
+                onClick={() => addPopularToShelf("READING")}
+                className="btn btn-secondary btn-sm"
+              >
+                Start Reading
+              </button>
+            </>
+          }
+        />
+      )}
 
       {/* 3. Main Grid: Friends Reading & Recommended */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-6xl mx-auto">

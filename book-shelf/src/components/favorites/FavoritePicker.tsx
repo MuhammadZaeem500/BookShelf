@@ -77,7 +77,7 @@ export default function FavoritePicker({
   // Quick picks: finished books
   useEffect(() => {
     let cancelled = false;
-    (async () => {
+    void (async () => {
       try {
         const groups = await fetchApi<DiaryGroup[]>("/users/me/diary");
         if (cancelled) return;

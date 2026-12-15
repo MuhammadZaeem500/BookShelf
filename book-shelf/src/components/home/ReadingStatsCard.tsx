@@ -37,7 +37,7 @@ export default function ReadingStatsCard() {
       }
     };
 
-    loadStats();
+    void loadStats();
   }, [token]);
 
   return (

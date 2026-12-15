@@ -8,7 +8,7 @@ interface CurrentlyReadingCardProps {
   title: string;
   author: string;
   currentPage: number;
-  totalPages: number;
+  totalPages?: number | null;
   coverGradient?: string;
   onProgressUpdated?: () => void;
 }
@@ -18,7 +18,7 @@ export default function CurrentlyReadingCard({
   title,
   author,
   currentPage = 0,
-  totalPages = 100,
+  totalPages,
   coverGradient = "from-accent to-accent-hover",
   onProgressUpdated,
 }: CurrentlyReadingCardProps) {
@@ -29,14 +29,17 @@ export default function CurrentlyReadingCard({
     setDisplayPages(currentPage);
   }, [currentPage]);
 
-  const safeTotal = Math.max(1, totalPages ?? 100);
-  const percentage = Math.min(
-    100,
-    Math.round((displayPages / safeTotal) * 100),
-  );
+  // Some books have no page count: show the page only, never an invented total
+  const knownTotal: number | null =
+    typeof totalPages === "number" && totalPages > 0 ? totalPages : null;
+  const percentage = knownTotal
+    ? Math.min(100, Math.round((displayPages / knownTotal) * 100))
+    : 0;
 
   const handleAddPages = async (amount: number) => {
-    const newPages = Math.min(safeTotal, displayPages + amount);
+    const newPages = knownTotal
+      ? Math.min(knownTotal, displayPages + amount)
+      : displayPages + amount;
     setDisplayPages(newPages); // ⚡ Instant local UI update
 
     try {
@@ -96,8 +99,9 @@ export default function CurrentlyReadingCard({
               />
             </div>
             <p className="text-[13px] text-muted">
-              Page {displayPages.toLocaleString()} of{" "}
-              {safeTotal.toLocaleString()} · {percentage}%
+              {knownTotal !== null
+                ? `Page ${displayPages.toLocaleString()} of ${knownTotal.toLocaleString()} · ${percentage}%`
+                : `Page ${displayPages.toLocaleString()} · page count unknown`}
             </p>
           </div>
         </div>

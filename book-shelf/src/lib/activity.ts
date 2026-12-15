@@ -20,7 +20,7 @@ export function formatTimeAgo(dateString: string): string {
 export function formatReadDate(iso?: string): string | null {
   if (!iso) return null;
   const date = new Date(iso);
-  if (isNaN(date.getTime())) return null;
+  if (Number.isNaN(date.getTime())) return null;
   return date.toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",

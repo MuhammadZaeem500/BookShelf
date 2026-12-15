@@ -67,7 +67,7 @@ export interface DynamicContinueReadingProps {
   author: string;
   description?: string;
   currentPage?: number;
-  totalPages?: number;
+  totalPages?: number | null;
   coverImage?: string | null;
   coverGradient?: string;
   onDetails?: () => void;

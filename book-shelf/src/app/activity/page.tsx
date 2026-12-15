@@ -74,7 +74,7 @@ export default function ActivityPage() {
     const refresh = () => loadFeed(false);
     window.addEventListener(LIBRARY_UPDATED_EVENT, refresh);
     window.addEventListener(FOLLOWING_UPDATED_EVENT, refresh);
-    loadFeed(true);
+    void loadFeed(true);
 
     return () => {
       cancelled = true;

@@ -40,7 +40,7 @@ export default function LibraryRightSidebar() {
         setLoadingCurrent(false);
       }
     };
-    fetchCurrentlyReading();
+    void fetchCurrentlyReading();
   }, []);
 
   // 2. Fetch Want to Read Books
@@ -80,7 +80,7 @@ export default function LibraryRightSidebar() {
         setLoadingGoal(false);
       }
     };
-    fetchReadingGoal();
+    void fetchReadingGoal();
   }, []);
 
   const handleRemoveBook = async (bookId: string) => {
@@ -103,7 +103,7 @@ export default function LibraryRightSidebar() {
           title={currentlyReading.book?.title || "Untitled"}
           author={currentlyReading.book?.author || "Unknown Author"}
           currentPage={currentlyReading.currentPage ?? 0}
-          totalPages={currentlyReading.totalPages ?? 100}
+          totalPages={currentlyReading.totalPages ?? null}
           coverGradient="from-accent to-accent-hover"
         />
       ) : (

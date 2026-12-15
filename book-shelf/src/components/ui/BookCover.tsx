@@ -15,6 +15,19 @@ const PALETTES: [string, string][] = [
   ["var(--accent-primary)", "var(--accent-contrast)"],
 ];
 
+// Plain http covers are upgraded so they load on the https site
+function secureUrl(url: string): string {
+  return url.replace(/^http:\/\//i, "https://");
+}
+
+// ?default=false makes Open Library answer 404 (not a blank image) when it has no cover
+function isbnCoverUrl(isbn?: string | null): string | null {
+  const digits = (isbn ?? "").replace(/[^0-9Xx]/g, "");
+  return digits
+    ? `https://covers.openlibrary.org/b/isbn/${digits}-M.jpg?default=false`
+    : null;
+}
+
 function paletteFor(title: string): [string, string] {
   let hash = 0;
   for (let i = 0; i < title.length; i++) {
@@ -29,6 +42,8 @@ interface BookCoverProps {
   // Tried in order; a missing, empty or broken one falls through to the next
   src?: string | null;
   fallbackSrcs?: (string | null | undefined)[];
+  // When there is no usable image, Open Library's cover for this ISBN is tried
+  isbn?: string | null;
   // Width comes from here (for example "w-20"); height follows the 2:3 ratio
   className?: string;
   // Small thumbnails: drop the author line and the brand mark
@@ -44,15 +59,16 @@ export default function BookCover({
   author,
   src,
   fallbackSrcs = [],
+  isbn,
   className = "w-full",
   compact = false,
   priority = false,
 }: BookCoverProps) {
   const [failed, setFailed] = useState<string[]>([]);
 
-  const sources = [src, ...fallbackSrcs].filter(
-    (s): s is string => typeof s === "string" && s.trim().length > 0,
-  );
+  const sources = [src, ...fallbackSrcs, isbnCoverUrl(isbn)]
+    .filter((s): s is string => typeof s === "string" && s.trim().length > 0)
+    .map((s) => secureUrl(s.trim()));
   const current = sources.find((s) => !failed.includes(s));
   const [bg, fg] = paletteFor(title || "Untitled");
 

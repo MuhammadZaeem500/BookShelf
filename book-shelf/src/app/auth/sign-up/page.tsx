@@ -58,7 +58,8 @@ export default function SignUpPage() {
         }),
       });
 
-      router.push("/auth/verify-email");
+      // Carry the registered address forward; the username never goes in the email field
+      router.push(`/auth/verify-email?email=${encodeURIComponent(formData.email.trim().toLowerCase())}`);
     } catch (err: unknown) {
       const message = err && typeof err === "object" && "message" in err
         ? (err as { message: string }).message
@@ -127,6 +128,7 @@ export default function SignUpPage() {
               type="text"
               id="username"
               name="username"
+              autoComplete="username"
               value={formData.username}
               onChange={handleChange}
               placeholder="alexj"
@@ -146,6 +148,7 @@ export default function SignUpPage() {
               type="email"
               id="email"
               name="email"
+              autoComplete="email"
               value={formData.email}
               onChange={handleChange}
               placeholder="you@example.com"

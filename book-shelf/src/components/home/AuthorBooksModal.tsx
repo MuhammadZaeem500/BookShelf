@@ -152,6 +152,7 @@ export default function AuthorBooksModal({ isOpen, onClose, author }: AuthorBook
       aria-labelledby="author-modal-title"
     >
       <div
+        role="presentation"
         className="liquid-glass flex max-h-[calc(90dvh_-_1.5rem)] w-full min-w-0 max-w-2xl flex-col overflow-x-hidden overflow-y-hidden rounded-2xl border border-line bg-canvas text-ink shadow-2xl dark:border-line dark:bg-surface sm:max-h-[90dvh] sm:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
       >

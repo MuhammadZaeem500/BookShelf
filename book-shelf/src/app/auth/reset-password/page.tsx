@@ -121,10 +121,10 @@ function ResetPasswordForm() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-ink mb-1">
+            <label htmlFor="reset-new-password" className="block text-xs font-semibold text-ink mb-1">
               New Password
             </label>
-            <input
+            <input id="reset-new-password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -135,10 +135,10 @@ function ResetPasswordForm() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-ink mb-1">
+            <label htmlFor="reset-confirm-password" className="block text-xs font-semibold text-ink mb-1">
               Confirm Password
             </label>
-            <input
+            <input id="reset-confirm-password"
               type="password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}

@@ -167,7 +167,7 @@ export default function NotificationDropdown({
   };
 
   return <>
-    <div className="fixed inset-0 z-40 bg-scrim/20 backdrop-blur-[1px] sm:bg-transparent sm:backdrop-blur-none" onClick={onClose} />
+    <div role="presentation" className="fixed inset-0 z-40 bg-scrim/20 backdrop-blur-[1px] sm:bg-transparent sm:backdrop-blur-none" onClick={onClose} />
     <section aria-label="Notifications" className="liquid-glass fixed inset-x-4 top-16 z-50 flex max-h-[80dvh] w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96">
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-subtle/50 px-3 py-3 sm:px-4">
         <div className="flex items-center gap-2"><h2 className="text-sm font-semibold text-ink">Notifications</h2><span className="pill pill-neutral">{unreadCount} unread</span></div>

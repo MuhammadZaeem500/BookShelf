@@ -134,11 +134,11 @@ export default function UpdatePasswordModal({
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Current Password */}
           <div>
-            <label className="block text-xs font-semibold text-ink mb-1">
+            <label htmlFor="update-password-current" className="block text-xs font-semibold text-ink mb-1">
               Current Password
             </label>
             <div className="relative">
-              <input
+              <input id="update-password-current"
                 type={showCurrentPassword ? "text" : "password"}
                 required
                 value={currentPassword}
@@ -163,11 +163,11 @@ export default function UpdatePasswordModal({
 
           {/* New Password */}
           <div>
-            <label className="block text-xs font-semibold text-ink mb-1">
+            <label htmlFor="update-password-new" className="block text-xs font-semibold text-ink mb-1">
               New Password
             </label>
             <div className="relative">
-              <input
+              <input id="update-password-new"
                 type={showNewPassword ? "text" : "password"}
                 required
                 value={newPassword}
@@ -192,11 +192,11 @@ export default function UpdatePasswordModal({
 
           {/* Confirm New Password */}
           <div>
-            <label className="block text-xs font-semibold text-ink mb-1">
+            <label htmlFor="update-password-confirm" className="block text-xs font-semibold text-ink mb-1">
               Confirm New Password
             </label>
             <div className="relative">
-              <input
+              <input id="update-password-confirm"
                 type={showConfirmPassword ? "text" : "password"}
                 required
                 value={confirmPassword}

@@ -24,7 +24,7 @@ export default function RecentReadingSidebarCard() {
       }
     }
 
-    fetchRecentReading();
+    void fetchRecentReading();
   }, []);
 
   if (loading) {

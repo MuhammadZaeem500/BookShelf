@@ -99,6 +99,7 @@ export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
 
   return createPortal(
     <div
+      role="presentation"
       className="sheet-backdrop fixed inset-0 z-[100] bg-scrim/40 backdrop-blur-xs lg:hidden"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();

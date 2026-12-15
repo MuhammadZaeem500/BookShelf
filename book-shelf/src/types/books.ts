@@ -77,7 +77,7 @@ export interface CurrentlyReading {
   id?: string;
   status?: string;
   currentPage?: number;
-  totalPages?: number;
+  totalPages?: number | null;
   book: {
     id?: string;
     title: string;

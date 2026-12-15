@@ -45,7 +45,7 @@ export default function ProfilePage() {
       }
     }
 
-    loadProfileAndStats();
+    void loadProfileAndStats();
   }, []);
 
   const openModal = async (type: "followers" | "following") => {

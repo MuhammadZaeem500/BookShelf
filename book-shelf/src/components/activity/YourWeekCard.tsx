@@ -28,7 +28,7 @@ export default function YourWeekCard(props: YourWeekProps) {
       setStats(props);
       setLoading(false);
     } else {
-      loadStats();
+      void loadStats();
     }
   }, [props]);
 

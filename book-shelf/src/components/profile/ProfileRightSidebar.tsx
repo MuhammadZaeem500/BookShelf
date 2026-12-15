@@ -27,7 +27,7 @@ export default function ProfileRightSidebar() {
       }
     };
 
-    loadProfileStats();
+    void loadProfileStats();
   }, []);
 
   const booksRead = stats?.booksReadThisYear ?? stats?.booksRead ?? 0;

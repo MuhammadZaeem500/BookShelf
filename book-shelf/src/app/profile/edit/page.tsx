@@ -59,7 +59,7 @@ export default function EditProfilePage() {
       }
     }
 
-    loadCurrentProfile();
+    void loadCurrentProfile();
   }, [user]);
 
   const handleChange = (

@@ -159,7 +159,7 @@ export default function BookActions({ book }: { book: BookSuggestion }) {
                     role="menuitem"
                     onClick={() => {
                       setMenuOpen(false);
-                      handleStartReading();
+                      void handleStartReading();
                     }}
                     className={menuItem}
                   >

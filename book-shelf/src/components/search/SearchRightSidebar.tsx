@@ -20,7 +20,7 @@ export default function SearchRightSidebar() {
         console.warn("Failed to load trending", err);
       }
     };
-    load();
+    void load();
   }, []);
 
   return (

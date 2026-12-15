@@ -74,10 +74,10 @@ export default function AddBookModal({
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-ink-soft mb-1">
+            <label htmlFor="add-book-title" className="block text-xs font-semibold text-ink-soft mb-1">
               Book Title *
             </label>
-            <input
+            <input id="add-book-title"
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -88,10 +88,10 @@ export default function AddBookModal({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-ink-soft mb-1">
+            <label htmlFor="add-book-author" className="block text-xs font-semibold text-ink-soft mb-1">
               Author *
             </label>
-            <input
+            <input id="add-book-author"
               type="text"
               value={author}
               onChange={(e) => setAuthor(e.target.value)}
@@ -102,10 +102,10 @@ export default function AddBookModal({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-ink-soft mb-1">
+            <label htmlFor="add-book-genre" className="block text-xs font-semibold text-ink-soft mb-1">
               Genre
             </label>
-            <select
+            <select id="add-book-genre"
               value={genre}
               onChange={(e) => setGenre(e.target.value)}
               className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-sm text-ink focus:outline-hidden focus:border-accent"

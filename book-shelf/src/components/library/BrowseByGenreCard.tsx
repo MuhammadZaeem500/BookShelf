@@ -33,7 +33,7 @@ export default function BrowseByGenreCard({
       }
     };
 
-    loadGenres();
+    void loadGenres();
   }, [initialGenres]);
 
   const handleGenreClick = async (genre: string) => {

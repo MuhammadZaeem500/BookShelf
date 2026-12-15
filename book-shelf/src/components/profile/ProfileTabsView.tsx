@@ -68,7 +68,7 @@ export default function ProfileTabsView() {
         setIsLoadingFavorites(false);
       }
     }
-    loadFavorites(true);
+    void loadFavorites(true);
 
     const refresh = () => loadFavorites(false);
     window.addEventListener(FAVORITES_UPDATED_EVENT, refresh);
@@ -98,7 +98,7 @@ export default function ProfileTabsView() {
         setIsLoadingLibrary(false);
       }
     }
-    loadLibraryData();
+    void loadLibraryData();
   }, []);
 
   // Fetch Diary Data for the Diary Tab
@@ -114,7 +114,7 @@ export default function ProfileTabsView() {
         setIsLoadingDiary(false);
       }
     }
-    loadDiary();
+    void loadDiary();
   }, []);
 
   // Fetch Reviews Data
@@ -130,7 +130,7 @@ export default function ProfileTabsView() {
         setIsLoadingReviews(false);
       }
     }
-    loadReviews();
+    void loadReviews();
   }, []);
 
   const countBooks = (groups: DiaryGroupItem[]) =>

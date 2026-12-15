@@ -41,6 +41,20 @@ export interface LibraryBookResult {
   isbn?: string | null;
   pageCount?: number | null;
   userStatus?: BookSuggestion["userStatus"];
+  description?: string | null;
+  // Average of every reader's rating (half stars allowed), null if unrated
+  avgRating?: number | null;
+  ratingCount?: number;
+  // Up to two written reviews, newest first
+  reviews?: BookReviewPreview[];
+}
+
+export interface BookReviewPreview {
+  id: string;
+  rating: number | null;
+  content: string | null;
+  updatedAt: string;
+  user?: { name?: string | null; username?: string | null } | null;
 }
 
 export interface SearchBookResult {

@@ -48,10 +48,10 @@ export default function ChangeEmailModal({
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="block text-xs   text-ink">
+            <label htmlFor="change-email-new" className="block text-xs   text-ink">
               New Email Address
             </label>
-            <input
+            <input id="change-email-new"
               type="email"
               required
               value={newEmail}
@@ -62,10 +62,10 @@ export default function ChangeEmailModal({
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs   text-ink">
+            <label htmlFor="change-email-current-password" className="block text-xs   text-ink">
               Current Password
             </label>
-            <input
+            <input id="change-email-current-password"
               type="password"
               required
               value={password}

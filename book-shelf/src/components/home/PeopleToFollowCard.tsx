@@ -49,7 +49,7 @@ export default function PeopleToFollowCard() {
       }
     }
 
-    loadSuggestions();
+    void loadSuggestions();
   }, []);
 
   const handleFollowToggle = async (userId: string) => {

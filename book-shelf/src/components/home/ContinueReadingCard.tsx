@@ -13,7 +13,7 @@ export default function ContinueReadingCard({
   author,
   description,
   currentPage = 0,
-  totalPages = 100,
+  totalPages,
   coverImage,
   onProgressUpdated,
 }: DynamicContinueReadingProps) {
@@ -47,13 +47,18 @@ export default function ContinueReadingCard({
     if (onProgressUpdated) onProgressUpdated();
   };
 
-  const safeTotal = Math.max(1, totalPages ?? 100);
+  // Some books have no page count: show the page only, never an invented total
+  const knownTotal: number | null =
+    typeof totalPages === "number" && totalPages > 0 ? totalPages : null;
+  const pageCap = knownTotal ?? Infinity;
   // Rows saved before the page cap existed may exceed the book's length
-  const safeCurrent = Math.min(safeTotal, Math.max(0, pages ?? 0));
-  const percentage = Math.min(100, Math.round((safeCurrent / safeTotal) * 100));
+  const safeCurrent = Math.min(pageCap, Math.max(0, pages ?? 0));
+  const percentage = knownTotal
+    ? Math.min(100, Math.round((safeCurrent / knownTotal) * 100))
+    : 0;
 
   // Pages left in the book; the quick "+10" button never goes past this
-  const pagesLeft = Math.max(0, safeTotal - safeCurrent);
+  const pagesLeft = Math.max(0, pageCap - safeCurrent);
   const quickStep = Math.min(10, pagesLeft);
 
   // Manual page entry: reject anything outside 0..total instead of silently
@@ -66,19 +71,19 @@ export default function ContinueReadingCard({
       setPageError("Enter a whole page number, 0 or more.");
       return;
     }
-    if (value > safeTotal) {
+    if (value > pageCap) {
       setPageError(
-        `This book has only ${safeTotal.toLocaleString()} pages. Enter ${safeTotal.toLocaleString()} or less.`,
+        `This book has only ${pageCap.toLocaleString()} pages. Enter ${pageCap.toLocaleString()} or less.`,
       );
       return;
     }
-    handleUpdatePages(value);
+    void handleUpdatePages(value);
   };
 
   const handleUpdatePages = async (newPages: number) => {
     if (!bookId) return;
-    const clampedPages = Math.min(safeTotal, Math.max(0, newPages));
-    const isBookComplete = clampedPages >= safeTotal;
+    const clampedPages = Math.min(pageCap, Math.max(0, newPages));
+    const isBookComplete = knownTotal !== null && clampedPages >= knownTotal;
 
     try {
       setIsUpdating(true);
@@ -116,10 +121,10 @@ export default function ContinueReadingCard({
         method: "PATCH",
         body: JSON.stringify({
           status: "READ",
-          pagesRead: safeTotal,
+          ...(knownTotal !== null ? { pagesRead: knownTotal } : {}),
         }),
       });
-      setPages(safeTotal);
+      if (knownTotal !== null) setPages(knownTotal);
       startFinishFlow();
     } catch (err) {
       console.error("Failed to mark book as read:", err);
@@ -205,8 +210,9 @@ export default function ContinueReadingCard({
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-3 text-xs font-medium">
                   <span className="text-ink-soft">
-                    Page {safeCurrent.toLocaleString()} of{" "}
-                    {safeTotal.toLocaleString()} · {percentage}%
+                    {knownTotal !== null
+                      ? `Page ${safeCurrent.toLocaleString()} of ${knownTotal.toLocaleString()} · ${percentage}%`
+                      : `Page ${safeCurrent.toLocaleString()} · page count unknown`}
                   </span>
                 </div>
 
@@ -231,7 +237,7 @@ export default function ContinueReadingCard({
                         type="number"
                         inputMode="numeric"
                         min={0}
-                        max={safeTotal}
+                        max={knownTotal ?? undefined}
                         step={1}
                         value={inputVal}
                         onChange={(e) => {
@@ -248,7 +254,9 @@ export default function ContinueReadingCard({
                         placeholder="Page #"
                       />
                       <span className="text-xs text-ink-soft">
-                        of {safeTotal.toLocaleString()}
+                        {knownTotal !== null
+                          ? `of ${knownTotal.toLocaleString()}`
+                          : null}
                       </span>
                       <button
                         disabled={isUpdating}
@@ -368,7 +376,9 @@ export default function ContinueReadingCard({
                 By {author || "Unknown Author"}
               </p>
               <p className="meta">
-                Page {safeCurrent} of {safeTotal} · {percentage}%
+                {knownTotal !== null
+                  ? `Page ${safeCurrent} of ${knownTotal} · ${percentage}%`
+                  : `Page ${safeCurrent} · page count unknown`}
               </p>
             </div>
 

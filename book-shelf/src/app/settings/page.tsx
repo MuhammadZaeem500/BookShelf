@@ -38,7 +38,7 @@ export default function SettingsPage() {
 
   useEffect(() => {
     setMounted(true);
-    loadSettings();
+    void loadSettings();
   }, []);
 
   // Load settings from backend
@@ -189,7 +189,7 @@ export default function SettingsPage() {
     
     try {
       await settingsService.updateReadingPreferences({
-        annualGoal: parseInt(value) || 60,
+        annualGoal: Number.parseInt(value) || 60,
       });
       toast.success("Annual goal updated");
     } catch (err: any) {
@@ -562,10 +562,10 @@ export default function SettingsPage() {
                   )}
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-ink-soft dark:text-muted">
+                    <label htmlFor="delete-account-password" className="text-xs font-semibold text-ink-soft dark:text-muted">
                       Enter your password to confirm:
                     </label>
-                    <input
+                    <input id="delete-account-password"
                       type="password"
                       required
                       value={deletePassword}

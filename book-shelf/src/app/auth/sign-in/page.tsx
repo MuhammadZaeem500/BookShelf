@@ -1,13 +1,19 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { Eye, EyeOff, BookOpen } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { fetchApi } from "@/lib/api";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
-export default function SignInPage() {
+// Only a well-formed address from the query string may prefill the form
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function SignInForm() {
+  const searchParams = useSearchParams();
+  const emailParam = (searchParams.get("email") ?? "").trim().toLowerCase();
+  const initialEmail = EMAIL_PATTERN.test(emailParam) ? emailParam : "";
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -15,7 +21,7 @@ export default function SignInPage() {
   const router = useRouter();
 
   const [formData, setFormData] = useState({
-    email: "",
+    email: initialEmail,
     password: "",
   });
 
@@ -115,6 +121,7 @@ export default function SignInPage() {
               type="email"
               id="email"
               name="email"
+              autoComplete="email"
               value={formData.email}
               onChange={handleChange}
               required
@@ -184,5 +191,13 @@ export default function SignInPage() {
         </p>
       </div>
     </div>
+  );
+}
+
+export default function SignInPage() {
+  return (
+    <Suspense fallback={null}>
+      <SignInForm />
+    </Suspense>
   );
 }

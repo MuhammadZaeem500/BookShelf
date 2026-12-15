@@ -113,7 +113,18 @@ export default function WantToReadCard({
             {initialBooks.slice(0, 3).map((book) => (
               <div
                 key={book.id}
+                role="button"
+                tabIndex={0}
                 onClick={() => onBookClick?.(book.id)}
+                onKeyDown={(e) => {
+                  // Only handle keys pressed on the row itself, not on the
+                  // nested remove button.
+                  if (e.target !== e.currentTarget) return;
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onBookClick?.(book.id);
+                  }
+                }}
                 className={`flex items-center justify-between gap-3 p-2 rounded-xl transition-all group cursor-pointer hover:bg-subtle ${
                   deletingId === book.id ? "opacity-40 pointer-events-none" : ""
                 }`}
