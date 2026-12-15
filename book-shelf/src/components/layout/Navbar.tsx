@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Bell, BookMarked, Moon, Settings, Sun } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -15,6 +15,7 @@ export default function Navbar() {
   const { user, logout } = useAuth();
   const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
+  const notificationTriggerRef = useRef<HTMLDivElement>(null);
   const [unreadCount, setUnreadCount] = useState(0);
   useEffect(() => {
     const syncUnreadCount = (event: Event) => {
@@ -110,7 +111,7 @@ export default function Navbar() {
           </button>
 
 
-          <div className="relative">
+          <div ref={notificationTriggerRef} className="relative">
             <button
               type="button"
               onClick={() => setIsNotificationOpen((prev) => !prev)}
@@ -132,6 +133,7 @@ export default function Navbar() {
               isOpen={isNotificationOpen}
               onClose={() => setIsNotificationOpen(false)}
               onUnreadCountChange={handleUnreadCountChange}
+              triggerRef={notificationTriggerRef}
             />
           </div>
           <Link

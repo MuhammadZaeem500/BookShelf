@@ -156,6 +156,8 @@ export interface NotificationDropdownProps {
   isOpen: boolean;
   onClose: () => void;
   onUnreadCountChange?: (count: number) => void;
+  // The bell button's wrapper; used to anchor the desktop panel and to ignore clicks on it
+  triggerRef?: React.RefObject<HTMLElement | null>;
 }
 
 // Settings Modal Components

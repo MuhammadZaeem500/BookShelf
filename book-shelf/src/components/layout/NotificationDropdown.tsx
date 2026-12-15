@@ -1,6 +1,10 @@
 "use client";
 
-import { useState, useEffect, useCallback, type MouseEvent } from "react";
+import {
+  useState, useEffect, useCallback, useRef, useSyncExternalStore,
+  type CSSProperties, type MouseEvent,
+} from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import {
   Bell, BookMarked, Check, CheckCircle2, Heart, MessageSquare,
@@ -17,12 +21,19 @@ type NotificationPage = {
   unreadCount: number;
 };
 
+const PANEL_WIDTH_PX = 384; // Tailwind w-96
+const subscribeNoop = () => () => {};
+
 export default function NotificationDropdown({
-  isOpen, onClose, onUnreadCountChange,
+  isOpen, onClose, onUnreadCountChange, triggerRef,
 }: NotificationDropdownProps) {
   const router = useRouter();
   const toast = useToast();
   const { token } = useAuth();
+  const panelRef = useRef<HTMLElement | null>(null);
+  // Portal target only exists in the browser; false during SSR and first hydration pass
+  const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
+  const [anchor, setAnchor] = useState<{ left: number; top: number } | null>(null);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [unreadOnly, setUnreadOnly] = useState(false);
@@ -143,7 +154,41 @@ export default function NotificationDropdown({
     router.push(destination);
   };
 
-  if (!isOpen) return null;
+  // Desktop only: anchor the panel under the bell, right-aligned to it.
+  // Recomputed on resize/scroll while open.
+  useEffect(() => {
+    if (!isOpen) return;
+    const updateAnchor = () => {
+      const rect = triggerRef?.current?.getBoundingClientRect();
+      if (!rect) return;
+      setAnchor({ left: Math.max(8, rect.right - PANEL_WIDTH_PX), top: rect.bottom + 8 });
+    };
+    updateAnchor();
+    window.addEventListener("resize", updateAnchor);
+    window.addEventListener("scroll", updateAnchor, true);
+    return () => {
+      window.removeEventListener("resize", updateAnchor);
+      window.removeEventListener("scroll", updateAnchor, true);
+    };
+  }, [isOpen, triggerRef]);
+
+  // Close on a pointer press outside both the panel and the bell button.
+  // The bell toggles itself through its own onClick, so it is excluded here.
+  useEffect(() => {
+    if (!isOpen) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (panelRef.current?.contains(target) || triggerRef?.current?.contains(target)) return;
+      onClose();
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, [isOpen, onClose, triggerRef]);
+
+  if (!isOpen || !mounted) return null;
+  const panelStyle = anchor
+    ? ({ "--panel-left": `${anchor.left}px`, "--panel-top": `${anchor.top}px` } as CSSProperties)
+    : undefined;
   const iconFor = (type: NotificationItem["type"]) => {
     const props = { className: "h-4 w-4 text-accent" };
     switch (type) {
@@ -166,9 +211,9 @@ export default function NotificationDropdown({
     return `${Math.floor(seconds / 86400)}d ago`;
   };
 
-  return <>
-    <div role="presentation" className="fixed inset-0 z-40 bg-scrim/20 backdrop-blur-[1px] sm:bg-transparent sm:backdrop-blur-none" onClick={onClose} />
-    <section aria-label="Notifications" className="fixed inset-x-3 top-16 z-50 mx-auto flex max-h-[75vh] w-auto max-w-md flex-col overflow-y-auto overscroll-contain rounded-2xl border border-line bg-surface shadow-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mx-0 sm:mt-2 sm:w-96 sm:max-w-none">
+  return createPortal(<>
+    <div role="presentation" className="fixed inset-0 z-[90] bg-scrim/20 backdrop-blur-[1px] sm:bg-transparent sm:backdrop-blur-none" />
+    <section ref={panelRef} aria-label="Notifications" style={panelStyle} className="fixed left-3 right-3 top-16 z-[100] mx-auto flex max-h-[75vh] w-auto max-w-md flex-col overflow-y-auto overscroll-contain rounded-2xl border border-line bg-[#FFFDFA] opacity-100 shadow-2xl dark:bg-[#211B16] sm:left-[var(--panel-left,calc(100vw_-_408px))] sm:right-auto sm:top-[var(--panel-top,4rem)] sm:mx-0 sm:w-96 sm:max-w-none">
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-subtle/50 px-3 py-3 sm:px-4">
         <div className="flex items-center gap-2"><h2 className="text-sm font-semibold text-ink">Notifications</h2><span className="pill pill-neutral">{unreadCount} unread</span></div>
         <button type="button" onClick={onClose} className="btn btn-ghost h-9 w-9 p-0 sm:hidden" aria-label="Close notifications"><X className="h-4 w-4" /></button>
@@ -200,5 +245,5 @@ export default function NotificationDropdown({
       {nextOffset !== null && <button type="button" disabled={loading} onClick={() => void load(true)} className="border-t border-line p-3 text-sm font-semibold text-accent disabled:opacity-50">Load more</button>}
       <a href="/notifications" onClick={onClose} className="block min-w-0 break-words border-t border-line p-3 text-center text-sm font-semibold text-accent">View all notifications</a>
     </section>
-  </>;
+  </>, document.body);
 }

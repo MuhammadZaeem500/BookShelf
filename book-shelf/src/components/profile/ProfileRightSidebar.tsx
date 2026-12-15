@@ -34,7 +34,7 @@ export default function ProfileRightSidebar() {
   const targetBooks = stats?.annualGoal ?? 60;
 
   return (
-    <aside className="min-h-full w-80 shrink-0 p-4 space-y-5 hidden self-stretch xl:block bg-transparent transition-colors">
+    <aside className="min-h-full w-full min-w-0 shrink-0 p-4 space-y-5 hidden self-stretch md:block bg-transparent transition-colors">
       {isLoading ? (
         <div className="bg-canvas dark:bg-surface border border-line dark:border-line rounded-3xl p-5 space-y-4 animate-pulse">
           <div className="h-5 bg-subtle dark:bg-subtle rounded w-1/2" />
