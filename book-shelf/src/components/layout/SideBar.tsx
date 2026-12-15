@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ChevronLeft, ChevronRight, Settings } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { isNavActive, navItems } from "@/components/layout/navItems";
@@ -12,18 +12,8 @@ export default function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const { user, logout } = useAuth();
-  const [unreadCount, setUnreadCount] = useState(0);
   const [collapsed, setCollapsed] = useState(false);
   const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
-  useEffect(() => {
-    const syncUnreadCount = (event: Event) => {
-      const count = (event as CustomEvent<number>).detail;
-      if (Number.isFinite(count)) setUnreadCount(Math.max(0, count));
-    };
-    window.addEventListener("notifications:unread-count", syncUnreadCount);
-  return () => window.removeEventListener("notifications:unread-count", syncUnreadCount);
-  }, []);
-
   const displayName = user?.name || user?.email?.split("@")[0] || "User";
   const rawUsername =
     user?.username || displayName.toLowerCase().replace(/\s+/g, "");
@@ -70,12 +60,6 @@ export default function Sidebar() {
               }`}
             >
               <Icon className="h-5 w-5 shrink-0" />
-              {item.href === "/notifications" && unreadCount > 0 && (
-                <span
-                  aria-label={`${unreadCount} unread`}
-                  className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-accent ring-2 ring-surface"
-                />
-              )}
             </Link>
           );
         })}
@@ -106,7 +90,7 @@ export default function Sidebar() {
                 >
                   <div
                     className={`flex min-w-0 items-center ${
-                        collapsed ? "justify-center" : item.href === "/recommended-for-you" || item.href === "/notifications" ? "flex-1 gap-2" : "gap-3.5"
+                        collapsed ? "justify-center" : item.href === "/recommended-for-you" ? "flex-1 gap-2" : "gap-3.5"
                     }`}
                   >
                     <Icon
@@ -114,14 +98,8 @@ export default function Sidebar() {
                         isActive ? "text-accent" : "text-muted"
                       }`}
                     />
-                    <span className={collapsed ? "sr-only" : item.href === "/recommended-for-you" || item.href === "/notifications" ? "whitespace-nowrap" : undefined}>{item.label}</span>
+                    <span className={collapsed ? "sr-only" : item.href === "/recommended-for-you" ? "whitespace-nowrap" : undefined}>{item.label}</span>
                   </div>
-
-                  {item.href === "/notifications" && unreadCount > 0 && (
-                    <span className={(collapsed ? "absolute right-2 top-2 " : "mr-2 ") + "shrink-0 rounded-full bg-accent/10 px-2 py-0.5 text-[11px] font-semibold leading-none text-accent"}>
-                      {unreadCount > 99 ? "99+" : unreadCount}
-                    </span>
-                  )}
 
                 </Link>
               );

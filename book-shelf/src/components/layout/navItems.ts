@@ -1,7 +1,6 @@
 import type { ElementType } from "react";
 import {
   Activity,
-  Bell,
   BookOpen,
   Bookmark,
   Heart,
@@ -50,16 +49,9 @@ export const navItems: NavItem[] = [
     icon: Activity,
   },
   { label: "Profile", shortLabel: "Profile", href: "/profile", icon: User },
-  {
-    label: "Notifications",
-    shortLabel: "Notifications",
-    href: "/notifications",
-    icon: Bell,
-  },
 ];
 
 export function isNavActive(pathname: string, href: string) {
-  if (href === "/notifications") return pathname === href;
   if (href === "/home") return pathname === "/home";
   return pathname.startsWith(href);
 }
