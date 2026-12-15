@@ -13,6 +13,7 @@ export default function ProfileHeader({
   avatarInitials,
   bio,
   stats,
+  onStatClick,
 }: ProfileHeaderProps) {
   const router = useRouter();
 
@@ -73,25 +74,23 @@ export default function ProfileHeader({
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-ink-soft">
-        <p>
-          <strong className="text-ink font-bold">
-            {stats?.friends ?? 0}
-          </strong>{" "}
-          Friends
-        </p>
-        <p>
-          <strong className="text-ink font-bold">
-            {stats?.followers ?? 0}
-          </strong>{" "}
-          Followers
-        </p>
-        <p>
-          <strong className="text-ink font-bold">
-            {stats?.following ?? 0}
-          </strong>{" "}
-          Following
-        </p>
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-2 text-xs text-ink-soft">
+        {[
+          { type: "friends" as const, label: "Friends", value: stats?.friends ?? 0 },
+          { type: "followers" as const, label: "Followers", value: stats?.followers ?? 0 },
+          { type: "following" as const, label: "Following", value: stats?.following ?? 0 },
+        ].map((item) => (
+          <button
+            key={item.type}
+            type="button"
+            onClick={() => onStatClick?.(item.type)}
+            aria-haspopup="dialog"
+            className="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-full px-3 py-1.5 transition-colors hover:bg-subtle hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
+          >
+            <strong className="text-ink font-bold">{item.value}</strong>
+            <span>{item.label}</span>
+          </button>
+        ))}
       </div>
     </div>
   );

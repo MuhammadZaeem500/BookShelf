@@ -2,6 +2,7 @@
 
 import { UserSearchResult } from "@/types";
 import FollowButton from "@/components/search/FollowButton";
+import { PrivateTag } from "@/components/ui/PrivateTag";
 import { avatarColor, initialsOf } from "@/lib/avatar";
 
 // One reader in the search dropdown: avatar, name, a little context, and a
@@ -18,12 +19,15 @@ export default function UserSearchRow({ user }: { user: UserSearchResult }) {
       </div>
 
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-ink dark:text-ink truncate">
-          {user.name}
+        <p className="flex items-center gap-1.5 text-sm font-semibold text-ink dark:text-ink min-w-0">
+          <span className="truncate">{user.name}</span>
+          {user.isPrivate && <PrivateTag />}
         </p>
         <p className="text-xs text-ink-soft truncate">
           {user.username ? `@${user.username} · ` : ""}
-          {user.booksRead} {user.booksRead === 1 ? "book" : "books"} read
+          {user.booksRead === null
+            ? "Private reading"
+            : `${user.booksRead} ${user.booksRead === 1 ? "book" : "books"} read`}
         </p>
         {user.followsYou && (
           <span className="inline-block mt-1 px-1.5 py-0.5 rounded bg-subtle text-ink-soft text-[13px] font-semibold">
@@ -35,6 +39,8 @@ export default function UserSearchRow({ user }: { user: UserSearchResult }) {
       <FollowButton
         userId={user.id}
         initialFollowing={user.isFollowing}
+        initialRequested={user.isRequested}
+        isPrivate={user.isPrivate}
         followsYou={user.followsYou}
       />
     </div>

@@ -10,6 +10,7 @@ import RecommendedRow from "@/components/recommended/RecommendedRow";
 import { RecommendedBook } from "@/types";
 
 const PAGE_LIMIT = 30;
+const RECOMMENDATIONS_TIMEOUT_MS = 20000;
 
 // The full "Recommended for You" list. The homepage only previews a few and
 // links here with "See all".
@@ -26,6 +27,8 @@ export default function RecommendedPage() {
       setLoadFailed(false);
       const res = await fetchApi<RecommendedBook[]>(
         `/books/recommended?limit=${PAGE_LIMIT}`,
+        // A cold or stalled server must end in the retry state, not a spinner
+        { timeoutMs: RECOMMENDATIONS_TIMEOUT_MS },
       );
       setBooks(Array.isArray(res) ? res : []);
     } catch (err) {
@@ -39,8 +42,8 @@ export default function RecommendedPage() {
   useEffect(() => {
     if (!token) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    loadBooks();
-  }, [loadBooks]);
+    void loadBooks();
+  }, [token, loadBooks]);
 
   return (
     <div className="w-full max-w-4xl mx-auto bg-transparent p-4 sm:p-6 space-y-6 text-ink dark:text-ink">

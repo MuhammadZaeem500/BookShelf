@@ -458,9 +458,12 @@ export default function Home() {
             <h3 className="font-serif font-bold text-2xl text-ink">
               Friends Reading
             </h3>
-            <button className="min-h-9 shrink-0 whitespace-nowrap text-sm font-medium text-accent hover:underline flex items-center gap-1 cursor-pointer">
+            <Link
+              href="/activity"
+              className="min-h-9 shrink-0 whitespace-nowrap text-sm font-medium text-accent hover:underline flex items-center gap-1"
+            >
               See all →
-            </button>
+            </Link>
           </div>
 
           <div className="bg-surface border border-line rounded-3xl overflow-hidden shadow-sm">
@@ -479,9 +482,12 @@ export default function Home() {
             )}
 
             <div className="p-4 bg-canvas border-t border-line text-center">
-              <button className="text-sm font-medium text-accent hover:underline cursor-pointer">
+              <Link
+                href="/activity"
+                className="text-sm font-medium text-accent hover:underline"
+              >
                 View all activity →
-              </button>
+              </Link>
             </div>
           </div>
         </section>

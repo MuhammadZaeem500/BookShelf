@@ -3,36 +3,27 @@
 import React, { useState, useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { fetchApi } from "@/lib/api";
+import FollowButton from "@/components/search/FollowButton";
+import { PrivateTag } from "@/components/ui/PrivateTag";
 
 type FollowUser = {
   id: string;
   name: string;
   username?: string;
   mutualCount?: number;
-  booksCount?: number;
+  // Null when a private account's reading is hidden from this viewer
+  booksCount?: number | null;
   isFollowing?: boolean;
+  isRequested?: boolean;
+  isPrivate?: boolean;
 };
 
 const AVATAR_COLORS = ["var(--avatar-1)", "var(--avatar-2)", "var(--avatar-3)", "var(--avatar-4)", "var(--avatar-5)"];
-const STORAGE_KEY = "bookshelf_following_map";
 
 export default function PeopleToFollowCard() {
   const { token } = useAuth();
   const [people, setPeople] = useState<FollowUser[]>([]);
   const [loading, setLoading] = useState(true);
-  
-  // Initialize state directly from localStorage so reloads don't clear it
-  const [followingMap, setFollowingMap] = useState<Record<string, boolean>>(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        return saved ? JSON.parse(saved) : {};
-      } catch {
-        return {};
-      }
-    }
-    return {};
-  });
 
   useEffect(() => {
     if (!token) return;
@@ -51,30 +42,6 @@ export default function PeopleToFollowCard() {
 
     void loadSuggestions();
   }, []);
-
-  const handleFollowToggle = async (userId: string) => {
-    const isCurrentlyFollowing = !!followingMap[userId];
-    const newStatus = !isCurrentlyFollowing;
-
-    // 1. Update React state & save to localStorage immediately
-    const updatedMap = { ...followingMap, [userId]: newStatus };
-    setFollowingMap(updatedMap);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedMap));
-
-    // 2. Sync with backend API
-    try {
-      await fetchApi(
-        `/users/${userId}/${isCurrentlyFollowing ? "unfollow" : "follow"}`,
-        { method: "POST" }
-      );
-    } catch (err) {
-      console.error("Failed to update follow state on server:", err);
-      // Revert on API failure
-      const revertedMap = { ...followingMap, [userId]: isCurrentlyFollowing };
-      setFollowingMap(revertedMap);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(revertedMap));
-    }
-  };
 
   const getInitials = (name: string) =>
     (name || "U")
@@ -125,7 +92,6 @@ export default function PeopleToFollowCard() {
 
       <div className="space-y-4">
         {people.map((person, idx) => {
-          const isFollowing = !!followingMap[person.id];
           const bgColor = AVATAR_COLORS[idx % AVATAR_COLORS.length];
 
           return (
@@ -142,25 +108,23 @@ export default function PeopleToFollowCard() {
                 </div>
 
                 <div className="min-w-0">
-                  <p className="font-bold text-sm text-ink truncate">
-                    {person.name}
+                  <p className="flex items-center gap-1.5 font-bold text-sm text-ink min-w-0">
+                    <span className="truncate">{person.name}</span>
+                    {person.isPrivate && <PrivateTag />}
                   </p>
                   <p className="text-xs text-muted truncate">
-                    {person.mutualCount ?? 0} mutual · {person.booksCount ?? 0} books
+                    {person.mutualCount ?? 0} mutual
+                    {person.booksCount == null ? "" : ` · ${person.booksCount} books`}
                   </p>
                 </div>
               </div>
 
-              <button
-                onClick={() => handleFollowToggle(person.id)}
-                className={`px-3 py-1 rounded-full border text-xs font-semibold transition-colors shrink-0 cursor-pointer ${
-                  isFollowing
-                    ? "bg-subtle border-line text-ink-soft hover:bg-subtle"
-                    : "border-accent text-accent hover:bg-accent hover:text-on-accent"
-                }`}
-              >
-                {isFollowing ? "Following" : "Follow"}
-              </button>
+              <FollowButton
+                userId={person.id}
+                initialFollowing={!!person.isFollowing}
+                initialRequested={!!person.isRequested}
+                isPrivate={!!person.isPrivate}
+              />
             </div>
           );
         })}

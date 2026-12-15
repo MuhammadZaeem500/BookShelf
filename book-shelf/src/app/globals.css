@@ -12,26 +12,27 @@
 /* 2. Light Theme Variables */
 :root {
   color-scheme: light;
-  --bg-canvas: #FFFFFF;
-  --bg-card: rgba(255, 255, 255, 0.58);
-  --bg-secondary: rgba(255, 255, 255, 0.45);
-  --bg-elevated: rgba(255, 255, 255, 0.74);
+  /* Warm paper canvas and softened glass surfaces: no pure-white glare. */
+  --bg-canvas: #F7F3EC;
+  --bg-card: rgba(255, 253, 250, 0.7);
+  --bg-secondary: rgba(243, 237, 228, 0.7);
+  --bg-elevated: rgba(255, 253, 250, 0.9);
   --surface-outer: var(--bg-card);
   --surface-inner: var(--bg-secondary);
   --surface-floating: var(--bg-elevated);
   --bg-surface: var(--bg-card);
   --bg-subtle: var(--bg-secondary);
-  --border-subtle: #E6E2DC;
-  --border-strong: #CFC8BE;
-  --border-shell: #DED3C8;
-  --text-primary: #1F1915;
-  --text-secondary: #5C5248;
-  --text-muted: #8C8278;
-  --text-muted-readable: #806F60;
+  --border-subtle: #E4DDD2;
+  --border-strong: #D3C9BB;
+  --border-shell: #DDD2C4;
+  --text-primary: #2B231E;
+  --text-secondary: #62574D;
+  --text-muted: #736859;
+  --text-muted-readable: #6F6155;
 
-  --accent-primary: #B85A3A;
-  --accent-primary-hover: #9E482B;
-  --accent-secondary: #C88A36;
+  --accent-primary: #A4523A;
+  --accent-primary-hover: #8C4329;
+  --accent-secondary: #C4903F;
   --star: var(--accent-secondary);
   --accent-contrast: #FFFDF9;
   --danger-contrast: #FFFDF9;
@@ -40,14 +41,14 @@
   --accent: var(--accent-primary);
   --accent-hover: var(--accent-primary-hover);
   --done: var(--accent-sage-readable);
-  --done-soft: #E8EEE4;
+  --done-soft: #E7EDE3;
   --want: #8B6129;
-  --want-soft: #F4EBDD;
+  --want-soft: #F3EBDD;
   --reading: #72553E;
-  --reading-soft: #EFE6DB;
+  --reading-soft: #EFE8DD;
   --danger: #DC2626;
   --danger-hover: #B91C1C;
-  --danger-soft: #FEE2E2;
+  --danger-soft: #FCE9E6;
   --avatar-1: #7A3D2B;
   --avatar-2: #4E6E52;
   --avatar-3: #72553E;
@@ -300,7 +301,7 @@ body {
   transform: translate3d(0, 0, 0);
 }
 :root:not(.dark) .sunset-scroll-art {
-  opacity: 1;
+  opacity: 0.8;
 }
 :root:not(.dark) .sunset-scroll-art::before {
   inset: 0;
