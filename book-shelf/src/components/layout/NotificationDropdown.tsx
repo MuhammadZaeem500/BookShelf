@@ -168,7 +168,7 @@ export default function NotificationDropdown({
 
   return <>
     <div role="presentation" className="fixed inset-0 z-40 bg-scrim/20 backdrop-blur-[1px] sm:bg-transparent sm:backdrop-blur-none" onClick={onClose} />
-    <section aria-label="Notifications" className="fixed inset-x-2 top-16 z-50 flex max-h-[75vh] w-[calc(100vw-1rem)] max-w-sm flex-col overflow-y-auto overscroll-contain rounded-2xl border border-line bg-surface shadow-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 sm:max-w-none">
+    <section aria-label="Notifications" className="fixed inset-x-3 top-16 z-50 mx-auto flex max-h-[75vh] w-auto max-w-md flex-col overflow-y-auto overscroll-contain rounded-2xl border border-line bg-surface shadow-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mx-0 sm:mt-2 sm:w-96 sm:max-w-none">
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-subtle/50 px-3 py-3 sm:px-4">
         <div className="flex items-center gap-2"><h2 className="text-sm font-semibold text-ink">Notifications</h2><span className="pill pill-neutral">{unreadCount} unread</span></div>
         <button type="button" onClick={onClose} className="btn btn-ghost h-9 w-9 p-0 sm:hidden" aria-label="Close notifications"><X className="h-4 w-4" /></button>

@@ -133,7 +133,7 @@ export default function NotificationsPage() {
     }
   };
 
-  return <main className="mx-auto w-full max-w-3xl min-w-0 space-y-5 p-4 sm:p-6">
+  return <main className="mx-auto w-full max-w-2xl min-w-0 space-y-5 px-3 py-4 sm:px-6 sm:py-6">
     <header className="flex flex-wrap items-center justify-between gap-3">
       <div><h1 className="font-serif text-2xl font-semibold text-ink">Notifications</h1><p className="mt-1 text-sm text-ink-soft">Updates from your reading community</p></div>
       <div className="flex flex-wrap items-center gap-2">
