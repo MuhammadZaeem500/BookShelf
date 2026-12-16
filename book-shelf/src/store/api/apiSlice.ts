@@ -59,6 +59,11 @@ export const apiSlice = createApi({
     },
   }),
   tagTypes: [...API_TAGS],
+  // Unused results stay in the cache for 2 minutes, so going back to a page
+  // shows it at once. A remount refetches only if the data is over 60 seconds
+  // old. Mutations still invalidate the affected tags right away.
+  keepUnusedDataFor: 120,
+  refetchOnMountOrArgChange: 60,
   endpoints: (build) => ({
     // ----- Library and shelves -------------------------------------------
     getDiary: build.query<DiaryGroupItem[], void>({
