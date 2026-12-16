@@ -1,3 +1,5 @@
+import { CacheService } from '../cache/cache.service';
+import { InvalidatesUsers } from '../cache/invalidates-users.decorator';
 import {
   Injectable,
   BadRequestException,
@@ -14,6 +16,7 @@ export class FriendsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly notifications: NotificationsService,
+    private readonly cache: CacheService = CacheService.disabled(),
   ) {}
 
   private async displayName(userId: string) {
@@ -44,6 +47,7 @@ export class FriendsService {
     });
   }
 
+  @InvalidatesUsers((senderId: string, receiverId: string) => [senderId, receiverId])
   async sendRequest(senderId: string, receiverId: string) {
     if (senderId === receiverId) {
       throw new BadRequestException('Cannot send friend request to yourself');
@@ -82,6 +86,7 @@ export class FriendsService {
     return friendship;
   }
 
+  @InvalidatesUsers((userId: string) => [userId])
   async respondToRequest(userId: string, requestId: string, accept: boolean) {
     const request = await this.prisma.friendship.findUnique({
       where: { id: requestId },

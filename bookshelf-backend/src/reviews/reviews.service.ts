@@ -1,4 +1,6 @@
 import { isValidRating, RATING_ERROR } from './rating';
+import { CacheService } from '../cache/cache.service';
+import { InvalidatesUsers } from '../cache/invalidates-users.decorator';
 import {
   Injectable,
   NotFoundException,
@@ -26,8 +28,10 @@ export class ReviewsService {
     private readonly prisma: PrismaService,
     private readonly activityFeedService: ActivityFeedService,
     private readonly notifications: NotificationsService,
+    private readonly cache: CacheService = CacheService.disabled(),
   ) {}
 
+  @InvalidatesUsers((userId: string) => [userId])
   async logBookWithReview(
     userId: string,
     dto: {
@@ -196,6 +200,7 @@ export class ReviewsService {
 
   // Create or update the current user's rating/review for a book without
   // touching their reading status (so the diary date does not move).
+  @InvalidatesUsers((userId: string) => [userId])
   async saveReview(
     userId: string,
     bookId: string,
@@ -253,6 +258,7 @@ export class ReviewsService {
     return { review, ...stats };
   }
 
+  @InvalidatesUsers((userId: string) => [userId])
   async updateReview(userId: string, reviewId: string, content: string) {
     const review = await this.prisma.review.findUnique({
       where: { id: reviewId },
@@ -296,7 +302,12 @@ export class ReviewsService {
     });
   }
 
+  // Cached for a minute per reader; progress updates invalidate it
   async getCurrentlyReading(userId: string) {
+    return this.cache.getOrSet('currently-reading', 60, () => this.buildCurrentlyReading(userId), userId);
+  }
+
+  private async buildCurrentlyReading(userId: string) {
     const userBook = await this.prisma.userBook.findFirst({
       where: {
         userId,
@@ -317,7 +328,14 @@ export class ReviewsService {
     };
   }
 
+  // Popular this week is app-wide, so it can't be invalidated per user. It is
+  // cached for 5 minutes and is never more than 5 minutes stale.
   async getPopularBooks(limit = 6) {
+    const safeLimit = Number.isInteger(limit) && limit > 0 ? Math.min(limit, 50) : 6;
+    return this.cache.getOrSet(`popular:${safeLimit}`, 300, () => this.buildPopularBooks(safeLimit));
+  }
+
+  private async buildPopularBooks(limit: number) {
     const sevenDaysAgo = new Date();
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
 

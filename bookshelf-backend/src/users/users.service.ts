@@ -1,3 +1,5 @@
+import { CacheService } from '../cache/cache.service';
+import { InvalidatesUsers } from '../cache/invalidates-users.decorator';
 import {
   Injectable,
   ConflictException,
@@ -42,6 +44,7 @@ export class UsersService {
   constructor(
     private prisma: PrismaService,
     private notifications: NotificationsService,
+    private cache: CacheService = CacheService.disabled(),
   ) {}
 
   async findById(id: string) {
@@ -60,7 +63,12 @@ export class UsersService {
     return user;
   }
 
+  // Counts change on follow, shelf and review changes, all of which invalidate
   async getUserStats(userId: string) {
+    return this.cache.getOrSet('stats', 120, () => this.buildUserStats(userId), userId);
+  }
+
+  private async buildUserStats(userId: string) {
     const [booksRead, reading, wantToRead, reviews, connections] =
       await Promise.all([
         this.prisma.userBook.count({ where: { userId, status: 'READ' } }),
@@ -493,6 +501,10 @@ export class UsersService {
   }
 
   async getSuggestedUsers(userId: string) {
+    return this.cache.getOrSet('suggestions', 120, () => this.buildSuggestedUsers(userId), userId);
+  }
+
+  private async buildSuggestedUsers(userId: string) {
     const users = await this.prisma.user.findMany({
       where: { id: { not: userId } },
       take: 5,
@@ -508,12 +520,14 @@ export class UsersService {
     // The current user's own outgoing follows and requests, so the button
     // state survives a reload
     const ids = users.map((u) => u.id);
-    const outgoing = await this.prisma.friendship.findMany({
-      where: { senderId: userId, receiverId: { in: ids } },
-      select: { receiverId: true, status: true, kind: true },
-    });
+    const [outgoing, visible] = await Promise.all([
+      this.prisma.friendship.findMany({
+        where: { senderId: userId, receiverId: { in: ids } },
+        select: { receiverId: true, status: true, kind: true },
+      }),
+      visibleUserIds(this.prisma, userId, ids),
+    ]);
     const status = new Map(outgoing.map((f) => [f.receiverId, f]));
-    const visible = await visibleUserIds(this.prisma, userId, ids);
 
     return users.map((u) => {
       const link = status.get(u.id);
@@ -606,6 +620,7 @@ export class UsersService {
     }));
   }
 
+  @InvalidatesUsers((followerId: string, targetId: string) => [followerId, targetId])
   async followUser(followerId: string, targetId: string) {
     if (followerId === targetId) {
       throw new BadRequestException('You cannot follow yourself');
@@ -712,6 +727,7 @@ export class UsersService {
     }));
   }
 
+  @InvalidatesUsers((userId: string) => [userId])
   async acceptFollowRequest(userId: string, requestId: string) {
     const request = await this.prisma.friendship.findUnique({
       where: { id: requestId },
@@ -740,6 +756,7 @@ export class UsersService {
   }
 
   /** Declining removes the request, so the requester may ask again later. */
+  @InvalidatesUsers((userId: string) => [userId])
   async declineFollowRequest(userId: string, requestId: string) {
     const result = await this.prisma.friendship.deleteMany({
       where: { id: requestId, receiverId: userId, status: 'PENDING', kind: 'FOLLOW' },
@@ -756,6 +773,7 @@ export class UsersService {
     return user?.name || user?.username || user?.email || 'Someone';
   }
 
+  @InvalidatesUsers((followerId: string, targetId: string) => [followerId, targetId])
   async unfollowUser(followerId: string, targetId: string) {
     await this.prisma.friendship.deleteMany({
       where: {
@@ -797,6 +815,7 @@ export class UsersService {
     const favorites = await this.prisma.userBook.findMany({ where: { userId, isFavorite: true }, include: { book: true }, orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }] });
     return favorites.map((item) => ({ id: item.book.id, title: item.book.title, author: item.book.author, coverUrl: item.book.coverImage, genre: item.book.genre, status: item.status, isFavorite: item.isFavorite, coverGradient: 'from-[#8B4513] to-[#5C2E0B]' }));
   }
+  @InvalidatesUsers((userId: string) => [userId])
   async addFavoriteBook(userId: string, bookId: string) {
     if (typeof bookId !== 'string' || !bookId.trim()) throw new BadRequestException('bookId is required');
     const book = await this.prisma.book.findUnique({ where: { id: bookId }, select: { id: true } });
@@ -804,6 +823,7 @@ export class UsersService {
     await this.prisma.userBook.upsert({ where: { userId_bookId: { userId, bookId } }, update: { isFavorite: true }, create: { userId, bookId, isFavorite: true } });
     return { success: true };
   }
+  @InvalidatesUsers((userId: string) => [userId])
   async removeFavoriteBook(userId: string, bookId: string) {
     await this.prisma.userBook.updateMany({ where: { userId, bookId }, data: { isFavorite: false } });
     return { success: true };
@@ -890,6 +910,7 @@ export class UsersService {
     }));
   }
 
+  @InvalidatesUsers((userId: string) => [userId])
   async updateUserBookStatus(
     userId: string,
     bookId: string,
@@ -987,6 +1008,7 @@ export class UsersService {
     return this.notifications.deleteForUser(userId, notificationId);
   }
 
+  @InvalidatesUsers((userId: string) => [userId])
   async updateReadingProgress(
     userId: string,
     bookId: string,

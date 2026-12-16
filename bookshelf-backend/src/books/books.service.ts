@@ -1,3 +1,5 @@
+import { CacheService } from '../cache/cache.service';
+import { InvalidatesUsers } from '../cache/invalidates-users.decorator';
 import { isValidRating, RATING_ERROR } from '../reviews/rating';
 import {
   BadRequestException,
@@ -31,27 +33,31 @@ export interface ExternalBook {
 
 @Injectable()
 export class BooksService {
-  private readonly externalSearchCache = new Map<
-    string,
-    { expiresAt: number; data: { items: ExternalBook[]; totalItems: number; source: ExternalBook['source'] } }
-  >();
-
   constructor(
     private prisma: PrismaService,
     private readonly activityFeedService: ActivityFeedService,
     private readonly notifications: NotificationsService,
     @InjectQueue('bookshelf-jobs') private readonly jobsQueue: Queue,
+    private readonly cache: CacheService = CacheService.disabled(),
   ) {}
 
+  // Google Books first (with a key), then Open Library. Results are cached in
+  // Redis for 30 minutes, keyed by the normalized query. Failures are not
+  // cached, so the next request tries again.
   async searchExternalBooks(query: string, maxResults = 20, startIndex = 0) {
     const trimmed = query.trim();
     if (!trimmed) throw new BadRequestException('Search query is required.');
     const take = Math.min(Math.max(Math.trunc(maxResults) || 20, 1), 40);
     const offset = Math.max(Math.trunc(startIndex) || 0, 0);
-    const cacheKey = `${trimmed.toLowerCase()}:${take}:${offset}`;
-    const cached = this.externalSearchCache.get(cacheKey);
-    if (cached && cached.expiresAt > Date.now()) return cached.data;
+    const normalized = trimmed.toLowerCase().replace(/\s+/g, ' ');
+    return this.cache.getOrSet(
+      `external-search:${normalized}:${take}:${offset}`,
+      30 * 60,
+      () => this.fetchExternalBooks(trimmed, take, offset),
+    );
+  }
 
+  private async fetchExternalBooks(trimmed: string, take: number, offset: number) {
     const apiKey = process.env.GOOGLE_BOOKS_API_KEY?.trim();
     if (apiKey) {
       try {
@@ -67,16 +73,14 @@ export class BooksService {
             totalItems?: number;
             items?: Array<{ id: string; volumeInfo?: Record<string, any> }>;
           };
-          const result = {
+          return {
             items: (data.items ?? []).map((item) => this.normalizeGoogleBook(item)),
             totalItems: data.totalItems ?? 0,
             source: 'google_books' as const,
           };
-          this.externalSearchCache.set(cacheKey, { expiresAt: Date.now() + 15 * 60_000, data: result });
-          return result;
         }
       } catch {
-        // Open Library below is intentionally the zero-key/network fallback.
+        // Open Library below is the fallback when Google is unavailable.
       }
     }
 
@@ -88,13 +92,11 @@ export class BooksService {
       const response = await fetch(openLibraryUrl, { signal: AbortSignal.timeout(8000) });
       if (!response.ok) throw new Error(`Open Library returned ${response.status}`);
       const data = (await response.json()) as { numFound?: number; docs?: Array<Record<string, any>> };
-      const result = {
+      return {
         items: (data.docs ?? []).map((doc) => this.normalizeOpenLibraryBook(doc)),
         totalItems: data.numFound ?? 0,
         source: 'open_library' as const,
       };
-      this.externalSearchCache.set(cacheKey, { expiresAt: Date.now() + 15 * 60_000, data: result });
-      return result;
     } catch {
       throw new BadRequestException('External book search is temporarily unavailable.');
     }
@@ -191,6 +193,7 @@ export class BooksService {
     };
   }
 
+  @InvalidatesUsers((userId: string) => [userId])
   async addBookToUser(
     userId: string,
     dto: {
@@ -451,6 +454,7 @@ export class BooksService {
     return this.prisma.userBook.findMany({ where: { userId, ...(filters.status ? { status: filters.status } : {}), ...(filters.favorite !== undefined ? { isFavorite: filters.favorite } : {}) }, include: { book: true }, orderBy: { updatedAt: 'desc' } });
   }
 
+  @InvalidatesUsers((userId: string) => [userId])
   async setFavorite(userId: string, bookId: string, value: boolean) {
     const book = await this.prisma.book.findUnique({ where: { id: bookId }, select: { id: true } });
     if (!book) throw new NotFoundException('Book not found');
@@ -546,6 +550,7 @@ export class BooksService {
     };
   }
 
+  @InvalidatesUsers((userId: string) => [userId])
   async removeUserBook(userId: string, bookId: string) {
     const userBook = await this.prisma.userBook.findFirst({
       where: {
@@ -932,9 +937,17 @@ export class BooksService {
     }
   }
 
+  // Cached per user for 5 minutes. Shelf changes invalidate it. A failure is
+  // not cached: the fetcher throws, so the next request recomputes.
   async getRecommendedBooks(userId: string, limit = 10) {
+    const take = Number.isInteger(limit) && limit > 0 ? Math.min(limit, 50) : 10;
     try {
-      return await this.getRecommendedBooksUnsafe(userId, limit);
+      return await this.cache.getOrSet(
+        `recommended:${take}`,
+        300,
+        () => this.getRecommendedBooksUnsafe(userId, limit),
+        userId,
+      );
     } catch (error) {
       // Recommendations are an enhancement; an empty catalog or a transient
       // database/provider failure must never take down the page.

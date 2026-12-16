@@ -1,4 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { CacheService } from '../cache/cache.service';
 import { ReviewsService } from './reviews.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { ActivityFeedService } from '../activity-feed/activity-feed.service';
@@ -11,6 +12,7 @@ describe('ReviewsService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         ReviewsService,
+        { provide: CacheService, useValue: CacheService.disabled() },
         {
           provide: PrismaService,
           useValue: {

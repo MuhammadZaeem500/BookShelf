@@ -2,6 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { FriendshipStatus } from '@prisma/client';
 import { visibleUserIds } from '../privacy/profile-visibility';
+import { CacheService } from '../cache/cache.service';
+import { InvalidatesUsers } from '../cache/invalidates-users.decorator';
 
 // What friends never see. Who someone follows isn't announced (follows are
 // only shown to the people involved, on their own activity), books logged as
@@ -12,17 +14,35 @@ const HIDDEN_FROM_ME: string[] = ['BECAME_FRIENDS'];
 
 @Injectable()
 export class ActivityFeedService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly cache: CacheService = CacheService.disabled(),
+  ) {}
 
+  // Cached for a minute per viewer. Activity logged by someone else shows up
+  // in this viewer's feed within that minute.
   async getTimeline(
     userId: string,
     limit = 20,
     page = 1,
     scope: 'me' | 'friends' = 'friends',
   ) {
-    // Guard against junk query values (e.g. ?limit=abc) reaching the database
-    limit = Number.isInteger(limit) && limit > 0 ? Math.min(limit, 50) : 20;
-    page = Number.isInteger(page) && page > 0 ? page : 1;
+    const safeLimit = Number.isInteger(limit) && limit > 0 ? Math.min(limit, 50) : 20;
+    const safePage = Number.isInteger(page) && page > 0 ? page : 1;
+    return this.cache.getOrSet(
+      `timeline:${scope}:${safeLimit}:${safePage}`,
+      60,
+      () => this.buildTimeline(userId, safeLimit, safePage, scope),
+      userId,
+    );
+  }
+
+  private async buildTimeline(
+    userId: string,
+    limit: number,
+    page: number,
+    scope: 'me' | 'friends',
+  ) {
 
     if (scope === 'me') return this.getMyTimeline(userId, limit, page);
 
@@ -48,8 +68,9 @@ export class ActivityFeedService {
         type: { notIn: HIDDEN_FROM_FRIENDS },
       },
       include: {
+        // Friends see a name only, never an email
         user: {
-          select: { id: true, name: true, email: true },
+          select: { id: true, name: true },
         },
       },
       orderBy: { createdAt: 'desc' },
@@ -194,6 +215,7 @@ export class ActivityFeedService {
     });
   }
 
+  @InvalidatesUsers((userId: string) => [userId])
   async logActivity(
     userId: string,
     type: string,
