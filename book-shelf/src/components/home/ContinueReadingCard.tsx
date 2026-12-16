@@ -1,10 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import { fetchApi } from "@/lib/api";
 import { DynamicContinueReadingProps } from "@/types";
-import ReviewModal from "@/components/library/ReviewModal";
+// Only shown after the book is finished, so it is not part of the first load
+const ReviewModal = dynamic(() => import("@/components/library/ReviewModal"), { ssr: false });
 import { useToast } from "@/components/ui/Toast";
 
 export default function ContinueReadingCard({
@@ -148,7 +150,7 @@ export default function ContinueReadingCard({
             <div
               className={`relative mx-auto h-64 w-44 shrink-0 overflow-hidden rounded-xl border border-white/10 shadow-2xl sm:mx-0 sm:h-80 sm:w-52 ${
                 coverImage
-                  ? "bg-scrim/20"
+                  ? "bg-subtle"
                   : "bg-subtle p-3 flex flex-col justify-between"
               }`}
             >
@@ -158,6 +160,8 @@ export default function ContinueReadingCard({
                   alt={title}
                   fill
                   unoptimized
+                  // The hero cover is the page's largest element: fetch it first
+                  priority
                   className="object-cover"
                   sizes="(max-width: 768px) 176px, 208px"
                 />

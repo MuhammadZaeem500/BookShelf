@@ -4,7 +4,9 @@ import { useState, useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
 import Link from "next/link";
 import BooksCard from "@/components/home/BooksCard";
-import RecommendationBreakdownModal from "@/components/recommended/RecommendationBreakdownModal";
+import dynamic from "next/dynamic";
+// Opened on demand only, so it stays out of the first load
+const RecommendationBreakdownModal = dynamic(() => import("@/components/recommended/RecommendationBreakdownModal"), { ssr: false });
 import { notifyLibraryUpdated } from "@/lib/events";
 import ContinueReadingCard from "@/components/home/ContinueReadingCard";
 import FriendActivityCard from "@/components/home/FriendActivityCard";

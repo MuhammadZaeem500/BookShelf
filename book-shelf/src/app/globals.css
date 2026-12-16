@@ -153,12 +153,8 @@
   --color-on-accent: var(--accent-contrast);
   --color-on-danger: var(--danger-contrast);
 
-  --font-sans: "Montserrat", var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-montserrat), var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-lora), Georgia, "Times New Roman", serif;
-  --font-montserrat-alternates: "Montserrat Alternates", sans-serif;
-  --font-cairo-play: "Cairo Play", sans-serif;
-  --font-rubik-storm: "Rubik Storm", sans-serif;
-  --font-science-gothic: "Science Gothic", sans-serif;
   --font-mono: var(--font-geist-mono);
 }
 
@@ -831,13 +827,7 @@ body {
 }
 
 /* 6. Custom Font Utility Classes */
-.font-montserrat-alt {
-  font-family: 'Montserrat Alternates', sans-serif;
-}
 
-.font-surfer {
-  font-family: 'Original Surfer', cursive;
-}
 
 .font-ubuntu {
   font-family: 'Ubuntu', sans-serif;

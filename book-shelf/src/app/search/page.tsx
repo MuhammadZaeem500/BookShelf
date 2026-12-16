@@ -408,8 +408,8 @@ export default function BookFinder() {
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              {books.map((book) => (
-                <BookResultCard key={book.id} book={book} />
+              {books.map((book, index) => (
+                <BookResultCard key={book.id} book={book} priority={index < 4} />
               ))}
             </div>
           )}

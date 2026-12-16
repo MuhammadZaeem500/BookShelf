@@ -13,7 +13,9 @@ import { fetchApi } from "@/lib/api";
 import { notifyLibraryUpdated } from "@/lib/events";
 import { toBookRef } from "@/lib/bookRef";
 import { BookSuggestion } from "@/types";
-import AddToLibraryModal from "@/components/library/AddToLibraryModal";
+import dynamic from "next/dynamic";
+// Opened on demand only; every search result renders this component
+const AddToLibraryModal = dynamic(() => import("@/components/library/AddToLibraryModal"), { ssr: false });
 import { useToast } from "@/components/ui/Toast";
 
 type ShelfStatus = BookSuggestion["userStatus"];

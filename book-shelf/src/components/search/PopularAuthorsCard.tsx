@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { PopularAuthorsCardProps, AuthorItem } from "@/types";
 import { fetchApi } from "@/lib/api";
-import AuthorBooksModal from "@/components/home/AuthorBooksModal";
+import dynamic from "next/dynamic";
+// Opened on demand only
+const AuthorBooksModal = dynamic(() => import("@/components/home/AuthorBooksModal"), { ssr: false });
 import { DiaryGroupItem } from "@/types";
 
 const AVATAR_COLORS = [
