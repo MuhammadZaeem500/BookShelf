@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { coverSrc } from "@/lib/covers";
 
 // Warm hardcover palettes: [background, text]. The title picks one, so the same
 // book always gets the same cover.
@@ -14,11 +15,6 @@ const PALETTES: [string, string][] = [
   ["var(--text-secondary)", "var(--accent-contrast)"],
   ["var(--accent-primary)", "var(--accent-contrast)"],
 ];
-
-// Plain http covers are upgraded so they load on the https site
-function secureUrl(url: string): string {
-  return url.replace(/^http:\/\//i, "https://");
-}
 
 // ?default=false makes Open Library answer 404 (not a blank image) when it has no cover
 function isbnCoverUrl(isbn?: string | null): string | null {
@@ -67,8 +63,8 @@ export default function BookCover({
   const [failed, setFailed] = useState<string[]>([]);
 
   const sources = [src, ...fallbackSrcs, isbnCoverUrl(isbn)]
-    .filter((s): s is string => typeof s === "string" && s.trim().length > 0)
-    .map((s) => secureUrl(s.trim()));
+    .map((s) => coverSrc(s, "M"))
+    .filter((s): s is string => s !== null);
   const current = sources.find((s) => !failed.includes(s));
   const [bg, fg] = paletteFor(title || "Untitled");
 

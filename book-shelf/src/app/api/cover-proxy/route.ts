@@ -16,7 +16,8 @@ export async function GET(request: NextRequest) {
   if (!rawUrl) return new Response("Missing url", { status: 400 });
   let target: URL;
   try { target = new URL(rawUrl); } catch { return new Response("Invalid url", { status: 400 }); }
-  if (!["http:", "https:"].includes(target.protocol) || !allowedHosts.has(target.hostname)) {
+  const allowedHost = allowedHosts.has(target.hostname) || target.hostname.endsWith(".archive.org");
+  if (!(["http:", "https:"].includes(target.protocol) && allowedHost)) {
     return new Response("Unsupported image host", { status: 400 });
   }
   // Follow redirects here so the browser gets the image in one response
