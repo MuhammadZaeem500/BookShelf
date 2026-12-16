@@ -142,7 +142,7 @@ export default function ContinueReadingCard({
 
   return (
     <>
-      <div className="w-full min-w-0 max-w-4xl font-sans">
+      <div className="w-full min-w-0 max-w-4xl overflow-hidden font-sans">
         <div className="liquid-glass relative overflow-hidden rounded-2xl bg-linear-to-r from-subtle via-canvas to-subtle p-5 text-ink shadow-xl sm:p-6">
           <div className="flex flex-col sm:flex-row gap-6 items-start sm:items-center">
             <div
@@ -176,10 +176,10 @@ export default function ContinueReadingCard({
               )}
             </div>
 
-            <div className="flex-1 flex flex-col justify-between w-full space-y-4">
+            <div className="flex min-w-0 flex-1 flex-col justify-between w-full space-y-4 overflow-hidden">
               <div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold tracking-widest uppercase text-accent">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="min-w-0 whitespace-nowrap text-[11px] font-bold tracking-wider uppercase text-accent sm:text-xs sm:tracking-widest">
                     CURRENTLY READING
                   </span>
                   {bookId && (
@@ -189,27 +189,27 @@ export default function ContinueReadingCard({
                       setPageError(null);
                       setInputVal(String(safeCurrent));
                     }}
-                      className="min-h-10 cursor-pointer rounded-lg px-3 text-xs font-semibold text-accent transition-colors hover:bg-surface/10"
+                      className="min-h-10 shrink-0 cursor-pointer whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-semibold text-accent transition-colors hover:bg-surface/10"
                     >
                       {showInput ? "Cancel" : "Update Progress"}
                     </button>
                   )}
                 </div>
 
-                <h1 className="mt-1 line-clamp-3 font-serif text-2xl font-semibold tracking-tight text-ink md:text-3xl">
+                <h1 className="mt-1 line-clamp-3 break-words font-serif text-2xl font-semibold tracking-tight text-ink md:text-3xl">
                   {title || "Untitled Book"}
                 </h1>
-                <p className="text-sm text-ink-soft font-medium mt-1">
+                <p className="text-sm text-ink-soft font-medium mt-1 break-words">
                   {author || "Unknown Author"}
                 </p>
-                <p className="text-sm text-ink-soft mt-2 line-clamp-2">
+                <p className="text-sm text-ink-soft mt-2 line-clamp-2 break-words">
                   {description || "Keep up your reading momentum!"}
                 </p>
               </div>
 
               <div className="space-y-2">
-                <div className="flex items-center justify-between gap-3 text-xs font-medium">
-                  <span className="text-ink-soft">
+                <div className="flex min-w-0 items-center justify-between gap-3 text-xs font-medium">
+                  <span className="min-w-0 break-words text-ink-soft">
                     {knownTotal !== null
                       ? `Page ${safeCurrent.toLocaleString()} of ${knownTotal.toLocaleString()} · ${percentage}%`
                       : `Page ${safeCurrent.toLocaleString()} · page count unknown`}
@@ -275,12 +275,13 @@ export default function ContinueReadingCard({
                 )}
               </div>
 
-              <div className="flex items-center gap-3 pt-2 flex-wrap">
+              {/* Equal-height pills on phones; text never wraps inside a pill */}
+              <div className="flex flex-wrap items-center gap-2.5 pt-2">
                 {bookId && !showInput && quickStep > 0 && (
                   <button
                     onClick={() => handleUpdatePages(safeCurrent + quickStep)}
                     disabled={isUpdating}
-                    className="min-w-0 max-w-full flex-1 py-2.5 px-3 sm:px-5 rounded-full border border-line bg-surface/70 hover:bg-subtle text-ink text-sm font-medium transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                    className="min-h-10 min-w-0 max-w-full flex-1 whitespace-nowrap rounded-full border border-line bg-surface/70 px-3.5 py-2 text-xs font-medium text-ink transition-colors hover:bg-subtle flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 sm:text-sm"
                   >
                     {quickStep < 10
                       ? `Read last ${quickStep} ${quickStep === 1 ? "Page" : "Pages"} →`
@@ -292,7 +293,7 @@ export default function ContinueReadingCard({
                   <button
                     onClick={handleMarkAsRead}
                     disabled={isUpdating}
-                    className="py-2.5 px-6 rounded-full border border-accent-secondary/50 bg-accent-secondary/20 hover:bg-accent-secondary/40 text-ink text-sm font-medium transition-colors cursor-pointer disabled:opacity-50"
+                    className="min-h-10 flex-1 whitespace-nowrap rounded-full border border-accent-secondary/50 bg-accent-secondary/20 px-3.5 py-2 text-xs font-medium text-ink transition-colors hover:bg-accent-secondary/40 cursor-pointer disabled:opacity-50 sm:flex-none sm:px-6 sm:text-sm"
                   >
                     ✓ Mark as Read
                   </button>
@@ -300,7 +301,7 @@ export default function ContinueReadingCard({
 
                 <button
                   onClick={() => setIsDetailsOpen(true)}
-                  className="py-2.5 px-6 rounded-full border border-line bg-surface/70 hover:bg-subtle text-ink text-sm font-medium transition-colors cursor-pointer"
+                  className="min-h-10 flex-1 whitespace-nowrap rounded-full border border-line bg-surface/70 px-3.5 py-2 text-xs font-medium text-ink transition-colors hover:bg-subtle cursor-pointer sm:flex-none sm:px-6 sm:text-sm"
                 >
                   Details
                 </button>

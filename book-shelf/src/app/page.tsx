@@ -318,7 +318,7 @@ function LandingPage() {
               <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-accent text-on-accent"><Heart className="h-5 w-5" /></span>
               <h2 className="mt-5 font-serif text-3xl font-semibold sm:text-4xl">There&apos;s a place for every book you love.</h2>
               <p className="mx-auto mt-4 max-w-xl leading-7 text-ink-soft">Start your free bookshelf, set a reading goal, and make your next read a little more meaningful.</p>
-              <Link href="/auth/sign-up" className="btn btn-primary mt-7 min-h-12 rounded-full px-7">Create Your Free Account <ArrowRight className="h-4 w-4" /></Link>
+              <Link href="/auth/sign-up" className="btn btn-primary mt-7 min-h-12 max-w-full rounded-full px-5 sm:px-7">Create Your Free Account <ArrowRight className="h-4 w-4" /></Link>
             </div>
           </div>
         </section>

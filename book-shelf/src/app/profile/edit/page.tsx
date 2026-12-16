@@ -259,14 +259,14 @@ export default function EditProfilePage() {
           <button
             type="submit"
             disabled={loading}
-            className="flex-1 py-3 px-6 bg-accent hover:bg-accent-hover text-on-accent font-semibold text-sm rounded-xl transition-colors shadow-xs text-center disabled:opacity-50 cursor-pointer"
+            className="flex-1 py-3 px-4 sm:px-6 bg-accent hover:bg-accent-hover text-on-accent font-semibold text-sm rounded-xl transition-colors shadow-xs text-center disabled:opacity-50 cursor-pointer"
           >
             {loading ? "Saving Changes..." : "Save Changes"}
           </button>
           <button
             type="button"
             onClick={() => router.back()}
-            className="px-6 py-3 bg-subtle hover:bg-subtle text-ink font-semibold text-sm rounded-xl transition-colors cursor-pointer"
+            className="px-4 sm:px-6 py-3 bg-subtle hover:bg-subtle text-ink font-semibold text-sm rounded-xl transition-colors cursor-pointer"
           >
             Cancel
           </button>
