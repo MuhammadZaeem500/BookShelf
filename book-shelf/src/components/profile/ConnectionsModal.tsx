@@ -32,7 +32,9 @@ export default function ConnectionsModal({
 }) {
   const [activeType, setActiveType] = useState<ConnectionType>(initialType);
   // Cached per tab and refetched automatically when a follow changes anywhere
-  const { data: items = [], isLoading, isError, refetch } = useGetConnectionsQuery({ type: activeType });
+  // currentData, not data: data keeps the previous tab's list while a new tab loads
+  const { currentData, isLoading, isError, refetch } = useGetConnectionsQuery({ type: activeType });
+  const items = currentData ?? [];
   const loadState: LoadState = isError ? "error" : isLoading ? "loading" : "ready";
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
