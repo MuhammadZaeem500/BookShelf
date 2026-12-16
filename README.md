@@ -1,120 +1,148 @@
 # 📚 BookShelf
 
-**BookShelf** is a modern, full-stack social reading tracker and book discovery platform built with a warm editorial aesthetic. Designed as a clean monorepo, it lets readers organize their personal libraries, curate favorite books, track reading progress, write reviews, discover authors, and follow friends' reading activity in real time.
+**BookShelf** is a social reading tracker. Readers keep a shelf of what they want to read, are reading, and have finished, rate and review books in half-star steps, and follow friends' reading activity. It is a monorepo with a Next.js frontend and a NestJS API.
 
-## ✨ Key Features
+[![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Redux Toolkit](https://img.shields.io/badge/Redux%20Toolkit-2-764ABC?logo=redux&logoColor=white)](https://redux-toolkit.js.org/)
+[![NestJS](https://img.shields.io/badge/NestJS-11-E0234E?logo=nestjs&logoColor=white)](https://nestjs.com/)
+[![Prisma](https://img.shields.io/badge/Prisma-5-2D3748?logo=prisma&logoColor=white)](https://www.prisma.io/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Redis](https://img.shields.io/badge/Redis%20%2F%20BullMQ-7-DC382D?logo=redis&logoColor=white)](https://docs.bullmq.io/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-### 🎨 Warm Editorial Design System & Responsive UX
+## Features
 
-* **Editorial Palette & Typography**: Custom warm paper-and-ink design tokens (`globals.css`) paired with a cohesive root and client app shell (`layout.tsx`, `clientlayout.tsx`).
+- **Shelves:** Want to Read, Currently Reading, and Finished, with reading progress and a "date read" for older books.
+- **Ratings and reviews:** whole and half-star ratings, with optional reviews of up to 500 characters.
+- **Favorites:** pin books to your profile and share them as a card.
+- **Social:** follow readers, send follow requests to private profiles, and see friends' activity. Private profiles show only a limited card to people who don't follow them.
+- **Notifications:** a bell dropdown and a full page, with follow requests and reading updates.
+- **Discovery:** book search with suggestions, trending searches, and recommendations.
 
-* **Responsive Navigation**: Adaptive desktop sidebars (`SideBar`, `RightSideBar`, `HomePageSideBar`), top `Navbar`, slide-out mobile drawer (`MobileMenu`), and centralized navigation definitions (`navItems.ts`).
+## Tech stack
 
-* **Resilient Media & Feedback**: Graceful `BookCover` fallback handling for missing or broken cover images and an app-wide `Toast` notification system.
+| Layer | Technologies |
+| --- | --- |
+| Frontend | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS, Redux Toolkit with RTK Query |
+| Backend | NestJS 11, TypeScript, JWT authentication, BullMQ background jobs |
+| Data | PostgreSQL, Prisma ORM, Redis (BullMQ job queue) |
+| Tooling | Jest (backend), Vitest and React Testing Library (frontend), Docker, Docker Compose, Nginx |
 
-### 📖 Personal Library, Favorites & Reading Lists
+## Repository layout
 
-* **Curated Favorites Shelf**: Dedicated `/favorites` view and interactive `FavoritePicker` modal backed by a relational `FavoriteBook` database model and Prisma schema migration (`npm run db:update`).
+```
+BookShelf/
+├── book-shelf/            # Frontend (Next.js app)
+│   ├── src/app/           # Routes (App Router)
+│   ├── src/components/    # UI components, grouped by feature
+│   ├── src/store/         # Redux store, RTK Query apiSlice, UI slice
+│   └── src/test/          # Test setup and helpers
+├── bookshelf-backend/     # Backend (NestJS API)
+│   ├── src/<feature>/     # Modules: auth, books, users, friends, reviews, notifications, ...
+│   ├── src/prisma/        # Prisma service and maintenance scripts
+│   ├── prisma/            # Schema and migrations
+│   └── test/              # End-to-end test config
+├── docker-compose.yml     # Redis, API, frontend and Nginx (PostgreSQL comes from DATABASE_URL)
+├── start-local.sh         # Local setup helper (checks Redis, installs dependencies)
+├── CONTRIBUTING.md        # How to contribute
+└── LICENSE
+```
 
-* **Want-to-Read Management**: Dedicated `/want-to-read` shelf (`WantToReadRow`, `WantToReadRemove`) for bookmarking upcoming reads.
-
-* **Library & Progress Tracking**: Full `/library` management with `ContinueReadingCard`, `AddToLibraryModal`, `EntryMenu`, and inline status/progress actions (`BookActions`).
-
-* **Reviews & Ratings**: Rich review creation and editing workflow via `ReviewModal` and backend review endpoints.
-
-### 🔍 Smart Search & Discovery
-
-* **Real-Time Typeahead**: Custom `useTypeAhead` hook powering responsive book and reader search (`BookSearchBox`, `BookSearchResults`, `BookResultCard`).
-
-* **Reader & Author Discovery**: Search and follow other readers (`UserSearchRow`, `FollowButton`), browse `PopularAuthorsCard`, and explore personalized suggestions on `/recommendations` (`RecommendedBookCard`, `RecommendedRow`, `RecommendedSideCard`).
-
-### 🔔 Social Activity Feed & Notifications
-
-* **Live Reading Feed**: Track what friends are reading, rating, and reviewing on `/homepage` and `/activity` (`FriendActivityCard`, `FollowActivityRow`, `activity.ts`).
-
-* **Deduplicated Notifications**: Real-time `NotificationDropdown` backed by a smart backend notification service with duplicate-event suppression and clean event emitters (`events.ts`).
-
-* **User Profiles & Settings**: Customizable reader profiles with `ProfileAvatarModal`, `ProfileTabsView`, avatar helpers (`avatar.ts`), and account preferences on `/settings`.
-
-### 🛠️ Backend API & Catalog Hygiene
-
-* **Modular NestJS Architecture**: Dedicated modules for `books`, `reviews`, `activity-feed`, `notifications`, and `users` with unit test coverage (`*.spec.ts`).
-
-* **Catalog Deduplication & Cleanup**: Built-in catalog deduplication and metadata cleanup utilities (`book-cleanup.ts`, `cleanup-books.ts`) to keep book records normalized and accurate.
-
-## 🛠️ Tech Stack
-
-| Layer | Technologies | 
-| ----- | ----- | 
-| **Frontend** | Next.js (App Router), React, TypeScript, Tailwind CSS | 
-| **Backend** | NestJS, Node.js, TypeScript | 
-| **Database & ORM** | PostgreSQL, Prisma ORM | 
-| **Infrastructure** | Docker, Docker Compose, Nginx | 
-| **Testing** | Jest (`*.spec.ts` unit test suites) | 
-
-## 🚀 Getting Started
+## Getting started
 
 ### Prerequisites
 
-* **Node.js** `v18+` and **npm**
+- Node.js 22 and npm
+- A PostgreSQL database (set `DATABASE_URL`), and Redis 7 (or Docker)
 
-* **PostgreSQL** (or **Docker** & **Docker Compose**)
+### Option 1: Docker Compose
 
-### Option 1: Run with Docker (Recommended)
+1. Create the backend and frontend environment files (see step 1 of the local setup below).
+2. Make sure `DATABASE_URL` points at a running PostgreSQL database; Compose does not start one. From the repository root, run:
 
-Spin up the database, backend, frontend, and Nginx reverse proxy together:
-
-```
-chmod +x start-docker.sh
-./start-docker.sh
-
-```
-
-Or via Docker Compose directly:
-
-```
-docker compose up --build
-
-```
-
-### Option 2: Run Locally Without Docker
-
-1. **Configure Environment Variables**
-   Create `.env` files inside `bookshelf-backend/` (e.g., `DATABASE_URL`, `JWT_SECRET`, `PORT`) and `book-shelf/` (e.g., `NEXT_PUBLIC_API_URL`).
-
-2. **Start the Backend & Sync Database**
-
+   ```bash
+   docker compose up --build
    ```
+
+   The frontend is on http://localhost:3001, the API on http://localhost:3000, and Nginx fronts both.
+
+### Option 2: Run locally
+
+1. **Create the environment files.** Copy the examples and fill in the values:
+
+   ```bash
+   cp bookshelf-backend/.env.example bookshelf-backend/.env
+   cp book-shelf/.env.example book-shelf/.env.local
+   ```
+
+   The backend needs `DATABASE_URL` and `JWT_SECRET`. `REDIS_URL` is optional and defaults to `redis://localhost:6379`. The frontend needs `NEXT_PUBLIC_API_URL`.
+
+2. **Start Redis**, for example with `redis-server`, or with `docker run -p 6379:6379 redis:7-alpine`.
+
+3. **Install, migrate and start the backend:**
+
+   ```bash
    cd bookshelf-backend
    npm install
-   npm run db:update      # Applies Prisma migrations & generates Prisma Client
-   npm run start:dev
-   
+   npm run db:update        # applies Prisma migrations and generates the client
+   npm run start:dev        # http://localhost:3000
    ```
 
-3. **Start the Frontend**
+4. **Install and start the frontend** in a second terminal:
 
-   ```
-   cd ../book-shelf
+   ```bash
+   cd book-shelf
    npm install
-   npm run dev
-   
+   npm run dev              # http://localhost:3001
    ```
 
-   *(Alternatively, run `./start-local.sh` from the repository root to launch both services together.)*
+`./start-local.sh` at the repository root checks that Redis is running and points the local env files at localhost, then installs dependencies.
 
-## 🧪 Running Tests & Maintenance Scripts
+## Running tests
 
-```
-# Run backend unit tests (including book cleanup, notifications & user specs)
+Backend unit tests (Jest, all offline with mocked Prisma and providers):
+
+```bash
 cd bookshelf-backend
-npm test
-
-# Run book catalog deduplication & metadata cleanup utility
-npx ts-node scripts/cleanup-books.ts
-
+npm test                 # all specs
+npm run test:cov         # with coverage
 ```
 
-## 📄 License
+Frontend unit tests (Vitest, jsdom, React Testing Library):
 
-This project is open source and available under the [MIT License](LICENSE).
+```bash
+cd book-shelf
+npm test                 # run once
+npm run test:watch       # watch mode
+```
+
+End-to-end backend tests need a running database and are run separately with `npm run test:e2e`.
+
+## Build and lint
+
+Run these in each project before opening a pull request:
+
+```bash
+cd bookshelf-backend && npm run build && npm run lint
+cd book-shelf && npm run build && npm run lint
+```
+
+The backend's `npm run lint` runs ESLint with `--fix`, so review the changes it makes.
+
+## Maintenance scripts
+
+```bash
+cd bookshelf-backend
+npm run db:update        # apply migrations and regenerate the Prisma client
+npm run cleanup:books    # catalogue deduplication and metadata cleanup
+npm run import:prh       # import catalogue data from Penguin Random House
+```
+
+## Contributing
+
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for the local setup, branch and commit conventions, and the pre-pull-request checklist. For a large change, please open an issue first so the work isn't duplicated.
+
+## License
+
+BookShelf is released under the [MIT License](LICENSE).
