@@ -162,6 +162,8 @@ model Review {
   book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
 
   @@unique([userId, bookId])
+
+  @@index([bookId])
 }
 
 model Activity {
@@ -172,6 +174,8 @@ model Activity {
   createdAt DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }
 
 model Friendship {
@@ -188,6 +192,8 @@ model Friendship {
 
   @@unique([senderId, receiverId])
   @@index([receiverId, status, kind])
+
+  @@index([senderId, status])
 }
 
 model Notification {
@@ -201,6 +207,8 @@ model Notification {
   createdAt DateTime @default(now())
 
   recipient User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, unread, createdAt])
 }
 
 model SearchLog {
