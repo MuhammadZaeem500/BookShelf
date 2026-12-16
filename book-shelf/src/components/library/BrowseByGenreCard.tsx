@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { coverSrc } from "@/lib/covers";
 import { fetchApi } from "@/lib/api";
 import { BrowseByGenreCardProps, Book } from "@/types";
 
@@ -167,7 +168,9 @@ export default function BrowseByGenreCard({
                         <div className="flex items-center gap-3">
                           {book.coverImage ? (
                             <img
-                              src={book.coverImage}
+                              src={coverSrc(book.coverImage) ?? undefined}
+                              loading="lazy"
+                              decoding="async"
                               alt={book.title}
                               className="w-12 h-16 object-cover rounded-md shrink-0"
                             />

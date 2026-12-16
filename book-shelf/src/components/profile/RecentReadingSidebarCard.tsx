@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { coverSrc } from "@/lib/covers";
 import { Star } from "lucide-react";
 import { fetchApi } from "@/lib/api";
 import { RecentReadingItem } from "@/types";
@@ -66,7 +67,9 @@ export default function RecentReadingSidebarCard() {
               <div className="w-14 h-20 rounded-md bg-subtle shrink-0 border border-black/10 overflow-hidden">
                 {item.coverUrl && (
                   <img
-                    src={item.coverUrl}
+                    src={coverSrc(item.coverUrl) ?? undefined}
+                    loading="lazy"
+                    decoding="async"
                     alt={item.title}
                     className="w-full h-full object-cover"
                   />

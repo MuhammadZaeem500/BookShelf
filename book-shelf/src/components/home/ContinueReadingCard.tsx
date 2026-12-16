@@ -168,6 +168,7 @@ export default function ContinueReadingCard({
                   unoptimized
                   // The hero cover is the page's largest element: fetch it first
                   priority
+                  fetchPriority="high"
                   className="object-cover"
                   sizes="(max-width: 768px) 176px, 208px"
                 />
