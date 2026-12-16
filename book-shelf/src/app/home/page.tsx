@@ -46,6 +46,28 @@ const formatTimeAgo = (dateString: string) => {
   return `${Math.floor(diffInSeconds / 86400)}d ago`;
 };
 
+// Same footprint as ContinueReadingCard (432px tall on phones, 368px from sm
+// up), so the sections below don't move when the real card replaces it.
+function HeroSkeleton() {
+  return (
+    <div
+      aria-hidden="true"
+      className="liquid-glass relative overflow-hidden rounded-2xl bg-subtle p-5 shadow-xl sm:p-6 min-h-[432px] sm:min-h-[368px]"
+    >
+      <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center">
+        <div className="mx-auto h-64 w-44 shrink-0 animate-pulse rounded-xl bg-canvas sm:mx-0 sm:h-80 sm:w-52" />
+        <div className="w-full flex-1 space-y-4">
+          <div className="h-3 w-32 animate-pulse rounded bg-canvas" />
+          <div className="h-8 w-3/4 animate-pulse rounded bg-canvas" />
+          <div className="h-4 w-1/2 animate-pulse rounded bg-canvas" />
+          <div className="h-4 w-full animate-pulse rounded bg-canvas" />
+          <div className="h-10 w-full animate-pulse rounded-full bg-canvas" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Home() {
   const { token } = useAuth();
   const toast = useToast();
@@ -269,9 +291,10 @@ export default function Home() {
           totalPages={currentlyReading.totalPages ?? null}
           onProgressUpdated={loadDashboardData}
         />
+      ) : loading ? (
+        <HeroSkeleton />
       ) : (
-        !loading && (
-          <div className="liquid-glass rounded-3xl border border-line bg-surface p-8 text-center space-y-4">
+        <div className="liquid-glass rounded-3xl border border-line bg-surface p-8 text-center space-y-4">
             <h3 className="font-serif font-bold text-xl text-ink">
               No active book right now
             </h3>
@@ -286,8 +309,7 @@ export default function Home() {
               + Add Active Book
             </button>
           </div>
-        )
-      )}
+        )}
 
       {/* Database Books Selection Modal */}
       {isSearchOpen && (
