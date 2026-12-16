@@ -22,7 +22,7 @@ interface WantToReadRowProps {
 // One book on the Want to Read page, with its two next steps:
 // "Add to Continue Reading" or "Add to Library" (the date / rating / review
 // form for books the reader has already finished).
-export default function WantToReadRow({ book, onMoved }: WantToReadRowProps) {
+export default function WantToReadRow({ book, onMoved, coverPriority = false }: WantToReadRowProps & { coverPriority?: boolean }) {
   const toast = useToast();
   const { user } = useAuth();
   const [busy, setBusy] = useState<"reading" | "remove" | null>(null);
@@ -98,6 +98,7 @@ export default function WantToReadRow({ book, onMoved }: WantToReadRowProps) {
         title={book.title}
         author={book.author}
         src={cover}
+        priority={coverPriority}
         className="w-20 sm:w-24"
       /></div>
 

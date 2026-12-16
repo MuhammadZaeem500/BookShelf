@@ -2,6 +2,8 @@
 
 import React, { useState } from "react";
 import dynamic from "next/dynamic";
+import { preload } from "react-dom";
+import { coverSrc } from "@/lib/covers";
 import Image from "next/image";
 import { fetchApi } from "@/lib/api";
 import { DynamicContinueReadingProps } from "@/types";
@@ -20,6 +22,10 @@ export default function ContinueReadingCard({
   onProgressUpdated,
 }: DynamicContinueReadingProps) {
   const toast = useToast();
+  // Hero covers are the largest image on the page, so they keep the large size
+  const heroSrc = coverSrc(coverImage, "L");
+  // Start the download now, not when the <img> is painted
+  if (heroSrc) preload(heroSrc, { as: "image", fetchPriority: "high" });
   const [pages, setPages] = useState(currentPage);
   const [isUpdating, setIsUpdating] = useState(false);
   const [showInput, setShowInput] = useState(false);
@@ -154,9 +160,9 @@ export default function ContinueReadingCard({
                   : "bg-subtle p-3 flex flex-col justify-between"
               }`}
             >
-              {coverImage ? (
+              {heroSrc ? (
                 <Image
-                  src={coverImage}
+                  src={heroSrc}
                   alt={title}
                   fill
                   unoptimized
