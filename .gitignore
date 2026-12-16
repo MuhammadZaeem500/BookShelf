@@ -50,3 +50,5 @@ Features.docx
 audit-reports/
 Bugs.docx
 ~$Bugs.docx
+.vercel
+.env*
