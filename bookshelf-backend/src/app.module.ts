@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { APP_INTERCEPTOR } from '@nestjs/core';
 import { BullModule } from '@nestjs/bullmq';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthModule } from './auth/auth.module';
@@ -13,10 +14,13 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { AppService } from './app.service';
 import { AppController } from './app.controller';
 import { JwtStrategy } from './auth/jwt.strategy';
+import { CacheModule } from './cache/cache.module';
+import { PerfInterceptor } from './common/perf.interceptor';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
+    CacheModule,
     BullModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => {
@@ -48,6 +52,10 @@ import { JwtStrategy } from './auth/jwt.strategy';
     NotificationsModule,
   ],
   controllers: [AppController],
-  providers: [AppService, JwtStrategy],
+  providers: [
+    AppService,
+    JwtStrategy,
+    { provide: APP_INTERCEPTOR, useClass: PerfInterceptor },
+  ],
 })
 export class AppModule {}
