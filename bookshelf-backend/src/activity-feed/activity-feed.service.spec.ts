@@ -6,6 +6,7 @@ describe('ActivityFeedService timelines', () => {
     friendship: { findMany: jest.fn(), count: jest.fn() },
     activity: { findMany: jest.fn(), count: jest.fn() },
     book: { findMany: jest.fn() },
+    userSettings: { findMany: jest.fn() },
   };
   let service: ActivityFeedService;
 
@@ -14,6 +15,7 @@ describe('ActivityFeedService timelines', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     prisma.book.findMany.mockResolvedValue([]);
+    prisma.userSettings.findMany.mockResolvedValue([]);
     service = new ActivityFeedService(prisma as any);
   });
 

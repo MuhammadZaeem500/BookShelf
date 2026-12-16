@@ -4,6 +4,7 @@ describe('BooksService.getRecommendedBooks', () => {
   const prisma = {
     userBook: { findMany: jest.fn() },
     book: { findMany: jest.fn() },
+    userSettings: { findUnique: jest.fn() },
   };
   let service: BooksService;
 
@@ -19,6 +20,7 @@ describe('BooksService.getRecommendedBooks', () => {
     jest.resetAllMocks();
     prisma.userBook.findMany.mockResolvedValue([]);
     prisma.book.findMany.mockResolvedValue(makeBooks(80));
+    prisma.userSettings.findUnique.mockResolvedValue(null);
     service = new BooksService(prisma as any, {} as any, {} as any, {} as any);
   });
 

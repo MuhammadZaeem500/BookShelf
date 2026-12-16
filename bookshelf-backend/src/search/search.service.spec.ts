@@ -1,4 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { getQueueToken } from '@nestjs/bullmq';
 import { SearchService } from './search.service';
 
 describe('SearchService', () => {
@@ -6,7 +7,10 @@ describe('SearchService', () => {
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      providers: [SearchService],
+      providers: [
+        SearchService,
+        { provide: getQueueToken('bookshelf-jobs'), useValue: { add: jest.fn() } },
+      ],
     }).compile();
 
     service = module.get<SearchService>(SearchService);

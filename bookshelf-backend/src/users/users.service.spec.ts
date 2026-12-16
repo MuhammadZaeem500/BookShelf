@@ -14,10 +14,11 @@ describe('UsersService people search and follow', () => {
     },
     userSettings: { upsert: jest.fn(), findMany: jest.fn() },
     book: { findUnique: jest.fn() },
-    favoriteBook: {
+    // Favorites are UserBook rows with isFavorite set (no separate model)
+    userBook: {
       findMany: jest.fn(),
       upsert: jest.fn(),
-      deleteMany: jest.fn(),
+      updateMany: jest.fn(),
     },
   };
   const notifications = { notify: jest.fn() };
@@ -102,7 +103,7 @@ describe('UsersService people search and follow', () => {
 
   describe('favorite books', () => {
     it("lists only the reader's pinned favorites, newest first", async () => {
-      prisma.favoriteBook.findMany.mockResolvedValue([
+      prisma.userBook.findMany.mockResolvedValue([
         {
           book: {
             id: 'b1',
@@ -125,8 +126,9 @@ describe('UsersService people search and follow', () => {
           genre: 'Sci-Fi',
         }),
       ]);
-      const args = prisma.favoriteBook.findMany.mock.calls[0][0];
-      expect(args.where).toEqual({ userId: 'me' });
+      const args = prisma.userBook.findMany.mock.calls[0][0];
+      // Only pinned favorites, not every book on the shelf
+      expect(args.where).toEqual({ userId: 'me', isFavorite: true });
       expect(args.take).toBeUndefined();
     });
 
@@ -142,33 +144,60 @@ describe('UsersService people search and follow', () => {
       await expect(
         service.addFavoriteBook('me', 'ghost'),
       ).rejects.toBeInstanceOf(NotFoundException);
-      expect(prisma.favoriteBook.upsert).not.toHaveBeenCalled();
+      expect(prisma.userBook.upsert).not.toHaveBeenCalled();
     });
 
     it('adds a favorite, and adding it twice is not an error', async () => {
       prisma.book.findUnique.mockResolvedValue({ id: 'b1' });
-      prisma.favoriteBook.upsert.mockResolvedValue({});
+      prisma.userBook.upsert.mockResolvedValue({});
 
       expect(await service.addFavoriteBook('me', 'b1')).toEqual({
         success: true,
       });
 
-      const args = prisma.favoriteBook.upsert.mock.calls[0][0];
+      const args = prisma.userBook.upsert.mock.calls[0][0];
       expect(args.where).toEqual({
         userId_bookId: { userId: 'me', bookId: 'b1' },
       });
-      expect(args.update).toEqual({});
-      expect(args.create).toEqual({ userId: 'me', bookId: 'b1' });
+      expect(args.update).toEqual({ isFavorite: true });
+      expect(args.create).toEqual({
+        userId: 'me',
+        bookId: 'b1',
+        isFavorite: true,
+      });
     });
 
-    it("removes only this reader's favorite", async () => {
-      prisma.favoriteBook.deleteMany.mockResolvedValue({ count: 1 });
+    it("unpins only this reader's favorite and keeps the shelf row", async () => {
+      prisma.userBook.updateMany.mockResolvedValue({ count: 1 });
 
       expect(await service.removeFavoriteBook('me', 'b1')).toEqual({
         success: true,
       });
-      expect(prisma.favoriteBook.deleteMany).toHaveBeenCalledWith({
+      expect(prisma.userBook.updateMany).toHaveBeenCalledWith({
         where: { userId: 'me', bookId: 'b1' },
+        data: { isFavorite: false },
+      });
+    });
+  });
+
+  describe('unfollowUser', () => {
+    it('removes only the caller\'s own follow of that user', async () => {
+      prisma.friendship.deleteMany.mockResolvedValue({ count: 1 });
+
+      expect(await service.unfollowUser('me', 'them')).toEqual({
+        success: true,
+        message: 'Unfollowed user them',
+      });
+      // Scoped to this direction: the other person's follow of me is untouched
+      expect(prisma.friendship.deleteMany).toHaveBeenCalledWith({
+        where: { senderId: 'me', receiverId: 'them' },
+      });
+    });
+
+    it('is harmless when there is nothing to remove', async () => {
+      prisma.friendship.deleteMany.mockResolvedValue({ count: 0 });
+      await expect(service.unfollowUser('me', 'stranger')).resolves.toMatchObject({
+        success: true,
       });
     });
   });

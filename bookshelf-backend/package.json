@@ -87,10 +87,10 @@
     "rootDir": "src",
     "testRegex": ".*\\.spec\\.ts$",
     "transform": {
-      "^.+\\.(t|j)s$": "ts-jest"
+      "^.+\\.(t|j)s$": ["ts-jest", { "tsconfig": { "allowJs": true, "esModuleInterop": true, "module": "commonjs" } }]
     },
     "transformIgnorePatterns": [
-      "/node_modules/(?!(@nestjs/bullmq|bullmq|@nestjs/jwt|jose)/)"
+      "/node_modules/(?!(@nestjs/bullmq|@nestjs/bull-shared|bullmq|@nestjs/jwt|jose)/)"
     ],
     "collectCoverageFrom": [
       "**/*.(t|j)s"
