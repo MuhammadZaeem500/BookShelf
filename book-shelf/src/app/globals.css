@@ -675,6 +675,17 @@ body {
       min-height: 2.5rem;
     }
   }
+  /* Phones: tighter side padding so a row of buttons fits a 320px screen.
+     Utilities on an element (px-*, text-*) still override these. */
+  @media (max-width: 639px) {
+    .btn {
+      max-width: 100%;
+      padding: 0.5rem 0.875rem;
+    }
+    .btn-sm {
+      padding: 0.375rem 0.625rem;
+    }
+  }
 
   /* Text field used in forms and modals */
   .field {

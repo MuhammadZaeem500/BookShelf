@@ -40,7 +40,7 @@ export default function Sidebar() {
           only the current tab shows its name, so eight tabs still fit. */}
       <nav
         aria-label="Primary"
-        className="fixed inset-x-0 bottom-0 z-40 flex items-stretch justify-around border-t border-line bg-surface px-1 py-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-1px_0_0_var(--border-subtle)] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 flex items-stretch justify-around border-t border-line bg-surface px-2 py-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-1px_0_0_var(--border-subtle)] sm:px-3 lg:hidden"
       >
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -53,7 +53,7 @@ export default function Sidebar() {
               title={item.label}
               aria-label={item.label}
               aria-current={isActive ? "page" : undefined}
-              className={`relative flex min-h-[44px] min-w-0 flex-1 items-center justify-center rounded-xl p-1.5 transition-colors ${
+              className={`relative flex h-11 min-w-0 max-w-14 flex-1 items-center justify-center rounded-xl p-0 transition-colors ${
                 isActive
                   ? "border border-accent bg-transparent text-accent"
                   : "border border-transparent text-muted hover:text-ink"
