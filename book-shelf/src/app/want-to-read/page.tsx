@@ -95,8 +95,8 @@ export default function WantToReadPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4">
-          {books.map((book) => (
-            <WantToReadRow key={book.id} book={book} onMoved={handleMoved} />
+          {books.map((book, index) => (
+            <WantToReadRow key={book.id} book={book} onMoved={handleMoved} coverPriority={index < 3} />
           ))}
         </div>
       )}

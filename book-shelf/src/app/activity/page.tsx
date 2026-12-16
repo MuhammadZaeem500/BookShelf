@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { coverSrc } from "@/lib/covers";
 import { Star } from "lucide-react";
 import { fetchApi } from "@/lib/api";
 import {
@@ -30,8 +31,10 @@ function ActivityCover({
     >
       {coverImage && (
         <img
-          src={coverImage}
+          src={coverSrc(coverImage) ?? undefined}
           alt={title}
+          decoding="async"
+          loading="lazy"
           className="w-full h-full object-cover"
         />
       )}

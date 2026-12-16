@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
+import { coverSrc } from "@/lib/covers";
 import { SlidersHorizontal, Star, Loader2 } from "lucide-react";
 import { useGetDiaryQuery, useRemoveBookMutation } from "@/store/api/apiSlice";
 import { apiErrorMessage } from "@/store/api/errors";
@@ -145,8 +146,11 @@ export default function MyLibrary() {
                   >
                     {book.coverUrl ? (
                       <img
-                        src={book.coverUrl}
+                        src={coverSrc(book.coverUrl) ?? undefined}
                         alt={book.title}
+                        decoding="async"
+                        loading={bookIndex < 4 ? "eager" : "lazy"}
+                        fetchPriority={bookIndex === 0 ? "high" : "auto"}
                         className="w-28 sm:w-36 h-40 sm:h-52 object-cover rounded-lg shadow-md border border-black/10 shrink-0"
                       />
                     ) : (

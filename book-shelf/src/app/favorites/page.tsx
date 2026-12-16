@@ -166,12 +166,13 @@ export default function FavoriteBooksPage() {
         </div>
       ) : (
         <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4">
-          {books.map((book) => (
+          {books.map((book, index) => (
             <li key={book.id} className="min-w-0 space-y-2">
               <BookCover
                 title={book.title}
                 author={book.author}
                 src={book.coverUrl}
+                priority={index < 4}
               />
               <div className="min-w-0">
                 <p className="line-clamp-2 font-serif text-base font-medium leading-snug text-ink">
