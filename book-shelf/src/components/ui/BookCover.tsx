@@ -84,6 +84,7 @@ export default function BookCover({
             alt={`Cover of ${title}`}
             className="h-full w-full object-cover"
             loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : "auto"}
             decoding="async"
             onError={() => setFailed((prev) => [...prev, current])}
           />

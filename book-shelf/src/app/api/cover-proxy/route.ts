@@ -19,9 +19,17 @@ export async function GET(request: NextRequest) {
   if (!["http:", "https:"].includes(target.protocol) || !allowedHosts.has(target.hostname)) {
     return new Response("Unsupported image host", { status: 400 });
   }
-  const upstream = await fetch(target, { cache: "force-cache" });
+  // Follow redirects here so the browser gets the image in one response
+  const upstream = await fetch(target, { cache: "force-cache", redirect: "follow" });
   if (!upstream.ok) return new Response("Cover unavailable", { status: upstream.status });
   const contentType = upstream.headers.get("content-type") || "image/jpeg";
   if (!contentType.startsWith("image/")) return new Response("Not an image", { status: 415 });
-  return new Response(upstream.body, { headers: { "Content-Type": contentType, "Cache-Control": "public, max-age=86400, s-maxage=86400", "Access-Control-Allow-Origin": "*" } });
+  const headers: Record<string, string> = {
+    "Content-Type": contentType,
+    "Cache-Control": "public, max-age=86400, s-maxage=604800, stale-while-revalidate=604800",
+    "Access-Control-Allow-Origin": "*",
+  };
+  const length = upstream.headers.get("content-length");
+  if (length) headers["Content-Length"] = length;
+  return new Response(upstream.body, { headers });
 }
