@@ -82,12 +82,12 @@ export default function WantToReadPage() {
         </div>
       ) : books.length === 0 ? (
         <div className="liquid-glass bg-transparent p-12 text-center border border-line rounded-3xl space-y-2">
-          <h3 className="font-serif font-bold text-lg text-ink">
+          <h2 className="font-serif font-bold text-lg text-ink">
             Your list is empty
-          </h3>
+          </h2>
           <p className="text-xs text-ink-soft">
             Press + on a recommended book, or{" "}
-            <Link href="/search" className="text-accent hover:underline">
+            <Link href="/search" className="text-accent underline hover:no-underline">
               search for a book
             </Link>{" "}
             to save it here.

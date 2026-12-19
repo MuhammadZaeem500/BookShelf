@@ -207,9 +207,9 @@ export default function ActivityPage() {
                     <span className="text-[13px] font-bold tracking-widest text-muted uppercase">
                       {formatActionText(item.type, true, item.metadata)}
                     </span>
-                    <h3 className="font-serif font-bold text-base sm:text-lg text-ink leading-tight truncate">
+                    <h2 className="font-serif font-bold text-base sm:text-lg text-ink leading-tight truncate">
                       {title}
-                    </h3>
+                    </h2>
                     {author && (
                       <p className="text-xs text-ink-soft">{author}</p>
                     )}

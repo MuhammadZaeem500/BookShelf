@@ -252,6 +252,7 @@ export default function SettingsPage() {
         <div className="flex items-center gap-4">
           <Link
             href="/profile"
+            aria-label="Back to profile"
                       className="w-10 h-10 rounded-xl bg-transparent flex items-center justify-center text-ink-soft dark:text-muted hover:bg-subtle transition-colors"
           >
             <ArrowLeft className="w-5 h-5" />

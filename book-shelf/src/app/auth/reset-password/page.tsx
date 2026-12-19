@@ -80,7 +80,7 @@ function ResetPasswordForm() {
     return (
       <div className="flex min-h-[100dvh] items-center justify-center px-4 py-6">
         <div className="w-full max-w-[calc(100vw-2rem)] rounded-2xl border border-line bg-canvas p-5 text-center shadow-sm sm:max-w-md sm:p-8">
-          <h2 className="text-xl font-bold text-ink">Invalid Link</h2>
+          <h1 className="text-xl font-bold text-ink">Invalid Link</h1>
           <p className="text-xs text-muted mt-2">
             This password reset link is missing or invalid.
           </p>

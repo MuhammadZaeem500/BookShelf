@@ -139,7 +139,7 @@ export default function EditProfilePage() {
         <div className="bg-surface border border-line rounded-2xl p-4 sm:p-5 flex items-center gap-4 sm:gap-6 shadow-2xs">
           <ProfileAvatarPicker name={formData.displayName || user?.name || "Book Reader"} sizeClassName="h-16 w-16 sm:h-20 sm:w-20" />
           <div className="space-y-1.5 flex-1 min-w-0">
-            <h3 className="font-bold text-sm text-ink">Profile photo</h3>
+            <h2 className="font-bold text-sm text-ink">Profile photo</h2>
             <p className="text-xs text-muted">PNG, JPG, or WEBP up to 5 MB</p>
           </div>
         </div>
@@ -278,9 +278,9 @@ export default function EditProfilePage() {
           </h2>
           <div className="bg-danger-soft border border-danger/30 rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-4">
             <div className="space-y-0.5">
-              <h3 className="font-bold text-sm text-ink">
+              <h2 className="font-bold text-sm text-ink">
                 Delete Account
-              </h3>
+              </h2>
               <p className="text-xs text-ink-soft">
                 Permanently remove your account and all data.
               </p>

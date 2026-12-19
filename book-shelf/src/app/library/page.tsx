@@ -170,9 +170,9 @@ export default function MyLibrary() {
         </div>
       ) : libraryGroups.length === 0 ? (
         <div className="p-12 text-center bg-surface border border-line rounded-3xl space-y-2">
-          <h3 className="font-serif font-bold text-lg text-ink">
+          <h2 className="font-serif font-bold text-lg text-ink">
             No books found
-          </h3>
+          </h2>
           <p className="text-xs text-ink-soft">
             You haven&apos;t logged any books for this selection yet.
           </p>
@@ -214,9 +214,9 @@ export default function MyLibrary() {
                     <div className="flex-1 min-w-0 space-y-1.5 pt-1">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <h3 className="font-serif font-bold text-lg sm:text-xl text-ink group-hover:text-accent transition-colors leading-tight">
+                          <h2 className="font-serif font-bold text-lg sm:text-xl text-ink group-hover:text-accent transition-colors leading-tight">
                             {book.title}
-                          </h3>
+                          </h2>
                           <p className="text-xs sm:text-sm text-ink-soft">
                             {book.author}
                           </p>
@@ -297,9 +297,9 @@ export default function MyLibrary() {
           aria-modal="true"
         >
           <div className="w-full max-w-[calc(100vw-2rem)] sm:max-w-sm bg-surface border border-line rounded-3xl p-4 sm:p-6 space-y-4 shadow-2xl">
-            <h3 className="font-serif font-bold text-xl text-ink">
+            <h2 className="font-serif font-bold text-xl text-ink">
               Delete this entry?
-            </h3>
+            </h2>
             <p className="text-sm text-ink-soft leading-relaxed">
               <strong className="text-ink">{deletingBook.title}</strong>{" "}
               will be removed from your library, along with your rating and
