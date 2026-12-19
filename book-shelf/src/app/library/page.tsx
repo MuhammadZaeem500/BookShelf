@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { coverSrc } from "@/lib/covers";
 import { SlidersHorizontal, Star, Loader2 } from "lucide-react";
-import { useGetDiaryQuery, useRemoveBookMutation } from "@/store/api/apiSlice";
+import { useGetDiaryQuery, useGetReadingBooksQuery, useRemoveBookMutation } from "@/store/api/apiSlice";
 import { apiErrorMessage } from "@/store/api/errors";
 import { LIBRARY_UPDATED_EVENT } from "@/lib/events";
 import ReviewModal from "@/components/library/ReviewModal";
@@ -21,12 +21,17 @@ export default function MyLibrary() {
   const [selectedMonth, setSelectedMonth] = useState<string>("All");
   // The diary is cached by RTK Query; deletes and other shelf changes refetch it
   const { data: diary, isLoading: loading, refetch } = useGetDiaryQuery();
+  const { data: readingRows = [] } = useGetReadingBooksQuery();
+  const [tab, setTab] = useState<"finished" | "reading" | null>(null);
   const [removeBook] = useRemoveBookMutation();
 
   const totalBooksRead = useMemo(
     () => (diary ?? []).reduce((count, group) => count + (group.books?.length ?? 0), 0),
     [diary],
   );
+  // Finished books are the diary. With nothing finished yet but a book in
+  // progress, open on Reading instead of an empty page.
+  const activeTab = tab ?? (totalBooksRead === 0 && readingRows.length > 0 ? "reading" : "finished");
   const availableMonths = useMemo(() => {
     const months = new Set<string>();
     (diary ?? []).forEach((group) => {
@@ -79,7 +84,7 @@ export default function MyLibrary() {
             My Library
           </h1>
           <p className="text-sm text-ink-soft">
-            {totalBooksRead} books logged · reading diary
+            {totalBooksRead} finished · {readingRows.length} reading
           </p>
         </div>
 
@@ -93,7 +98,26 @@ export default function MyLibrary() {
         </button>
       </div>
 
-      {availableMonths.length > 1 && (
+      <div role="tablist" aria-label="Library sections" className="flex gap-2">
+        {(["finished", "reading"] as const).map((key) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === key}
+            onClick={() => setTab(key)}
+            className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors cursor-pointer ${
+              activeTab === key
+                ? "bg-accent text-on-accent shadow-xs"
+                : "bg-canvas text-ink-soft border border-line hover:bg-subtle"
+            }`}
+          >
+            {key === "finished" ? `Finished (${totalBooksRead})` : `Reading (${readingRows.length})`}
+          </button>
+        ))}
+      </div>
+
+      {activeTab === "finished" && availableMonths.length > 1 && (
         <div className="flex min-w-0 items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
           {availableMonths.map((month) => (
             <button
@@ -111,7 +135,33 @@ export default function MyLibrary() {
         </div>
       )}
 
-      {loading ? (
+      {activeTab === "reading" ? (
+        readingRows.length === 0 ? (
+          <div className="p-12 text-center bg-surface border border-line rounded-3xl space-y-2">
+            <p className="text-xs text-ink-soft">
+              No books in progress. Start one from the dashboard or search.
+            </p>
+          </div>
+        ) : (
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {readingRows.map((row) => {
+              const pagesRead = row.pagesRead ?? 0;
+              const total = row.book.pageCount ?? null;
+              return (
+                <li key={row.bookId} className="min-w-0 rounded-2xl border border-line bg-surface p-4 space-y-1">
+                  <p className="font-serif font-semibold text-ink break-words">{row.book.title}</p>
+                  <p className="text-xs text-ink-soft break-words">{row.book.author}</p>
+                  <p className="text-xs text-ink-soft">
+                    {total
+                      ? `Page ${pagesRead.toLocaleString()} of ${total.toLocaleString()}`
+                      : `Page ${pagesRead.toLocaleString()} · page count unknown`}
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
+        )
+      ) : loading ? (
         <div className="flex flex-col items-center justify-center py-16 space-y-3">
           <Loader2 className="w-8 h-8 animate-spin text-accent" />
           <p className="text-xs text-muted">

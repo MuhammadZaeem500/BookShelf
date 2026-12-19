@@ -11,6 +11,11 @@ import { DynamicContinueReadingProps } from "@/types";
 const ReviewModal = dynamic(() => import("@/components/library/ReviewModal"), { ssr: false });
 import { useToast } from "@/components/ui/Toast";
 
+// Books with no page count: pages above this need the reader's confirmation
+const UNKNOWN_TOTAL_CHECK_PAGES = 2000;
+// A single save that moves more pages than this needs confirmation
+const LARGE_JUMP_PAGES = 500;
+
 export default function ContinueReadingCard({
   bookId,
   title,

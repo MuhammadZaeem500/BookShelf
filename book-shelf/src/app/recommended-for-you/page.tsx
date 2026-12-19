@@ -45,15 +45,23 @@ export default function RecommendedPage() {
     void loadBooks();
   }, [token, loadBooks]);
 
+  // Personalized only when at least one book matches the reader's authors or
+  // genres. Otherwise this is the starter list, and is labelled as such.
+  // A list is the starter list only when the server says no book matched. A
+  // response without the flag (an older backend) keeps the personalized label.
+  const personalized = !(books.length > 0 && books.every((book) => book.matchesTaste === false));
+
   return (
     <div className="w-full max-w-4xl mx-auto bg-transparent p-4 sm:p-6 space-y-6 text-ink dark:text-ink">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="space-y-1">
           <h1 className="font-serif text-3xl sm:text-4xl font-bold text-ink dark:text-ink">
-            Recommended for You
+            {personalized ? "Recommended for You" : "Popular on BookShelf"}
           </h1>
           <p className="text-sm text-ink-soft">
-            Based on the authors and genres you read.
+            {personalized
+              ? "Based on the authors and genres you read."
+              : "Popular books while we learn your taste. Log a few books to personalize this list."}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">

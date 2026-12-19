@@ -169,11 +169,16 @@ export default function Home() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadDashboardData();
 
-    // A book was started / logged, or someone was followed, from the search bar
-    window.addEventListener(LIBRARY_UPDATED_EVENT, loadDashboardData);
+    // A book was started / logged from the search bar. The active book may have
+    // changed, so close the book picker, which would otherwise cover its buttons.
+    const onLibraryUpdated = () => {
+      setIsSearchOpen(false);
+      void loadDashboardData();
+    };
+    window.addEventListener(LIBRARY_UPDATED_EVENT, onLibraryUpdated);
     window.addEventListener(FOLLOWING_UPDATED_EVENT, loadDashboardData);
     return () => {
-      window.removeEventListener(LIBRARY_UPDATED_EVENT, loadDashboardData);
+      window.removeEventListener(LIBRARY_UPDATED_EVENT, onLibraryUpdated);
       window.removeEventListener(FOLLOWING_UPDATED_EVENT, loadDashboardData);
     };
   }, []);
