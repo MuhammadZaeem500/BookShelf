@@ -1008,16 +1008,29 @@ export class UsersService {
     return this.notifications.deleteForUser(userId, notificationId);
   }
 
+  // No book is this long. Anything above it is a typo, and would swamp the
+  // weekly pages stat.
+  static readonly MAX_PAGE_NUMBER = 20000;
+  // A single save may move a book forward this far without an explicit
+  // confirmation from the reader (the app asks first above 500)
+  static readonly LARGE_JUMP_PAGES = 1000;
+
   @InvalidatesUsers((userId: string) => [userId])
   async updateReadingProgress(
     userId: string,
     bookId: string,
     pagesRead: number,
     status?: ReadingStatus,
+    confirmLargeJump = false,
   ) {
     if (!Number.isInteger(pagesRead) || pagesRead < 0) {
       throw new BadRequestException(
         'Pages read must be a whole number of 0 or more.',
+      );
+    }
+    if (pagesRead > UsersService.MAX_PAGE_NUMBER) {
+      throw new BadRequestException(
+        `Page ${pagesRead} is too large. No book has that many pages.`,
       );
     }
 
@@ -1043,6 +1056,14 @@ export class UsersService {
     const existing = await this.prisma.userBook.findUnique({
       where: { userId_bookId: { userId, bookId } },
     });
+
+    const jump = pagesRead - (existing?.pagesRead ?? 0);
+    if (jump > UsersService.LARGE_JUMP_PAGES && !confirmLargeJump) {
+      throw new BadRequestException({
+        code: 'LARGE_PROGRESS_JUMP',
+        message: `That moves you ${jump} pages ahead. Confirm the page number to save it.`,
+      });
+    }
 
     const userBook = await this.prisma.userBook.upsert({
       where: { userId_bookId: { userId, bookId } },

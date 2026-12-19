@@ -1037,9 +1037,13 @@ export class BooksService {
       })
       .sort((a, b) => b.score - a.score);
 
-    const matches = scored.filter((s) => s.score > 0).map((s) => s.book);
-    const rest = scored.filter((s) => s.score === 0).map((s) => s.book);
-    // Same author/genre first, then top up with other unread books
-    return [...matches, ...rest].slice(0, take);
+    // Same author/genre first, then top up with other unread books. Each book
+    // says whether it matched the reader's taste, so the page never calls a
+    // starter list "based on your authors and genres".
+    const matches = scored.filter((s) => s.score > 0);
+    const rest = scored.filter((s) => s.score === 0);
+    return [...matches, ...rest]
+      .slice(0, take)
+      .map(({ book, score }) => ({ ...book, matchesTaste: score > 0 }));
   }
 }

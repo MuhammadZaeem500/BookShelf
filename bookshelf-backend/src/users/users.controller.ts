@@ -235,6 +235,7 @@ export class UsersController {
     @Param('bookId') bookId: string,
     @Body('status') status: ReadingStatus,
     @Body('pagesRead') pagesRead?: number, // 👈 Accept pagesRead here
+    @Body('confirmLargeJump') confirmLargeJump?: boolean,
   ) {
     const userId = this.extractUserId(req);
 
@@ -245,6 +246,7 @@ export class UsersController {
         bookId,
         Number(pagesRead),
         status,
+        confirmLargeJump === true,
       );
     }
 
