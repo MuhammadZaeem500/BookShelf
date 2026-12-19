@@ -26,9 +26,25 @@ const montserrat = Montserrat({
   variable: "--font-montserrat",
 });
 
+const SITE_URL = "https://www.booksshelf.me";
+const SITE_DESCRIPTION = "Track, review, and discover books with Book Shelf.";
+
+// Defaults for every page. Pages set their own title; canonical links are set
+// per page, so nothing here points every page at the homepage.
 export const metadata: Metadata = {
-  title: "Book Shelf",
-  description: "Track, review, and discover books with Book Shelf.",
+  metadataBase: new URL(SITE_URL),
+  applicationName: "Book Shelf",
+  title: { default: "Book Shelf", template: "%s · Book Shelf" },
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    siteName: "Book Shelf",
+    type: "website",
+    locale: "en_US",
+    url: SITE_URL,
+    title: "Book Shelf",
+    description: SITE_DESCRIPTION,
+  },
+  twitter: { card: "summary", title: "Book Shelf", description: SITE_DESCRIPTION },
   icons: {
     icon: [
       { url: "/icon.png", type: "image/png", sizes: "512x512" },
@@ -52,6 +68,17 @@ export default function RootLayout({
       <head>
       </head>
       <body className="flex min-h-dvh flex-col font-sans">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "WebSite",
+              name: "Book Shelf",
+              url: SITE_URL,
+            }),
+          }}
+        />
         <StoreProvider>
           <ThemeProvider>
             <ToastProvider>
