@@ -223,7 +223,7 @@ export default function ProfileTabsView() {
               {tab}
               {count !== null && (
                 <span
-                  className={`text-xs ${active ? "text-white/80" : "text-muted"}`}
+                  className={`text-xs ${active ? "text-on-accent" : "text-muted"}`}
                 >
                   ({count})
                 </span>
@@ -244,9 +244,9 @@ export default function ProfileTabsView() {
           <div className="space-y-8">
             {/* Finished Books Section */}
             <div className="space-y-3">
-              <h4 className="font-serif font-bold text-lg text-ink dark:text-ink">
+              <h3 className="font-serif font-bold text-lg text-ink dark:text-ink">
                 Finished Books
-              </h4>
+              </h3>
               {diaryBooks.length === 0 ? (
                 <p className="text-xs text-ink-soft">
                   No finished books logged yet.
@@ -284,9 +284,9 @@ export default function ProfileTabsView() {
 
             {/* Want to Read Section */}
             <div className="space-y-3 pt-4 border-t border-line dark:border-line">
-              <h4 className="font-serif font-bold text-lg text-ink dark:text-ink">
+              <h3 className="font-serif font-bold text-lg text-ink dark:text-ink">
                 Want to Read ({wantToReadBooks.length})
-              </h4>
+              </h3>
               {wantToReadBooks.length === 0 ? (
                 <p className="text-xs text-ink-soft">
                   No wishlist books added yet.

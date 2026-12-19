@@ -143,6 +143,7 @@ export default function ProfileAvatarPicker({
         <input
           ref={inputRef}
           type="file"
+          aria-label="Choose a new profile photo"
           accept="image/png,image/jpeg,image/webp"
           className="sr-only"
           onChange={handleFile}
