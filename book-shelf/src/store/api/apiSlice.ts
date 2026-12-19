@@ -72,6 +72,14 @@ export const apiSlice = createApi({
       providesTags: ["Library"],
     }),
 
+    // Books the reader is part-way through. Lives on the shelf, so it refreshes
+    // with the library.
+    getReadingBooks: build.query<UserBook[], void>({
+      query: () => "/books/user-books?status=READING",
+      transformResponse: (response: UserBook[] | null) => response ?? [],
+      providesTags: ["Library"],
+    }),
+
     getFavoriteBooks: build.query<UserBook[], void>({
       query: () => "/books/user-books?favorite=true",
       transformResponse: (response: UserBook[] | null) => response ?? [],
@@ -194,6 +202,7 @@ export const apiSlice = createApi({
 export const {
   useGetDiaryQuery,
   useGetFavoriteBooksQuery,
+  useGetReadingBooksQuery,
   useGetProfileStatsQuery,
   useAddBookMutation,
   useRemoveBookMutation,
