@@ -48,9 +48,9 @@ export default function RecommendedRow({ book }: { book: RecommendedBook }) {
 
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <div className="min-w-0 space-y-1">
-          <h3 className="line-clamp-2 cursor-pointer font-serif text-base font-medium leading-snug text-ink">
+          <h2 className="line-clamp-2 cursor-pointer font-serif text-base font-medium leading-snug text-ink">
             {book.title}
-          </h3>
+          </h2>
           <p className="line-clamp-1 text-sm text-ink-soft">{book.author}</p>
           {book.genre && (
             <span className="pill pill-neutral mt-1 min-w-0 max-w-full whitespace-normal break-words">

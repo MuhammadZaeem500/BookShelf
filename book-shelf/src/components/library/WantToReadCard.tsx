@@ -79,9 +79,9 @@ export default function WantToReadCard({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Bookmark className="w-4 h-4 text-accent" />
-            <h3 className="font-serif font-bold text-xl text-ink">
+            <h2 className="font-serif font-bold text-xl text-ink">
               Want to Read
-            </h3>
+            </h2>
           </div>
           <span className="text-xs font-semibold px-2.5 py-1 bg-subtle text-accent rounded-full">
             {totalCount} {totalCount === 1 ? "book" : "books"}
@@ -179,9 +179,9 @@ export default function WantToReadCard({
             <div className="flex items-center justify-between border-b pb-3 border-line shrink-0">
               <div className="flex items-center gap-2">
                 <Bookmark className="w-5 h-5 text-accent" />
-                <h3 className="font-serif font-bold text-xl text-ink">
+                <h2 className="font-serif font-bold text-xl text-ink">
                   Want to Read Wishlist ({totalCount})
-                </h3>
+                </h2>
               </div>
               <button
                 onClick={() => setIsModalOpen(false)}
