@@ -246,7 +246,7 @@ export default function EditProfilePage() {
 
             <hr className="border-line my-2" />
             <Link
-              href="/auth/change-password"
+              href="/settings"
               className="flex items-center justify-between py-1 text-sm font-semibold text-ink hover:text-accent transition-colors"
             >
               <span>Change Password</span>
