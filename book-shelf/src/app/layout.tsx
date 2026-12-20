@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import ClientLayout from "@/app/clientlayout";
 import { Analytics } from "@vercel/analytics/next";
 import { ThemeProvider } from "@/providers/ThemeProvider";
@@ -45,6 +45,10 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
   },
   twitter: { card: "summary", title: "Book Shelf", description: SITE_DESCRIPTION },
+  // Home-screen name and standalone behaviour on iOS
+  appleWebApp: { capable: true, title: "BookShelf", statusBarStyle: "default" },
+  // iOS Safari reads this name for standalone mode; Next only emits the generic one
+  other: { "apple-mobile-web-app-capable": "yes" },
   icons: {
     icon: [
       { url: "/icon.png", type: "image/png", sizes: "512x512" },
@@ -52,6 +56,14 @@ export const metadata: Metadata = {
     ],
     apple: [{ url: "/apple-icon.png", type: "image/png", sizes: "180x180" }],
   },
+};
+
+// Browser and status-bar colour follows the light and dark canvas tokens
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F7F3EC" },
+    { media: "(prefers-color-scheme: dark)", color: "#171310" },
+  ],
 };
 
 export default function RootLayout({
