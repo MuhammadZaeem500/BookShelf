@@ -82,7 +82,7 @@ const catchAllIndex = keptRoutes.findIndex(
 
 const artifactRule = {
   source: `^/(?!_next/).+\\.(?:${Array.from(extensions)
-    .sort()
+    .sort((a, b) => a.localeCompare(b))
     .map(escapeRegExp)
     .join("|")})/?$`,
   target: { kind: "compute", computeName: "default" },
@@ -97,5 +97,5 @@ if (catchAllIndex === -1) {
 manifest.routes = keptRoutes;
 fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
 console.log(
-  `[amplify-fix] Replaced ${removed} prerender artifact route(s) with one extension rule (${Array.from(extensions).sort().join(", ")}).`,
+  `[amplify-fix] Replaced ${removed} prerender artifact route(s) with one extension rule (${Array.from(extensions).sort((a, b) => a.localeCompare(b)).join(", ")}).`,
 );
