@@ -78,6 +78,17 @@ export default function RootLayout({
       className={`${lora.variable} ${jakarta.variable} ${montserrat.variable} min-h-dvh`}
     >
       <head>
+        <script
+          async
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-TVF3SLL8"
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());`,
+          }}
+        />
       </head>
       <body className="flex min-h-dvh flex-col font-sans">
         <script
