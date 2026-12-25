@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev -p 3001",
     "build": "next build",
+    "postbuild": "node scripts/fix-amplify-manifest.mjs",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
