@@ -12,6 +12,7 @@ async function bootstrap(): Promise<void> {
   const allowedOrigins = [
     'https://booksshelf.me',
     'https://www.booksshelf.me',
+    'https://bookshelf-itkezn.amplify.app',
     process.env.FRONTEND_URL,
     'http://localhost',
     'http://localhost:3000',
@@ -30,6 +31,7 @@ async function bootstrap(): Promise<void> {
       callback(null, allowed);
     },
     credentials: true,
+    maxAge: 86400,
   });
 
   process.on('unhandledRejection', (err) =>
