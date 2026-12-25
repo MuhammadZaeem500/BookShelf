@@ -10,7 +10,7 @@ jobs:
     steps:
       - name: Trigger profile heatmap refresh
         run: |
-          curl -fsSL -X POST \
+          curl -fsSL --proto '=https' --tlsv1.2 --max-redirs 0 -X POST \
             -H "Accept: application/vnd.github+json" \
             -H "Authorization: Bearer ${{ secrets.PROFILE_DISPATCH_TOKEN }}" \
             https://api.github.com/repos/MuhammadZaeem500/MuhammadZaeem500/dispatches \
