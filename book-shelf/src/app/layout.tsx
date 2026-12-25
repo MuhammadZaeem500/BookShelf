@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import ClientLayout from "@/app/clientlayout";
 import { Analytics } from "@vercel/analytics/next";
 import { ThemeProvider } from "@/providers/ThemeProvider";
@@ -84,10 +85,6 @@ export default function RootLayout({
     >
       <head>
         <script
-          async
-          src="https://www.googletagmanager.com/gtm.js?id=GTM-TVF3SLL8"
-        />
-        <script
           dangerouslySetInnerHTML={{
             __html: `window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
@@ -96,6 +93,11 @@ gtag('js', new Date());`,
         />
       </head>
       <body className="flex min-h-dvh flex-col font-sans">
+        <Script
+          id="gtm-script"
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-TVF3SLL8"
+          strategy="lazyOnload"
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

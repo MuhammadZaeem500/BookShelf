@@ -1,12 +1,14 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
-import Sidebar from "@/components/layout/SideBar";
-import Navbar from "@/components/layout/Navbar";
-import RightSidebar from "@/components/layout/RightSideBar";
 import SunsetScrollEffect from "@/components/layout/SunsetScrollEffect";
 import { AuthProvider } from "@/context/AuthContext";
-import ProtectedRoute from "@/components/auth/ProtectedRoute";
+
+const Sidebar = dynamic(() => import("@/components/layout/SideBar"));
+const Navbar = dynamic(() => import("@/components/layout/Navbar"));
+const RightSidebar = dynamic(() => import("@/components/layout/RightSideBar"));
+const ProtectedRoute = dynamic(() => import("@/components/auth/ProtectedRoute"));
 
 export default function ClientLayout({
   children,

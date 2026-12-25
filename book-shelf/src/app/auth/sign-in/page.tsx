@@ -1,11 +1,11 @@
 "use client";
 
-import React, { Suspense, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Eye, EyeOff, BookOpen } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { fetchApi } from "@/lib/api";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 
 function isPlausibleEmail(value: string): boolean {
   const at = value.indexOf("@");
@@ -17,9 +17,6 @@ function isPlausibleEmail(value: string): boolean {
 }
 
 function SignInForm() {
-  const searchParams = useSearchParams();
-  const emailParam = (searchParams.get("email") ?? "").trim().toLowerCase();
-  const initialEmail = isPlausibleEmail(emailParam) ? emailParam : "";
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -27,9 +24,18 @@ function SignInForm() {
   const router = useRouter();
 
   const [formData, setFormData] = useState({
-    email: initialEmail,
+    email: "",
     password: "",
   });
+
+  useEffect(() => {
+    const emailParam = (new URLSearchParams(window.location.search).get("email") ?? "")
+      .trim()
+      .toLowerCase();
+    if (isPlausibleEmail(emailParam)) {
+      setFormData((prev) => (prev.email ? prev : { ...prev, email: emailParam }));
+    }
+  }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value, type, checked } = e.target;
@@ -50,6 +56,7 @@ function SignInForm() {
         user?: { id: string; email: string; name?: string };
       }>("/auth/login", {
         method: "POST",
+        timeoutMs: 15000,
         body: JSON.stringify({
           email: formData.email,
           password: formData.password,
@@ -201,9 +208,5 @@ function SignInForm() {
 }
 
 export default function SignInPage() {
-  return (
-    <Suspense fallback={null}>
-      <SignInForm />
-    </Suspense>
-  );
+  return <SignInForm />;
 }
