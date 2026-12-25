@@ -156,7 +156,6 @@ export default function AuthorBooksModal({ isOpen, onClose, author }: AuthorBook
         className="liquid-glass flex max-h-[calc(90dvh_-_1.5rem)] w-full min-w-0 max-w-2xl flex-col overflow-x-hidden overflow-y-hidden rounded-2xl border border-line bg-canvas text-ink shadow-2xl dark:border-line dark:bg-surface sm:max-h-[90dvh] sm:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
         <header className="flex items-start justify-between gap-4 p-4 sm:p-6 border-b border-line dark:border-line flex-shrink-0">
           <div className="flex items-center gap-4 min-w-0 flex-1">
             <div
@@ -187,7 +186,6 @@ export default function AuthorBooksModal({ isOpen, onClose, author }: AuthorBook
           </button>
         </header>
 
-        {/* Content */}
         <main className="min-w-0 max-h-[70dvh] flex-1 overflow-x-hidden overflow-y-auto p-4 sm:p-6">
           {loading ? (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4" aria-label="Loading books" aria-busy="true">

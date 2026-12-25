@@ -1,8 +1,6 @@
 import type { MetadataRoute } from "next";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/seo";
 
-// Web app manifest, served at /manifest.webmanifest. Colours match the app's
-// light canvas token (--bg-canvas), so the install splash and window match the page.
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: SITE_NAME,

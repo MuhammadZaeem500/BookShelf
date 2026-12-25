@@ -5,8 +5,6 @@ import FollowButton from "@/components/search/FollowButton";
 import { PrivateTag } from "@/components/ui/PrivateTag";
 import { avatarColor, initialsOf } from "@/lib/avatar";
 
-// One reader in the search dropdown: avatar, name, a little context, and a
-// follow button.
 export default function UserSearchRow({ user }: { user: UserSearchResult }) {
   return (
     <div className="flex items-center gap-3 p-3">

@@ -1,20 +1,6 @@
 import { PrismaService } from '../prisma/prisma.service';
 
-/**
- * Who may see a private account's posts, reading activity and details.
- *
- * A profile is private when its owner has `publicProfile = false`. Its
- * content is visible to the owner, and to viewers whose follow was approved:
- * an ACCEPTED Friendship row where the viewer is the sender (the follower)
- * and the owner is the receiver. Everyone else is shown only a limited card.
- *
- * Users with no settings row count as public, matching the schema default.
- */
 
-/**
- * Returns the subset of `userIds` whose activity and details `viewerId` may
- * see. Public accounts and the viewer themselves are always included.
- */
 export async function visibleUserIds(
   prisma: PrismaService,
   viewerId: string,
@@ -46,7 +32,6 @@ export async function visibleUserIds(
   return new Set(userIds.filter((id) => !hidden.has(id)));
 }
 
-/** Whether `viewerId` may see the full profile of `ownerId`. */
 export async function canViewProfile(
   prisma: PrismaService,
   viewerId: string,

@@ -122,10 +122,8 @@ describe('ActivityFeedService timelines', () => {
 
       const page2: any = await service.getTimeline('me', 2, 2, 'me');
 
-      // Merged order is A (12-03), follow (12-02), B (12-01); page 2 is just B
       expect(page2.data.map((i: any) => i.id)).toEqual(['a2']);
       expect(page2.pagination.totalPages).toBe(2);
-      // Each source is asked for the newest skip + limit rows
       expect(prisma.activity.findMany.mock.calls[0][0].take).toBe(4);
     });
   });

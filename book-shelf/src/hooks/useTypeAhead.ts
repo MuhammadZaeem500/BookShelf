@@ -10,10 +10,6 @@ export interface TypeAheadState<T> {
   failed: boolean;
 }
 
-// Debounced type-ahead against `${path}?q=...`. The previous request is
-// aborted whenever the text changes, so a slow response can never overwrite
-// newer results. Each source (books, people) runs independently, so a fast
-// one isn't held up by a slow one.
 export function useTypeAhead<T>(
   path: string,
   query: string,

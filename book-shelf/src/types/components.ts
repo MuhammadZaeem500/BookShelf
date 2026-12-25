@@ -1,13 +1,8 @@
-/**
- * Component Props Types
- */
-
 import React from "react";
 import { Book } from "./books";
 import { ConnectionType, ProfileStats } from "./users";
 import { AuthorItem } from "./friends";
 
-// Profile & Stats Components
 export interface ProfileHeaderProps {
   name?: string;
   handle?: string;
@@ -36,7 +31,6 @@ export interface ReadingGoalProps {
   targetBooks: number;
 }
 
-// Book Components
 export interface BooksCardProps {
   imageSrc: string;
   imageAlt: string;
@@ -94,7 +88,6 @@ export interface BrowseByGenreCardProps {
   onSelectGenre?: (genre: string) => void;
 }
 
-// Activity Components
 export interface FriendActivityProps {
   initials: string;
   avatarBg: string;
@@ -111,7 +104,6 @@ export interface FriendActivityProps {
   coverImage?: string | null;
 }
 
-// Search & Filter Components
 export interface AccordionItemProps {
   id: string;
   label: string;
@@ -136,7 +128,6 @@ export interface PopularAuthorsCardProps {
   onSelectAuthor?: (author: AuthorItem) => void;
 }
 
-// Modal Components
 export interface ProfileAvatarModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -156,11 +147,9 @@ export interface NotificationDropdownProps {
   isOpen: boolean;
   onClose: () => void;
   onUnreadCountChange?: (count: number) => void;
-  // The bell button's wrapper; used to anchor the desktop panel and to ignore clicks on it
   triggerRef?: React.RefObject<HTMLElement | null>;
 }
 
-// Settings Modal Components
 export interface ChangeEmailModalProps {
   isOpen: boolean;
   currentEmail: string;
@@ -183,7 +172,6 @@ export interface UpdatePasswordModalProps {
   onSave: () => void;
 }
 
-// Settings Components
 export interface SelectDropdownProps {
   value: string;
   options: Array<string | { value: string; label: string }>;

@@ -1,7 +1,3 @@
-// Pure helpers that turn a Penguin Random House "title" record into the shape
-// this app stores. Shared by the live search suggestions and the bulk importer
-// (src/prisma/import-prh.ts) so both read PRH data the same way.
-
 export interface MappedPrhBook {
   isbn: string;
   title: string;
@@ -16,7 +12,6 @@ export interface MappedPrhBook {
 const COVER_BASE = 'https://images.penguinrandomhouse.com/cover';
 const MAX_PAGES = 10000;
 
-// PRH sends language as a short code; the app stores the full name.
 const LANGUAGE_NAMES: Record<string, string> = {
   E: 'English',
   SP: 'Spanish',
@@ -29,9 +24,6 @@ function firstText(...values: unknown[]): string | undefined {
   return undefined;
 }
 
-// PRH subjects look like "History - United States - 21St Century". Use the
-// top-level subject; for fiction ("Fiction - Fantasy - General") the second
-// part is the useful one.
 function genreFrom(item: any): string | undefined {
   const subject = Array.isArray(item.subjects)
     ? item.subjects.find((s: any) => firstText(s?.description))
@@ -52,8 +44,6 @@ function genreFrom(item: any): string | undefined {
   return parts[0];
 }
 
-// The documented way to get a cover is the "icon" link on the record; fall
-// back to the ISBN-based URL the API builds it from.
 function coverFrom(item: any, isbn: string): string {
   const icon = Array.isArray(item._links)
     ? item._links.find(
@@ -67,7 +57,6 @@ function coverFrom(item: any, isbn: string): string {
 export function mapPrhTitle(item: any): MappedPrhBook | null {
   if (!item || typeof item !== 'object') return null;
 
-  // ISBNs arrive as JSON numbers; keep them as strings.
   const isbn = String(item.isbn ?? '').trim();
   if (!/^\d{10,13}$/.test(isbn)) return null;
 
@@ -96,8 +85,6 @@ export function mapPrhTitle(item: any): MappedPrhBook | null {
   };
 }
 
-// Same book, different casing/spacing => same key. Used to avoid duplicate
-// records when several editions (hardcover, paperback...) share a title.
 export function bookKey(title: string, author: string): string {
   const norm = (value: string) =>
     value.trim().toLowerCase().replace(/\s+/g, ' ');

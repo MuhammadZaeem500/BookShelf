@@ -27,7 +27,7 @@ export class SearchService {
       const docs = response.data.docs || [];
 
       const results = docs.map((doc: any) => ({
-        googleId: doc.key.replace('/works/', ''), // Unique work ID
+        googleId: doc.key.replace('/works/', ''),
         title: doc.title || 'Unknown Title',
         author: doc.author_name ? doc.author_name.join(', ') : 'Unknown Author',
         isbn: doc.isbn ? doc.isbn[0] : null,

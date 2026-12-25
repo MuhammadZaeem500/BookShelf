@@ -26,7 +26,7 @@ describe('planCleanup duplicates', () => {
     const plan = planCleanup([
       book({ title: 'Dune', author: 'Frank Herbert' }),
       book({ title: '  dune ', author: 'frank  herbert' }),
-      book({ title: 'Dune', author: 'Brian Herbert' }), // different author
+      book({ title: 'Dune', author: 'Brian Herbert' }),
     ]);
 
     expect(plan.groups).toHaveLength(1);

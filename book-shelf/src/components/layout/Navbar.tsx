@@ -61,7 +61,6 @@ export default function Navbar() {
         className="liquid-glass-bar absolute inset-0 -z-10 bg-canvas/90 backdrop-blur-md"
       />
       <div className="mx-auto flex min-w-0 max-w-7xl flex-wrap items-center gap-x-2 gap-y-2 px-2 py-2.5 sm:gap-x-3 sm:px-4 md:px-8">
-        {/* Brand */}
         <div className="order-1 flex shrink-0 items-center">
           <Link
             href="/home"
@@ -78,12 +77,10 @@ export default function Navbar() {
 
         </div>
 
-        {/* Search Input */}
         <div className="relative order-3 w-full min-w-0 sm:order-2 sm:mx-2 sm:max-w-md sm:flex-1">
           <BookSearchBox variant="navbar" />
         </div>
 
-        {/* Actions: one row for every screen size */}
         <div className="liquid-glass order-2 ml-auto flex max-w-[calc(100vw-2.5rem)] shrink-0 items-center gap-0 rounded-full border border-line px-0.5 py-1 sm:gap-2 sm:px-1.5">
           <button
             type="button"

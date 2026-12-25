@@ -41,9 +41,6 @@ export class BooksService {
     private readonly cache: CacheService = CacheService.disabled(),
   ) {}
 
-  // Google Books first (with a key), then Open Library. Results are cached in
-  // Redis for 30 minutes, keyed by the normalized query. Failures are not
-  // cached, so the next request tries again.
   async searchExternalBooks(query: string, maxResults = 20, startIndex = 0) {
     const trimmed = query.trim();
     if (!trimmed) throw new BadRequestException('Search query is required.');
@@ -80,7 +77,6 @@ export class BooksService {
           };
         }
       } catch {
-        // Open Library below is the fallback when Google is unavailable.
       }
     }
 
@@ -205,7 +201,7 @@ export class BooksService {
       genre?: string;
       pageCount?: number;
       status?: ReadingStatus;
-      finishedAt?: string; // "date read" for books read before joining
+      finishedAt?: string;
       rating?: number;
       review?: string;
     },
@@ -243,7 +239,6 @@ export class BooksService {
       );
     }
 
-    // Noon UTC keeps the chosen calendar day stable across time zones
     let explicitFinishedAt: Date | undefined;
     if (dto.finishedAt) {
       const raw = /^\d{4}-\d{2}-\d{2}$/.test(dto.finishedAt)
@@ -256,8 +251,6 @@ export class BooksService {
       ) {
         throw new BadRequestException('Invalid date read.');
       }
-      // 1.5 days of slack so a user's local "today" is never rejected because
-      // of the time-zone difference with the server.
       if (explicitFinishedAt.getTime() > Date.now() + 1.5 * DAY_MS) {
         throw new BadRequestException("Date read can't be in the future.");
       }
@@ -282,7 +275,6 @@ export class BooksService {
       if (isbn) {
         book = await this.prisma.book.findFirst({ where: { isbn } });
       }
-      // Avoid duplicate records for the same book added without an ISBN
       if (!book) {
         book = await this.prisma.book.findFirst({
           where: {
@@ -306,7 +298,6 @@ export class BooksService {
       }
     }
 
-    // Fill in details the shared book record is still missing
     const missing: { coverImage?: string; pageCount?: number } = {};
     if (!book.coverImage && dto.coverImage) missing.coverImage = dto.coverImage;
     if (!book.pageCount && pageCount) missing.pageCount = pageCount;
@@ -324,7 +315,6 @@ export class BooksService {
     const now = new Date();
     const isFinished = status === ReadingStatus.READ;
     const isReading = status === ReadingStatus.READING;
-    // Keep the existing "date read" when a finished book is simply re-added
     const finishedAt = isFinished
       ? (explicitFinishedAt ??
         (previous?.status === ReadingStatus.READ && previous.finishedAt
@@ -334,9 +324,6 @@ export class BooksService {
     const totalPages = book.pageCount ?? null;
     const statusChanged = !previous || previous.status !== status;
 
-    // Finished books count as fully read. Re-starting a finished book resets
-    // progress so it doesn't appear 100% done in "Continue reading".
-    // A finished book only gets a page count when the book has one stored
     const progress = isFinished
       ? { ...(totalPages ? { pagesRead: totalPages } : {}), percentage: 100 }
       : isReading && previous?.status === ReadingStatus.READ
@@ -385,8 +372,6 @@ export class BooksService {
       });
     }
 
-    // Side effects below never change the saved shelf entry, so the reader's
-    // request does not wait for Redis, the activity feed, or notifications.
     if (isNewBook) {
       this.jobsQueue
         .add(
@@ -408,7 +393,6 @@ export class BooksService {
         );
     }
 
-    // Log activity dynamically based on status (e.g., Want to Read vs Finished Reading)
     const actionText =
       status === ReadingStatus.READ
         ? 'finished reading'
@@ -416,9 +400,6 @@ export class BooksService {
           ? 'started reading'
           : 'added to want to read';
 
-    // Backdated imports (read before joining) are recorded for the reader's
-    // own activity, but as a separate type that is kept out of friends' feeds,
-    // and they don't send a notification, as if they just happened today.
     const isBackdated =
       isFinished &&
       explicitFinishedAt !== undefined &&
@@ -442,7 +423,6 @@ export class BooksService {
           console.error('Failed to log book activity:', error),
         );
       if (!isBackdated) {
-        // notify() never throws; it is fire-and-forget like the activity log
         void this.notifications.bookStatus(userId, status, book.title);
       }
     }
@@ -537,7 +517,6 @@ export class BooksService {
       author: item.book.author,
       coverUrl: item.book.coverImage,
       coverImage: item.book.coverImage,
-      // Needed by the Want to Read page to add the book to the library
       isbn: item.book.isbn ?? undefined,
       genre: item.book.genre ?? undefined,
       pageCount: item.book.pageCount ?? undefined,
@@ -563,8 +542,6 @@ export class BooksService {
       throw new NotFoundException('Book not found in user library');
     }
 
-    // Deleting an entry also removes this user's rating/review for the book,
-    // so the book's average rating no longer includes it.
     const [deleted] = await this.prisma.$transaction([
       this.prisma.userBook.delete({ where: { id: userBook.id } }),
       this.prisma.review.deleteMany({ where: { userId, bookId } }),
@@ -581,7 +558,6 @@ export class BooksService {
       include: {
         book: true,
       },
-      // Most recently *read* first (users can backdate books they read earlier)
       orderBy: [
         { finishedAt: { sort: 'desc', nulls: 'last' } },
         { updatedAt: 'desc' },
@@ -609,8 +585,6 @@ export class BooksService {
     }));
   }
 
-  // Lightweight type-ahead used by the search bars. Unlike advancedSearch it
-  // does not write to the search log, so it doesn't skew "trending".
   async getBookSuggestions(userId: string, query: string, limit = 8) {
     const q = query?.trim();
     if (!q || q.length < 2) return [];
@@ -630,7 +604,6 @@ export class BooksService {
       this.searchExternalBooks(q, 5),
     ]);
 
-    // Which of the matching library books are already on this user's shelves
     const shelved = await this.prisma.userBook.findMany({
       where: { userId, bookId: { in: local.map((b) => b.id) } },
       select: { bookId: true, status: true },
@@ -710,7 +683,7 @@ export class BooksService {
     isbn?: string;
     page: number;
     limit: number;
-    userId?: string; // adds the reader's shelf status to each result
+    userId?: string;
   }) {
     const {
       userId,
@@ -777,7 +750,6 @@ export class BooksService {
       this.prisma.book.count({ where }),
     ]);
 
-    // Which of these books are already on the reader's shelves
     const shelved =
       userId && books.length > 0
         ? await this.prisma.userBook.findMany({
@@ -819,7 +791,6 @@ export class BooksService {
       ]),
     );
 
-    // Up to two written reviews per book, newest first
     const reviewsByBook = new Map<string, typeof reviewRows>();
     for (const review of reviewRows) {
       if (!review.content?.trim()) continue;
@@ -897,7 +868,6 @@ export class BooksService {
           Accept: 'application/json',
           'User-Agent': 'BookShelf-App/1.0',
         },
-        // Don't let a slow external API hang the search dropdown
         signal: AbortSignal.timeout(4000),
       });
 
@@ -909,7 +879,6 @@ export class BooksService {
       const data = await response.json();
       const titles = data?.data?.titles || [];
 
-      // Same mapping the bulk importer uses (src/prisma/import-prh.ts)
       return titles.flatMap((item: any) => {
         const book = mapPrhTitle(item);
         if (!book) return [];
@@ -937,8 +906,6 @@ export class BooksService {
     }
   }
 
-  // Cached per user for 5 minutes. Shelf changes invalidate it. A failure is
-  // not cached: the fetcher throws, so the next request recomputes.
   async getRecommendedBooks(userId: string, limit = 10) {
     const take = Number.isInteger(limit) && limit > 0 ? Math.min(limit, 50) : 10;
     try {
@@ -949,19 +916,15 @@ export class BooksService {
         userId,
       );
     } catch (error) {
-      // Recommendations are an enhancement; an empty catalog or a transient
-      // database/provider failure must never take down the page.
       console.error('Recommendations unavailable:', error);
       return [];
     }
   }
 
   private async getRecommendedBooksUnsafe(userId: string, limit = 10) {
-    // The homepage asks for a few; the Recommended page asks for more
     const take =
       Number.isInteger(limit) && limit > 0 ? Math.min(limit, 50) : 10;
 
-    // Everything already on the user's shelves is excluded
     const userBooks = await this.prisma.userBook.findMany({
       where: { userId },
       include: { book: true },
@@ -969,7 +932,6 @@ export class BooksService {
     });
     const excludedBookIds = userBooks.map((ub) => ub.bookId);
 
-    // Taste profile: finished books weigh more than in-progress ones
     const tasteBooks = userBooks.filter(
       (ub) => ub.status === 'READ' || ub.status === 'READING',
     );
@@ -983,9 +945,6 @@ export class BooksService {
       if (genre) genres.set(genre, (genres.get(genre) ?? 0) + weight);
     }
 
-    // Books by the reader's own authors and genres are fetched directly, so
-    // they are not lost in an unordered sample of the catalogue. The sample
-    // still runs for everything else, all in one parallel round trip.
     const topAuthors = [...authors.keys()].slice(0, 25);
     const topGenres = [...genres.keys()].slice(0, 25);
     const [recommendationSettings, tasteMatches, sample] = await Promise.all([
@@ -1037,9 +996,6 @@ export class BooksService {
       })
       .sort((a, b) => b.score - a.score);
 
-    // Same author/genre first, then top up with other unread books. Each book
-    // says whether it matched the reader's taste, so the page never calls a
-    // starter list "based on your authors and genres".
     const matches = scored.filter((s) => s.score > 0);
     const rest = scored.filter((s) => s.score === 0);
     return [...matches, ...rest]

@@ -25,7 +25,6 @@ export default function ProfilePage() {
   });
   const [loading, setLoading] = useState<boolean>(true);
 
-  // Friends / Followers / Following modal; null when closed
   const [activeModal, setActiveModal] = useState<ConnectionType | null>(null);
   const closeModal = useCallback(() => setActiveModal(null), []);
 
@@ -48,7 +47,6 @@ export default function ProfilePage() {
 
     void loadProfileAndStats();
 
-    // Unfollowing or accepting a request changes the counts shown in the row
     const refreshStats = () => {
       fetchApi<ProfileStats>("/users/me/stats")
         .then((data) => {

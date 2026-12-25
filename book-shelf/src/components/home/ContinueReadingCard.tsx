@@ -7,13 +7,10 @@ import { coverSrc } from "@/lib/covers";
 import Image from "next/image";
 import { fetchApi } from "@/lib/api";
 import { DynamicContinueReadingProps } from "@/types";
-// Only shown after the book is finished, so it is not part of the first load
 const ReviewModal = dynamic(() => import("@/components/library/ReviewModal"), { ssr: false });
 import { useToast } from "@/components/ui/Toast";
 
-// Books with no page count: pages above this need the reader's confirmation
 const UNKNOWN_TOTAL_CHECK_PAGES = 2000;
-// A single save that moves more pages than this needs confirmation
 const LARGE_JUMP_PAGES = 500;
 
 export default function ContinueReadingCard({
@@ -27,9 +24,7 @@ export default function ContinueReadingCard({
   onProgressUpdated,
 }: DynamicContinueReadingProps) {
   const toast = useToast();
-  // Hero covers are the largest image on the page, so they keep the large size
   const heroSrc = coverSrc(coverImage, "L");
-  // Start the download now, not when the <img> is painted
   if (heroSrc) preload(heroSrc, { as: "image", fetchPriority: "high" });
   const [pages, setPages] = useState(currentPage);
   const [isUpdating, setIsUpdating] = useState(false);
@@ -41,10 +36,6 @@ export default function ContinueReadingCard({
   const [showReviewModal, setShowReviewModal] = useState(false);
   const [pageError, setPageError] = useState<string | null>(null);
 
-  // Finished: celebrate briefly, then ask for a rating + review.
-  // The dashboard refresh is deferred until the modal closes, otherwise the
-  // parent would unmount this card (and the modal) as soon as the book moves
-  // out of "currently reading".
   const startFinishFlow = () => {
     setShowInput(false);
     setShowCompletionMessage(true);
@@ -60,22 +51,17 @@ export default function ContinueReadingCard({
     if (onProgressUpdated) onProgressUpdated();
   };
 
-  // Some books have no page count: show the page only, never an invented total
   const knownTotal: number | null =
     typeof totalPages === "number" && totalPages > 0 ? totalPages : null;
   const pageCap = knownTotal ?? Infinity;
-  // Rows saved before the page cap existed may exceed the book's length
   const safeCurrent = Math.min(pageCap, Math.max(0, pages ?? 0));
   const percentage = knownTotal
     ? Math.min(100, Math.round((safeCurrent / knownTotal) * 100))
     : 0;
 
-  // Pages left in the book; the quick "+10" button never goes past this
   const pagesLeft = Math.max(0, pageCap - safeCurrent);
   const quickStep = Math.min(10, pagesLeft);
 
-  // Manual page entry: reject anything outside 0..total instead of silently
-  // changing what the user typed.
   const handleSavePage = () => {
     const raw = inputVal.trim();
     const value = Number(raw);
@@ -171,7 +157,6 @@ export default function ContinueReadingCard({
                   alt={title}
                   fill
                   unoptimized
-                  // The hero cover is the page's largest element: fetch it first
                   priority
                   fetchPriority="high"
                   className="object-cover"
@@ -291,7 +276,6 @@ export default function ContinueReadingCard({
                 )}
               </div>
 
-              {/* Equal-height pills on phones; text never wraps inside a pill */}
               <div className="flex flex-wrap items-center gap-2.5 pt-2">
                 {bookId && !showInput && quickStep > 0 && (
                   <button

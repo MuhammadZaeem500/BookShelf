@@ -1,7 +1,3 @@
-/**
- * Friends & Social Types
- */
-
 import { UserProfile } from "./users";
 
 export interface Friend {

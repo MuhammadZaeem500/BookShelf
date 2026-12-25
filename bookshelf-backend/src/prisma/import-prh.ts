@@ -1,21 +1,3 @@
-/**
- * Imports books from the Penguin Random House API into the Book table.
- * Dry run by default: nothing is written unless --commit is passed.
- *
- *   npm run import:prh -- --cat=/fantasy --limit=100
- *   npm run import:prh -- --cat=/fantasy --limit=100 --commit
- *
- * Options
- *   --limit=N     distinct books to look at (default 100, max 2000)
- *   --cat=/uri    PRH category URI, e.g. /fantasy
- *   --format=A,B  format families (default Paperback,Hardcover)
- *   --param=k=v   extra PRH filter, repeatable (e.g. --param=minPrintScore=100000)
- *   --commit      write to the database
- *
- * New books are inserted. Books already in the database (same ISBN, or same
- * title + author) are never overwritten, but their empty cover / page count /
- * genre / release date / language fields are filled in.
- */
 import { config } from 'dotenv';
 import { Prisma, PrismaClient } from '@prisma/client';
 import { bookKey, MappedPrhBook, mapPrhTitle } from '../books/prh.mapper';
@@ -27,10 +9,9 @@ const prisma = new PrismaClient();
 const BASE_URL =
   'https://api.penguinrandomhouse.com/resources/v2/title/domains/PRH.US/titles';
 const PAGE_SIZE = 50;
-const PAUSE_MS = 400; // be gentle with the API
+const PAUSE_MS = 400;
 const MAX_LIMIT = 2000;
 const MAX_REQUESTS = 100;
-// Managed by the script. (PRH treats rows=0 as "return everything".)
 const RESERVED_PARAMS = new Set(['api_key', 'start', 'rows']);
 
 interface Options {
@@ -108,10 +89,7 @@ async function fetchPage(apiKey: string, opts: Options, start: number) {
     signal: AbortSignal.timeout(15000),
   });
 
-  // Errors never include the URL, which contains the API key.
   if (res.status === 401 || res.status === 403) {
-    // PRH explains the rejection in the body (e.g. an inactive key), so show a
-    // short, key-redacted excerpt of it.
     const body = (await res.text().catch(() => ''))
       .split(apiKey)
       .join('[key]')
@@ -140,7 +118,7 @@ async function fetchPage(apiKey: string, opts: Options, start: number) {
 }
 
 async function collectBooks(apiKey: string, opts: Options) {
-  const books = new Map<string, MappedPrhBook>(); // keyed by title + author
+  const books = new Map<string, MappedPrhBook>();
   const isbns = new Set<string>();
   let scanned = 0;
   let duplicates = 0;
@@ -166,7 +144,7 @@ async function collectBooks(apiKey: string, opts: Options) {
       }
       const key = bookKey(book.title, book.author);
       if (books.has(key) || isbns.has(book.isbn)) {
-        duplicates++; // another edition of a book we already have
+        duplicates++;
         continue;
       }
       books.set(key, book);
@@ -175,8 +153,6 @@ async function collectBooks(apiKey: string, opts: Options) {
     }
 
     console.log(`  scanned ${scanned} titles, ${books.size} distinct books`);
-    // Advance by what PRH actually returned: its maximum page size isn't
-    // documented, so a short page does not mean we reached the end.
     start += page.titles.length;
     if (total && start >= total) break;
     await new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
@@ -198,7 +174,6 @@ const EXISTING_SELECT = {
 } satisfies Prisma.BookSelect;
 type ExistingBook = Prisma.BookGetPayload<{ select: typeof EXISTING_SELECT }>;
 
-// Decide, without touching the database, what would be inserted or filled in.
 function planChanges(books: MappedPrhBook[], existing: ExistingBook[]) {
   const byIsbn = new Map<string, ExistingBook>();
   const byKey = new Map<string, ExistingBook>();
@@ -234,7 +209,6 @@ function planChanges(books: MappedPrhBook[], existing: ExistingBook[]) {
       continue;
     }
 
-    // Existing data always wins; only empty fields are filled in.
     const data: Prisma.BookUpdateInput = {};
     if (!match.isbn) data.isbn = book.isbn;
     if (!match.coverImage) data.coverImage = book.coverImage;
@@ -301,7 +275,6 @@ async function main() {
     return;
   }
 
-  // skipDuplicates guards the unique ISBN column against a concurrent insert
   const created = creates.length
     ? await prisma.book.createMany({ data: creates, skipDuplicates: true })
     : { count: 0 };
@@ -316,7 +289,6 @@ async function main() {
 
 main()
   .catch((error) => {
-    // Print only the message: stack traces and URLs could expose the API key.
     console.error(error instanceof Error ? error.message : error);
     process.exitCode = 1;
   })

@@ -19,7 +19,7 @@ const jwtSecret =
   imports: [
     MailModule,
     UsersModule,
-    PassportModule.register({ defaultStrategy: 'jwt' }), // Add PassportModule
+    PassportModule.register({ defaultStrategy: 'jwt' }),
     JwtModule.register({
       global: true,
       secret: jwtSecret,

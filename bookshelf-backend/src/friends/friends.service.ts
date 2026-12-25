@@ -30,7 +30,6 @@ export class FriendsService {
   async searchUsers(currentUserId: string, query: string) {
     if (!query || query.trim().length === 0) return [];
 
-    // Emails are never returned, to anyone
     return this.prisma.user.findMany({
       where: {
         id: { not: currentUserId },
@@ -92,12 +91,10 @@ export class FriendsService {
       where: { id: requestId },
     });
 
-    // Follow requests are accepted or declined only via /users/me/follow-requests
     if (!request || request.receiverId !== userId || request.kind !== 'FRIEND') {
       throw new NotFoundException('Friend request not found');
     }
 
-    // Use Prisma enum values instead of raw strings
     const updatedStatus = accept
       ? FriendshipStatus.ACCEPTED
       : FriendshipStatus.REJECTED;
@@ -156,8 +153,6 @@ export class FriendsService {
     });
   }
 
-  // A private account shows only its name and join date to viewers who are
-  // not approved followers. Emails are never returned.
   async getUserProfile(viewerId: string, targetUserId: string) {
     const user = await this.prisma.user.findUnique({
       where: { id: targetUserId },

@@ -3,8 +3,6 @@
 import { useState } from "react";
 import { coverSrc } from "@/lib/covers";
 
-// Warm hardcover palettes: [background, text]. The title picks one, so the same
-// book always gets the same cover.
 const PALETTES: [string, string][] = [
   ["var(--accent-primary)", "var(--accent-contrast)"],
   ["var(--accent-primary-hover)", "var(--accent-contrast)"],
@@ -16,7 +14,6 @@ const PALETTES: [string, string][] = [
   ["var(--accent-primary)", "var(--accent-contrast)"],
 ];
 
-// ?default=false makes Open Library answer 404 (not a blank image) when it has no cover
 function isbnCoverUrl(isbn?: string | null): string | null {
   const digits = (isbn ?? "").replace(/[^0-9Xx]/g, "");
   return digits
@@ -35,21 +32,14 @@ function paletteFor(title: string): [string, string] {
 interface BookCoverProps {
   title: string;
   author?: string | null;
-  // Tried in order; a missing, empty or broken one falls through to the next
   src?: string | null;
   fallbackSrcs?: (string | null | undefined)[];
-  // When there is no usable image, Open Library's cover for this ISBN is tried
   isbn?: string | null;
-  // Width comes from here (for example "w-20"); height follows the 2:3 ratio
   className?: string;
-  // Small thumbnails: drop the author line and the brand mark
   compact?: boolean;
   priority?: boolean;
 }
 
-// A 2:3 book cover with a lit spine edge and a hover lift. If no image is
-// available (or it fails to load) it draws a typographic hardcover instead,
-// never a broken image icon.
 export default function BookCover({
   title,
   author,

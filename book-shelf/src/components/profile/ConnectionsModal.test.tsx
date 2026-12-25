@@ -26,7 +26,6 @@ const people = [
   },
 ];
 
-// Returns a list per tab; the request URL carries ?type=<tab>
 const connectionsFetch = (byType: Record<string, unknown[]>) =>
   stubFetch((request) => {
     const type = new URL(request.url).searchParams.get("type") ?? "";
@@ -70,7 +69,6 @@ describe("ConnectionsModal", () => {
     renderWithStore(<ConnectionsModal initialType="following" onClose={() => {}} />);
     await screen.findByText("Ada Lovelace");
 
-    // Tab order is Friends, Followers, Following: ArrowLeft steps back one
     fireEvent.keyDown(screen.getByRole("tab", { name: "Following" }), {
       key: "ArrowLeft",
     });
@@ -81,7 +79,6 @@ describe("ConnectionsModal", () => {
       ),
     );
 
-    // Home jumps to the first tab
     fireEvent.keyDown(screen.getByRole("tab", { name: "Followers" }), {
       key: "Home",
     });

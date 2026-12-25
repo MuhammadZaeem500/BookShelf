@@ -64,7 +64,6 @@ export default function ProfileAvatarModal({
           </div>
         </div>
 
-        {/* Modal Actions */}
         <div className="space-y-2 pt-4">
           <button
             type="button"

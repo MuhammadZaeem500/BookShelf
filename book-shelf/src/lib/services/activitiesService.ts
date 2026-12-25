@@ -1,15 +1,7 @@
-/**
- * Activities Service
- * Handles all activity feed API calls
- */
-
 import { apiClient } from "./apiClient";
 import { type Activity, type TimelineResponse } from "@/types/activities";
 
 class ActivitiesService {
-  /**
-   * Get user's activity timeline
-   */
   async getTimeline(
     limit?: number,
     page?: number
@@ -25,5 +17,4 @@ class ActivitiesService {
 
 export const activitiesService = new ActivitiesService();
 
-// Re-export types
 export type { Activity, TimelineResponse } from "@/types/activities";

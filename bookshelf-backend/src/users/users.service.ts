@@ -63,7 +63,6 @@ export class UsersService {
     return user;
   }
 
-  // Counts change on follow, shelf and review changes, all of which invalidate
   async getUserStats(userId: string) {
     return this.cache.getOrSet('stats', 120, () => this.buildUserStats(userId), userId);
   }
@@ -87,12 +86,10 @@ export class UsersService {
       reviews,
       followers: connections.followers.size,
       following: connections.following.size,
-      // Friends are mutual follows, so the count matches the Friends list
       friends: mutualIds(connections).length,
     };
   }
 
-  /** Accepted follow edges in both directions, as sets of user ids. */
   private async connectionSets(userId: string): Promise<ConnectionSets> {
     const links = await this.prisma.friendship.findMany({
       where: {
@@ -110,11 +107,6 @@ export class UsersService {
     return { followers, following };
   }
 
-  /**
-   * The people in one relationship group of the current user, with the
-   * fields needed for a row: name, handle, avatar, bio, private flag and the
-   * current follow state. Emails are never returned.
-   */
   async getConnections(userId: string, type: ConnectionType) {
     const sets = await this.connectionSets(userId);
     const ids = connectionIds(sets, type);
@@ -142,7 +134,6 @@ export class UsersService {
         name: u.name || u.username || 'Reader',
         username: u.username,
         avatarUrl: u.avatarUrl,
-        // A private account's bio is shown only to its approved followers
         bio: visible.has(u.id) ? u.bio : null,
         isPrivate: u.settings?.publicProfile === false,
         isFollowing: sets.following.has(u.id),
@@ -204,7 +195,6 @@ export class UsersService {
       },
     });
     if (!card || !card.isPublic) throw new NotFoundException('Share card not found.');
-    // A public link has no viewer, so a private account's cards stay hidden
     if (card.user.settings?.publicProfile === false) {
       throw new NotFoundException('Share card not found.');
     }
@@ -484,8 +474,6 @@ export class UsersService {
         where: {
           userId,
           updatedAt: { gte: sevenDaysAgo },
-          // Books logged as read long ago (added today) don't count as
-          // pages read this week.
           NOT: { status: 'READ', finishedAt: { lt: sevenDaysAgo } },
         },
         select: { pagesRead: true },
@@ -517,8 +505,6 @@ export class UsersService {
       },
     });
 
-    // The current user's own outgoing follows and requests, so the button
-    // state survives a reload
     const ids = users.map((u) => u.id);
     const [outgoing, visible] = await Promise.all([
       this.prisma.friendship.findMany({
@@ -536,7 +522,6 @@ export class UsersService {
         name: u.name || u.username || 'Anonymous Reader',
         username: u.username,
         mutualCount: 0,
-        // Hidden for private accounts the viewer is not approved to see
         booksCount: visible.has(u.id) ? u._count.userBooks : null,
         isPrivate: u.settings?.publicProfile === false,
         isFollowing: link?.status === 'ACCEPTED',
@@ -545,9 +530,6 @@ export class UsersService {
     });
   }
 
-  // People search for the navbar. Only name and username are searched and no
-  // email is ever returned; only verified accounts (the ones that can sign in)
-  // are listed.
   async searchUsers(userId: string, query: string, limit = 6) {
     const q = query?.trim();
     if (!q || q.length < 2) return [];
@@ -575,8 +557,6 @@ export class UsersService {
     });
     if (users.length === 0) return [];
 
-    // Follows run from sender (the follower) to receiver (the followed).
-    // PENDING rows are follow requests to private profiles.
     const ids = users.map((u) => u.id);
     const links = await this.prisma.friendship.findMany({
       where: {
@@ -611,7 +591,6 @@ export class UsersService {
       id: u.id,
       name: u.name || u.username || 'Reader',
       username: u.username,
-      // Hidden for private accounts the viewer is not approved to see
       booksRead: visible.has(u.id) ? u._count.userBooks : null,
       isPrivate: u.settings?.publicProfile === false,
       isFollowing: following.has(u.id),
@@ -661,7 +640,6 @@ export class UsersService {
     if (existing?.status === 'PENDING' && existing.kind === 'FRIEND') {
       throw new ConflictException('A friend request is already pending with this user');
     }
-    // Already following, or a follow request is already waiting: nothing to write
     if (existing?.status === 'ACCEPTED' || existing?.status === 'PENDING') {
       return {
         success: true,
@@ -670,7 +648,6 @@ export class UsersService {
       };
     }
 
-    // A private profile receives a follow request that it must accept first
     const isPrivate = !targetSettings.publicProfile;
     const status = isPrivate ? 'PENDING' : 'ACCEPTED';
 
@@ -694,7 +671,6 @@ export class UsersService {
       type: 'follow',
       actorName: await this.displayName(followerId),
       action: isPrivate ? 'requested to follow you' : 'started following you',
-      // Follow / unfollow / follow again shouldn't spam the other person
       dedupeMinutes: 60,
     });
 
@@ -705,7 +681,6 @@ export class UsersService {
     };
   }
 
-  /** Incoming follow requests waiting on the current (private) user. */
   async getFollowRequests(userId: string) {
     const requests = await this.prisma.friendship.findMany({
       where: { receiverId: userId, status: 'PENDING', kind: 'FOLLOW' },
@@ -755,7 +730,6 @@ export class UsersService {
     return { success: true, status: 'ACCEPTED' };
   }
 
-  /** Declining removes the request, so the requester may ask again later. */
   @InvalidatesUsers((userId: string) => [userId])
   async declineFollowRequest(userId: string, requestId: string) {
     const result = await this.prisma.friendship.deleteMany({
@@ -809,8 +783,6 @@ export class UsersService {
     };
   }
 
-  // The reader's pinned favorites, newest first. They are chosen explicitly
-  // (see addFavoriteBook), not guessed from what was read.
   async getFavoriteBooks(userId: string) {
     const favorites = await this.prisma.userBook.findMany({ where: { userId, isFavorite: true }, include: { book: true }, orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }] });
     return favorites.map((item) => ({ id: item.book.id, title: item.book.title, author: item.book.author, coverUrl: item.book.coverImage, genre: item.book.genre, status: item.status, isFavorite: item.isFavorite, coverGradient: 'from-[#8B4513] to-[#5C2E0B]' }));
@@ -833,13 +805,11 @@ export class UsersService {
     const userBooks = await this.prisma.userBook.findMany({
       where: {
         userId,
-        status: ReadingStatus.READ, // 👈 Ensures WANT_TO_READ items don't contaminate the diary
+        status: ReadingStatus.READ,
       },
       include: { book: true },
     });
 
-    // Group by the date the book was actually read (users can backdate books
-    // they read before joining); fall back to the last update for old rows.
     const readDate = (ub: (typeof userBooks)[number]) =>
       ub.finishedAt ?? ub.updatedAt;
     userBooks.sort((a, b) => readDate(b).getTime() - readDate(a).getTime());
@@ -937,7 +907,6 @@ export class UsersService {
       include: { book: true },
     });
 
-    // Log activity when the status actually changes to READING / READ
     if (
       existing?.status !== status &&
       (status === ReadingStatus.READ || status === ReadingStatus.READING)
@@ -1008,11 +977,7 @@ export class UsersService {
     return this.notifications.deleteForUser(userId, notificationId);
   }
 
-  // No book is this long. Anything above it is a typo, and would swamp the
-  // weekly pages stat.
   static readonly MAX_PAGE_NUMBER = 20000;
-  // A single save may move a book forward this far without an explicit
-  // confirmation from the reader (the app asks first above 500)
   static readonly LARGE_JUMP_PAGES = 1000;
 
   @InvalidatesUsers((userId: string) => [userId])
@@ -1034,7 +999,6 @@ export class UsersService {
       );
     }
 
-    // A reader can never have read more pages than the book actually has
     const bookInfo = await this.prisma.book.findUnique({
       where: { id: bookId },
       select: { pageCount: true },
@@ -1043,7 +1007,6 @@ export class UsersService {
       throw new NotFoundException('Book not found');
     }
     const totalPages = bookInfo.pageCount;
-    // Unknown page count: nothing to check the entry against
     if (totalPages && pagesRead > totalPages) {
       throw new BadRequestException(
         `This book has only ${totalPages} pages, so you can't log page ${pagesRead}.`,
@@ -1083,7 +1046,6 @@ export class UsersService {
       include: { book: true },
     });
 
-    // Log one "finished" activity when a book transitions to READ
     if (isFinished && existing?.status !== ReadingStatus.READ) {
       await this.prisma.activity.create({
         data: {
@@ -1098,7 +1060,6 @@ export class UsersService {
       });
     }
 
-    // Notify when a book is newly started or finished (not on every page save)
     if (!existing || existing.status !== finalStatus) {
       await this.notifications.bookStatus(
         userId,

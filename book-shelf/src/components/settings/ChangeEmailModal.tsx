@@ -27,7 +27,6 @@ export default function ChangeEmailModal({
   return (
     <div className="fixed inset-0 z-50 bg-scrim/40 backdrop-blur-xs flex items-center justify-center p-4">
       <div className="liquid-glass w-full max-w-[calc(100vw-2rem)] sm:max-w-md max-h-[85dvh] overflow-y-auto bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-4 shadow-xl">
-        {/* Header */}
         <div className="flex items-center justify-between">
           <h3 className="font-serif text-xl   text-ink">
             Change Email Address
@@ -45,7 +44,6 @@ export default function ChangeEmailModal({
           Current email: <span className="font-semibold text-ink">{currentEmail}</span>
         </p>
 
-        {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
             <label htmlFor="change-email-new" className="block text-xs   text-ink">
@@ -75,7 +73,6 @@ export default function ChangeEmailModal({
             />
           </div>
 
-          {/* Actions */}
           <div className="flex items-center justify-end gap-3 pt-2 border-t border-line">
             <button
               type="button"

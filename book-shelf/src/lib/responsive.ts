@@ -1,9 +1,3 @@
-/**
- * Responsive Design Utilities
- * Provides breakpoints and responsive utilities
- */
-
-// Tailwind breakpoints
 export const BREAKPOINTS = {
   xs: 0,
   sm: 640,
@@ -15,9 +9,6 @@ export const BREAKPOINTS = {
 
 export type Breakpoint = keyof typeof BREAKPOINTS;
 
-/**
- * Device-specific utilities
- */
 export const DEVICES = {
   mobile: { label: 'Mobile', maxWidth: 639, classes: 'sm:hidden' },
   tablet: { label: 'Tablet', minWidth: 640, maxWidth: 1023, classes: 'hidden sm:block lg:hidden' },
@@ -25,9 +16,6 @@ export const DEVICES = {
   largeDesktop: { label: 'Large Desktop', minWidth: 1280, classes: 'hidden xl:block' },
 } as const;
 
-/**
- * Grid layouts for different screen sizes
- */
 export const GRID_COLS = {
   mobile: 'grid-cols-1',
   tablet: 'md:grid-cols-2',
@@ -35,9 +23,6 @@ export const GRID_COLS = {
   largeDesktop: 'xl:grid-cols-4',
 } as const;
 
-/**
- * Common responsive classes combinations
- */
 export const RESPONSIVE_PATTERNS = {
   container: 'w-full px-4 sm:px-6 lg:px-8 mx-auto max-w-7xl',
   card: 'rounded-lg sm:rounded-xl p-4 sm:p-6 hover:shadow-lg transition-shadow',
@@ -47,9 +32,6 @@ export const RESPONSIVE_PATTERNS = {
   contentLayout: 'grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8',
 } as const;
 
-/**
- * Sidebar responsive classes
- */
 export const SIDEBAR = {
   container: 'fixed inset-0 z-50 overflow-hidden lg:static lg:z-auto',
   backdrop: 'hidden fixed inset-0 bg-scrim/40 lg:hidden',
@@ -57,9 +39,6 @@ export const SIDEBAR = {
   toggle: 'inline-flex lg:hidden',
 } as const;
 
-/**
- * Modal responsive classes
- */
 export const MODAL = {
   container: 'fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 sm:p-0',
   backdrop: 'fixed inset-0 bg-scrim/40 backdrop-blur-xs',
@@ -68,9 +47,6 @@ export const MODAL = {
   body: 'max-h-[70vh] sm:max-h-96 overflow-y-auto',
 } as const;
 
-/**
- * Header/Navigation responsive classes
- */
 export const HEADER = {
   container: 'w-full px-4 sm:px-6 lg:px-8 py-3 sm:py-4 border-b border-line',
   flexLayout: 'flex items-center justify-between gap-2 sm:gap-4',
@@ -79,9 +55,6 @@ export const HEADER = {
   actions: 'flex items-center gap-2 sm:gap-3',
 } as const;
 
-/**
- * Card grid layouts
- */
 export const CARD_GRID = {
   booksSmall: 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4 lg:gap-6',
   booksMedium: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8',
@@ -89,9 +62,6 @@ export const CARD_GRID = {
   items: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6',
 } as const;
 
-/**
- * Form responsive classes
- */
 export const FORM = {
   group: 'mb-4 sm:mb-6',
   label: 'block text-sm sm:text-base font-medium mb-1 sm:mb-2',
@@ -99,9 +69,6 @@ export const FORM = {
   error: 'mt-1 text-xs sm:text-sm text-red-600',
 } as const;
 
-/**
- * Alert/Toast responsive classes
- */
 export const ALERT = {
   container: 'fixed bottom-4 sm:bottom-6 right-4 sm:right-6 max-w-xs sm:max-w-sm',
   content: 'w-full px-4 py-3 sm:px-6 sm:py-4 rounded-lg shadow-lg',

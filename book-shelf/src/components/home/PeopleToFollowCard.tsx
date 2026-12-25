@@ -11,7 +11,6 @@ type FollowUser = {
   name: string;
   username?: string;
   mutualCount?: number;
-  // Null when a private account's reading is hidden from this viewer
   booksCount?: number | null;
   isFollowing?: boolean;
   isRequested?: boolean;

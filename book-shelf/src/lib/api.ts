@@ -13,7 +13,6 @@ export async function fetchApi<T>(
   options?: RequestInit & {
     skipAuth?: boolean;
     suppressError?: boolean;
-    /** Abort and fail with a readable error if no response arrives in time. */
     timeoutMs?: number;
   },
 ): Promise<T | null> {
@@ -50,7 +49,6 @@ export async function fetchApi<T>(
         ? errorData.message[0]
         : errorData.message || "Something went wrong";
 
-      // Handle auth errors - clear token if 401 or 403
       if ((response.status === 401 || response.status === 403) && typeof window !== "undefined") {
         localStorage.removeItem("access_token");
         localStorage.removeItem("token");

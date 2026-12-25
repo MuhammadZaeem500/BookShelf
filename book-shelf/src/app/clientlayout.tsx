@@ -45,8 +45,6 @@ function ClientLayoutShell({ children }: { children: React.ReactNode }) {
     "/notifications",
     "/auth/",
   ];
-  // Match route segments, not arbitrary prefixes: /searches is a 404,
-  // while /search/results remains part of the search route.
   const isKnownRoute = knownRoutes.some(
     (route) => pathname === route || pathname?.startsWith(`${route}/`),
   );

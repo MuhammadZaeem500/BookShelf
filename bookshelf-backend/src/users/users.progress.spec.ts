@@ -1,7 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 import { UsersService } from './users.service';
 
-// Progress saves: sanity limits that stop a typo from swamping the weekly stats.
 describe('UsersService.updateReadingProgress guardrails', () => {
   const prisma = {
     book: { findUnique: jest.fn() },

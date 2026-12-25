@@ -9,7 +9,6 @@ import { useToast } from "@/components/ui/Toast";
 
 type Result = { items: NotificationItem[]; unreadCount: number; nextOffset: number | null };
 
-// A reader waiting to follow this (private) account
 type FollowRequest = {
   id: string;
   createdAt: string;

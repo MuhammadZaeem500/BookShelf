@@ -5,8 +5,6 @@ import {
 import { BooksService } from './books.service';
 import { RATING_ERROR } from '../reviews/rating';
 
-// Library and shelf mutations: adding books to a shelf, progress, favorites
-// and removal. Runs against mocks, with no database, Redis or notifications.
 
 const ReadingStatus = {
   WANT_TO_READ: 'WANT_TO_READ',
@@ -68,7 +66,6 @@ describe('BooksService library mutations', () => {
 
   beforeEach(() => {
     ctx = buildService();
-    // Defaults: the book exists and the reader has no entry for it yet
     ctx.prisma.book.findUnique.mockResolvedValue(book());
     ctx.prisma.userBook.findUnique.mockResolvedValue(null);
     ctx.prisma.userBook.upsert.mockImplementation(async ({ create, update }) => ({

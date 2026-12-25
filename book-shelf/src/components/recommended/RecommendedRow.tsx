@@ -11,8 +11,6 @@ import { notifyLibraryUpdated } from "@/lib/events";
 
 type SaveState = "idle" | "saving" | "saved";
 
-// One suggestion on the Recommended page: cover, details, and a button that
-// saves the book to the reader's Want to Read list.
 export default function RecommendedRow({ book }: { book: RecommendedBook }) {
   const [state, setState] = useState<SaveState>("idle");
   const [error, setError] = useState<string | null>(null);

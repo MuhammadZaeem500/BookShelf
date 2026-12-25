@@ -9,8 +9,6 @@ interface WantToReadRemoveProps {
   onConfirm: () => void;
 }
 
-// A labelled "Remove" button that asks "Remove?" before taking a book off the
-// list, so a stray click can't delete it.
 export default function WantToReadRemove({
   title,
   busy,

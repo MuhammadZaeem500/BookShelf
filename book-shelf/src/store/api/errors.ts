@@ -1,5 +1,3 @@
-// Turns RTK Query errors into the messages the pages show. A rejected request
-// is { status, data } (or a serialized error when the request never ran).
 export function apiErrorMessage(error: unknown): string | null {
   if (!error || typeof error !== "object") return null;
   const data = (error as { data?: unknown }).data;
@@ -12,7 +10,6 @@ export function apiErrorMessage(error: unknown): string | null {
   return typeof plain === "string" && plain ? plain : null;
 }
 
-// Load failure for a page, worded the way the favorites page always has
 export function describeLoadError(error: unknown): string {
   const status = (error as { status?: unknown } | null)?.status;
   if (status === "FETCH_ERROR" || status === "TIMEOUT_ERROR") {

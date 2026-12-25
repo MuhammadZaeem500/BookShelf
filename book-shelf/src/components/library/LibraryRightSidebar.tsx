@@ -25,7 +25,6 @@ export default function LibraryRightSidebar() {
   const [loadingWantToRead, setLoadingWantToRead] = useState(true);
   const [loadingGoal, setLoadingGoal] = useState(true);
 
-  // 1. Fetch Currently Reading Book
   useEffect(() => {
     const fetchCurrentlyReading = async () => {
       try {
@@ -43,7 +42,6 @@ export default function LibraryRightSidebar() {
     void fetchCurrentlyReading();
   }, []);
 
-  // 2. Fetch Want to Read Books
   const fetchWantToRead = useCallback(async () => {
     try {
       setLoadingWantToRead(true);
@@ -62,7 +60,6 @@ export default function LibraryRightSidebar() {
     fetchWantToRead();
   }, [fetchWantToRead]);
 
-  // 3. Fetch Dynamic Reading Goal Stats (Updated path to /users/me/reading-goal)
   useEffect(() => {
     const fetchReadingGoal = async () => {
       try {
@@ -94,12 +91,11 @@ export default function LibraryRightSidebar() {
 
   return (
     <aside className="min-h-full w-full min-w-0 shrink-0 p-4 space-y-5 hidden self-stretch md:block bg-transparent">
-      {/* 1. Currently Reading Section */}
       {loadingCurrent ? (
         <div className="bg-surface border border-line rounded-3xl p-5 h-36 animate-pulse" />
       ) : currentlyReading ? (
         <CurrentlyReadingCard
-          bookId={currentlyReading.book?.id || ""} // 👈 Safely fallback to empty string if undefined
+          bookId={currentlyReading.book?.id || ""}
           title={currentlyReading.book?.title || "Untitled"}
           author={currentlyReading.book?.author || "Unknown Author"}
           currentPage={currentlyReading.currentPage ?? 0}
@@ -117,7 +113,6 @@ export default function LibraryRightSidebar() {
         </div>
       )}
 
-      {/* 2. Want to Read Card */}
       <WantToReadCard
         totalCount={wantToReadData.totalCount}
         books={wantToReadData.books}
@@ -127,7 +122,6 @@ export default function LibraryRightSidebar() {
         onRemoveBook={handleRemoveBook}
       />
 
-      {/* 3. Reading Goal Progress (Dynamic) */}
       {loadingGoal ? (
         <div className="bg-surface border border-line rounded-3xl p-5 h-36 animate-pulse" />
       ) : (

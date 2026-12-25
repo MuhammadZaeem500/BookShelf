@@ -13,9 +13,6 @@ interface BookSearchBoxProps {
   variant?: "navbar" | "page";
 }
 
-// Search input with an Instagram-style dropdown: matches appear right under
-// the box (not at the bottom of the page), and each match can be started or
-// logged as read straight from the list.
 export default function BookSearchBox({
   variant = "navbar",
 }: BookSearchBoxProps) {
@@ -29,8 +26,6 @@ export default function BookSearchBox({
   const trimmed = query.trim();
   const canSearch = trimmed.length >= MIN_QUERY_LENGTH;
 
-  // Books and people are searched separately, so a slow external book lookup
-  // never holds up the people results.
   const books = useTypeAhead<BookSuggestion>(
     "/books/suggest",
     trimmed,
@@ -45,8 +40,6 @@ export default function BookSearchBox({
   );
   const loading = books.loading || people.loading;
 
-  // Close on outside click / Escape. Clicks inside a modal (rendered in a
-  // portal) don't count, so the add-to-library modal doesn't close the list.
   useEffect(() => {
     const onMouseDown = (e: MouseEvent) => {
       const target = e.target as Element;
@@ -64,8 +57,6 @@ export default function BookSearchBox({
     };
   }, []);
 
-  // Cmd/Ctrl+K, or "/" outside a text field, focuses the big search box on the
-  // Search page
   useEffect(() => {
     if (!isPage) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -141,8 +132,6 @@ export default function BookSearchBox({
         </div>
       </div>
 
-      {/* Only hidden (not unmounted) when closed, so a row's add-to-library
-          modal isn't destroyed if the list closes while it's open. */}
       <div
         className={`liquid-glass absolute left-0 right-0 top-full z-50 mt-2 max-h-[70dvh] overflow-y-auto rounded-2xl border border-line bg-surface shadow-xl ${
           showDropdown ? "" : "hidden"

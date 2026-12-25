@@ -1,8 +1,3 @@
-/**
- * Base API Client for BookShelf Frontend
- * Handles all HTTP requests with authentication, error handling, and type safety
- */
-
 import { ApiError, ApiResponse } from "@/types/api";
 
 class ApiClient {
@@ -19,9 +14,6 @@ class ApiClient {
         : "http://localhost:3000");
   }
 
-  /**
-   * Get authorization token from localStorage
-   */
   private getToken(): string | null {
     if (typeof window === "undefined") return null;
 
@@ -37,9 +29,6 @@ class ApiClient {
     return Boolean(this.getToken());
   }
 
-  /**
-   * Build request headers with authentication
-   */
   private getHeaders(customHeaders?: HeadersInit): HeadersInit {
     const token = this.getToken();
     return {
@@ -49,9 +38,6 @@ class ApiClient {
     };
   }
 
-  /**
-   * Parse error response
-   */
   private async parseErrorResponse(response: Response): Promise<string> {
     try {
       const errorData = await response.json();
@@ -64,16 +50,10 @@ class ApiClient {
     }
   }
 
-  /**
-   * Make a GET request
-   */
   async get<T>(endpoint: string, options?: RequestInit): Promise<T> {
     return this.request<T>(endpoint, { ...options, method: "GET" });
   }
 
-  /**
-   * Make a POST request
-   */
   async post<T>(
     endpoint: string,
     body?: unknown,
@@ -86,9 +66,6 @@ class ApiClient {
     });
   }
 
-  /**
-   * Make a PATCH request
-   */
   async patch<T>(
     endpoint: string,
     body?: unknown,
@@ -101,9 +78,6 @@ class ApiClient {
     });
   }
 
-  /**
-   * Make a DELETE request
-   */
   async delete<T>(
     endpoint: string,
     body?: unknown,
@@ -116,9 +90,6 @@ class ApiClient {
     });
   }
 
-  /**
-   * Core request method
-   */
   private async request<T>(
     endpoint: string,
     options: RequestInit = {}
@@ -131,14 +102,12 @@ class ApiClient {
         headers: this.getHeaders(options.headers),
       });
 
-      // Handle successful responses
       if (response.ok) {
         const text = await response.text();
         if (!text) return {} as T;
         return JSON.parse(text) as T;
       }
 
-      // Handle error responses
       const errorMessage = await this.parseErrorResponse(response);
       throw new ApiError(response.status, errorMessage);
     } catch (error) {
@@ -154,16 +123,10 @@ class ApiClient {
     }
   }
 
-  /**
-   * Set base URL (useful for testing or dynamic configuration)
-   */
   setBaseUrl(url: string): void {
     this.baseUrl = url;
   }
 
-  /**
-   * Get current base URL
-   */
   getBaseUrl(): string {
     return this.baseUrl;
   }

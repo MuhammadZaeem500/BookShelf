@@ -15,13 +15,9 @@ import type { ReadingPriority } from "@/components/library/ReadingPriorityModal"
 
 interface WantToReadRowProps {
   book: WantToReadBook;
-  // Called once the book is no longer on the Want to Read list
   onMoved: (bookId: string) => void;
 }
 
-// One book on the Want to Read page, with its two next steps:
-// "Add to Continue Reading" or "Add to Library" (the date / rating / review
-// form for books the reader has already finished).
 export default function WantToReadRow({ book, onMoved, coverPriority = false }: WantToReadRowProps & { coverPriority?: boolean }) {
   const toast = useToast();
   const { user } = useAuth();

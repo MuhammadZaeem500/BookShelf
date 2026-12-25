@@ -36,8 +36,6 @@ export default function Sidebar() {
 
   return (
     <>
-      {/* Bottom navigation for phones and tablets: every page. Under 540px
-          only the current tab shows its name, so eight tabs still fit. */}
       <nav
         aria-label="Primary"
         className="fixed inset-x-0 bottom-0 z-40 flex items-stretch justify-around border-t border-line bg-surface px-2 py-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-1px_0_0_var(--border-subtle)] sm:px-3 lg:hidden"
@@ -65,9 +63,7 @@ export default function Sidebar() {
         })}
       </nav>
 
-      {/* Desktop Left Sidebar */}
       <aside className={`sticky top-16.25 left-0 bottom-0 z-30 hidden h-[calc(100dvh-65px)] shrink-0 flex-col justify-between border-r border-shell-border bg-transparent transition-[width] duration-200 lg:flex ${collapsed ? "w-20 lg:w-32" : "w-52 lg:w-64"}`}>
-        {/* Scrolls on short windows so the account card below always stays in view */}
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
           <button type="button" onClick={() => setCollapsed((value) => !value)} aria-expanded={!collapsed} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} title={collapsed ? "Expand sidebar" : "Collapse sidebar"} className="btn btn-ghost flex min-h-9 w-full min-w-0 max-w-full items-center justify-center gap-2 overflow-hidden rounded-full !bg-transparent px-2 py-2 text-xs font-semibold hover:!bg-black/[0.04] dark:hover:!bg-white/[0.06] lg:flex"><span className="shrink-0">{collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}</span><span className="min-w-0 max-w-full truncate whitespace-nowrap">{collapsed ? "Expand" : "Collapse sidebar"}</span></button>
           <nav className="flex flex-col gap-1.5 pt-2">
@@ -120,7 +116,6 @@ export default function Sidebar() {
           </nav>
         </div>
 
-        {/* User Card */}
         <div className="shrink-0 space-y-3 border-t border-line p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <button type="button" onClick={() => setIsAvatarModalOpen(true)} aria-label="Open account menu" title="Open account menu" className={`flex w-full min-w-0 items-center gap-3 rounded-xl px-2 pt-2 text-left hover:bg-current/5 ${collapsed ? "justify-center" : ""}`}>
             <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent text-sm font-semibold text-on-accent shadow-sm">

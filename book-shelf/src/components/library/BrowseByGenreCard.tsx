@@ -12,7 +12,6 @@ export default function BrowseByGenreCard({
   const [genres, setGenres] = useState<string[]>(initialGenres || []);
   const [loading, setLoading] = useState(!initialGenres);
 
-  // Modal & Action State
   const [selectedGenre, setSelectedGenre] = useState<string | null>(null);
   const [books, setBooks] = useState<Book[]>([]);
   const [isModalLoading, setIsModalLoading] = useState(false);
@@ -49,7 +48,6 @@ export default function BrowseByGenreCard({
       const response = await fetchApi<any>(
         `/books/search?genre=${encodeURIComponent(genre)}`
       );
-      // Handles both paginated { data: [...] } objects and direct array responses safely
       const bookList = Array.isArray(response) ? response : response?.data || [];
       setBooks(bookList);
     } catch (err) {
@@ -121,11 +119,9 @@ export default function BrowseByGenreCard({
         )}
       </div>
 
-      {/* Genre Books Modal */}
       {selectedGenre && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/40 backdrop-blur-xs p-4">
           <div className="liquid-glass bg-surface border border-line rounded-3xl w-full max-w-[calc(100vw-2rem)] sm:max-w-lg max-h-[85dvh] flex flex-col shadow-xl overflow-hidden">
-            {/* Modal Header */}
             <div className="flex items-center justify-between p-5 border-b border-line">
               <div>
                 <h2 className="font-serif font-bold text-2xl text-ink">
@@ -143,7 +139,6 @@ export default function BrowseByGenreCard({
               </button>
             </div>
 
-            {/* Modal Content */}
             <div className="p-5 overflow-y-auto space-y-4 flex-1">
               {isModalLoading ? (
                 <div className="space-y-3 animate-pulse">
@@ -189,7 +184,6 @@ export default function BrowseByGenreCard({
                           </div>
                         </div>
 
-                        {/* Action Button */}
                         <button
                           onClick={() => handleAddToBookshelf(book)}
                           disabled={isAdded || isAdding}

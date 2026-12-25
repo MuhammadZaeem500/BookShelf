@@ -14,8 +14,6 @@ interface UserStats {
 const STATS_TIMEOUT_MS = 15000;
 
 export default function ReadingStatsCard() {
-  // null until the first answer arrives, so a loading or failed request never
-  // shows as a real count of zero
   const [stats, setStats] = useState<UserStats | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const { token } = useAuth();
@@ -38,7 +36,6 @@ export default function ReadingStatsCard() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadStats();
 
-    // A book was added or its status changed somewhere else on the site
     const refresh = () => void loadStats();
     window.addEventListener(LIBRARY_UPDATED_EVENT, refresh);
     return () => window.removeEventListener(LIBRARY_UPDATED_EVENT, refresh);

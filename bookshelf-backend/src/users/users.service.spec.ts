@@ -14,7 +14,6 @@ describe('UsersService people search and follow', () => {
     },
     userSettings: { upsert: jest.fn(), findMany: jest.fn() },
     book: { findUnique: jest.fn() },
-    // Favorites are UserBook rows with isFavorite set (no separate model)
     userBook: {
       findMany: jest.fn(),
       upsert: jest.fn(),
@@ -54,7 +53,6 @@ describe('UsersService people search and follow', () => {
           _count: { userBooks: 5 },
         },
       ]);
-      // u2 is private; the viewer has no approved follow to it
       prisma.userSettings.findMany.mockResolvedValue([{ userId: 'u2' }]);
       prisma.friendship.findMany.mockResolvedValue([
         { senderId: 'me', receiverId: 'u1', status: 'ACCEPTED', kind: 'FOLLOW' },
@@ -78,7 +76,6 @@ describe('UsersService people search and follow', () => {
           id: 'u2',
           name: 'grace',
           username: 'grace',
-          // Private and the viewer is not an approved follower: count hidden
           booksRead: null,
           isPrivate: true,
           isFollowing: false,
@@ -127,7 +124,6 @@ describe('UsersService people search and follow', () => {
         }),
       ]);
       const args = prisma.userBook.findMany.mock.calls[0][0];
-      // Only pinned favorites, not every book on the shelf
       expect(args.where).toEqual({ userId: 'me', isFavorite: true });
       expect(args.take).toBeUndefined();
     });
@@ -188,7 +184,6 @@ describe('UsersService people search and follow', () => {
         success: true,
         message: 'Unfollowed user them',
       });
-      // Scoped to this direction: the other person's follow of me is untouched
       expect(prisma.friendship.deleteMany).toHaveBeenCalledWith({
         where: { senderId: 'me', receiverId: 'them' },
       });
@@ -219,7 +214,7 @@ describe('UsersService people search and follow', () => {
 
     it('notifies a newly followed user once, with spam protection', async () => {
       prisma.user.findUnique
-        .mockResolvedValueOnce({ id: 'u1' }) // the person being followed
+        .mockResolvedValueOnce({ id: 'u1' })
         .mockResolvedValueOnce({ name: 'Me', username: null, email: 'm@x.io' });
       prisma.userSettings.upsert.mockResolvedValue({ publicProfile: true });
       prisma.friendship.findUnique.mockResolvedValue(null);

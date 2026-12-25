@@ -1,6 +1,5 @@
 import { bookKey, mapPrhTitle } from './prh.mapper';
 
-// Trimmed from the sample title record in PRH's public API docs
 const SAMPLE = {
   isbn: 9780140067484,
   title: 'The Puzzle Palace',

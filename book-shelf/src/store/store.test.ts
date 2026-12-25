@@ -15,7 +15,6 @@ describe("uiSlice", () => {
     let state = uiReducer(undefined, openModal("add-book"));
     expect(state.activeModal).toBe("add-book");
 
-    // Opening another modal replaces the current one
     state = uiReducer(state, openModal("share-card"));
     expect(state.activeModal).toBe("share-card");
 
@@ -54,7 +53,6 @@ describe("apiSlice cache behaviour", () => {
       apiSlice.endpoints.addBook.initiate({ bookId: "b1", status: "READ" }),
     );
 
-    // The diary query is tagged "Library", so the add invalidates it
     await waitFor(() => {
       const diaryCalls = fetchMock.mock.calls.filter(([input]) =>
         String(input instanceof Request ? input.url : input).includes("/users/me/diary"),
@@ -76,7 +74,6 @@ describe("apiSlice cache behaviour", () => {
     const pending = store.dispatch(
       apiSlice.endpoints.setFavorite.initiate({ bookId: "b1", isFavorite: false }),
     );
-    // Optimistic: gone before the server has answered
     const shown = store.getState().api.queries['getFavoriteBooks(undefined)']?.data as
       | { bookId: string }[]
       | undefined;
@@ -134,7 +131,6 @@ describe("apiSlice cache behaviour", () => {
 
     await store.dispatch(apiSlice.endpoints.unfollowUser.initiate("u1"));
 
-    // The failed unfollow rolls back, so both lists still hold Ada
     await waitFor(() => {
       for (const type of ["following", "friends"] as const) {
         const data = store.getState().api.queries[

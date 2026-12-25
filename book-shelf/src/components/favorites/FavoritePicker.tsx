@@ -19,7 +19,6 @@ interface PickRow {
   cover?: string | null;
 }
 
-// What GET /users/me/diary returns (finished books, grouped by date)
 interface DiaryGroup {
   books: {
     bookId?: string;
@@ -30,15 +29,11 @@ interface DiaryGroup {
 }
 
 interface FavoritePickerProps {
-  // Books that are already favorites when the picker opens
   favoriteIds: string[];
   onClose: () => void;
-  // Called after every add / remove, so the page behind can reload
   onChanged: () => void;
 }
 
-// Add or remove favorites. With nothing typed it offers the books the reader
-// has finished; typing searches the books in Bookshelf.
 export default function FavoritePicker({
   favoriteIds,
   onClose,
@@ -74,7 +69,6 @@ export default function FavoritePicker({
     if (mounted) inputRef.current?.focus();
   }, [mounted]);
 
-  // Quick picks: finished books
   useEffect(() => {
     let cancelled = false;
     void (async () => {
@@ -142,7 +136,6 @@ export default function FavoritePicker({
     }
   };
 
-  // Only books already in Bookshelf have an id, so only they can be favorites
   const searchRows: PickRow[] = search.results
     .filter((b): b is BookSuggestion & { id: string } => Boolean(b.id))
     .map((b) => ({

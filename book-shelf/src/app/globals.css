@@ -1,18 +1,13 @@
 @import "tailwindcss";
 
-/* 1. Define Tailwind v4 Dark Mode Variant using .dark class */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Add a narrow-phone breakpoint without changing Tailwind's standard
-   mobile-first sm/md/lg breakpoints. */
 @theme {
   --breakpoint-xs: 360px;
 }
 
-/* 2. Light Theme Variables */
 :root {
   color-scheme: light;
-  /* Warm paper canvas and softened glass surfaces: no pure-white glare. */
   --bg-canvas: #F7F3EC;
   --bg-card: rgba(255, 253, 250, 0.7);
   --bg-secondary: rgba(243, 237, 228, 0.7);
@@ -56,7 +51,6 @@
   --avatar-5: #5F3E4B;
   --avatar-6: #3F5F5A;
 
-  /* Legacy names, kept so existing utilities keep working */
   --background: var(--bg-canvas);
   --foreground: var(--text-primary);
   --card: var(--bg-surface);
@@ -64,7 +58,6 @@
   --muted-text: var(--text-muted);
 }
 
-/* 3. Dark Theme Variables */
 .dark {
   color-scheme: dark;
   --bg-canvas: #171310;
@@ -111,7 +104,6 @@
   --avatar-6: #344A47;
 }
 
-/* 4. Map Variables to Tailwind Utilities */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -119,8 +111,6 @@
   --color-card-border: var(--card-border);
   --color-muted-text: var(--muted-text);
 
-  /* Design tokens as utilities: bg-canvas, bg-surface, bg-subtle, border-line,
-     text-ink, text-ink-soft, text-muted, bg-accent, ... */
   --color-canvas: var(--bg-canvas);
   --color-surface: var(--bg-surface);
   --color-subtle: var(--bg-subtle);
@@ -158,7 +148,6 @@
   --font-mono: var(--font-geist-mono);
 }
 
-/* Standardized editorial type scale */
 @theme {
   --text-xs: 0.75rem;
   --text-xs--line-height: 1.45;
@@ -176,7 +165,6 @@
   --text-3xl--line-height: 1.2;
 }
 
-/* Responsive semantic type scale is shared by every route. */
 h1 {
   font-size: 1.25rem;
   line-height: 1.2;
@@ -232,7 +220,6 @@ aside nav a {
   }
 }
 
-/* 5. Base Styles */
 body {
   background-color: var(--background);
   color: var(--foreground);
@@ -240,8 +227,6 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-/* "clip" stops sideways scrolling without turning html/body into scroll
-   containers (overflow-x: hidden would break the sticky navbar and sidebar). */
 html,
 body {
   max-width: 100%;
@@ -251,9 +236,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* A static, CSS-drawn sunset is the universal fallback. Capable desktop
-   browsers animate only compositor-friendly transform and opacity properties;
-   there is no JS scroll handler, image decode, or per-frame layout read. */
 .sunset-scroll-art {
   position: fixed;
   z-index: -10;
@@ -339,7 +321,6 @@ body {
   mix-blend-mode: multiply;
 }
 
-/* Light-only glass treatments; dark theme surfaces retain their existing tokens. */
 :root:not(.dark) .liquid-glass {
   background-color: transparent;
   background-image: linear-gradient(rgba(255, 255, 255, 0.66), rgba(255, 255, 255, 0.66));
@@ -408,7 +389,6 @@ body {
   background-image: linear-gradient(rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.58));
   -webkit-backdrop-filter: blur(22px) saturate(175%);
   backdrop-filter: blur(22px) saturate(175%);
-  /* border-image paints square corners even when the element is rounded. */
   border-image: none;
   border-color: rgba(255, 255, 255, 0.72);
   outline: 1px solid rgba(223, 211, 195, 0.45);
@@ -465,7 +445,6 @@ body {
   content: "";
 }
 
-/* Phones keep the composed still scene, avoiding scroll-linked work. */
 @media (max-width: 767px), (pointer: coarse), (prefers-reduced-motion: reduce) {
   .sunset-scroll-sun {
     animation: none !important;
@@ -494,8 +473,6 @@ body {
   }
 }
 
-/* Universal frosted materials for token-backed surfaces and controls.
-   Text and foreground icons are intentionally untouched. */
 :root:not(.dark) [class*="bg-surface"],
 :root:not(.dark) [class*="bg-card"] {
   background-color: rgba(255, 255, 255, 0.58);
@@ -565,7 +542,6 @@ body {
   }
 }
 
-/* Base layer, so Tailwind utilities such as tracking-tight can override it */
 @layer base {
   h1,
   h2,
@@ -574,7 +550,6 @@ body {
     font-family: var(--font-lora), Georgia, "Times New Roman", serif;
   }
 
-  /* Visible keyboard focus everywhere, none for mouse clicks */
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
@@ -586,8 +561,6 @@ body {
   }
 }
 
-/* 5b. Shared UI primitives. Plain CSS classes (not React components) so
-   existing markup can adopt them one element at a time. */
 @layer components {
   .btn {
     display: inline-flex;
@@ -665,14 +638,11 @@ body {
     font-size: 0.8125rem;
     border-radius: 0.625rem;
   }
-  /* Touch screens: every button is at least 40px tall */
   @media (pointer: coarse) {
     .btn-sm {
       min-height: 2.5rem;
     }
   }
-  /* Phones: tighter side padding so a row of buttons fits a 320px screen.
-     Utilities on an element (px-*, text-*) still override these. */
   @media (max-width: 639px) {
     .btn {
       max-width: 100%;
@@ -683,7 +653,6 @@ body {
     }
   }
 
-  /* Text field used in forms and modals */
   .field {
     width: 100%;
     background: var(--bg-surface);
@@ -703,7 +672,6 @@ body {
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent);
   }
 
-  /* Small label for dates, page counts and other metadata */
   .meta {
     font-size: 0.8125rem;
     line-height: 1.45;
@@ -713,7 +681,6 @@ body {
     color: var(--text-secondary);
   }
 
-  /* Status pills */
   .pill {
     display: inline-flex;
     align-items: center;
@@ -742,7 +709,6 @@ body {
   }
 }
 
-/* Hide scrollbars on horizontally scrolling tab rows */
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -751,8 +717,6 @@ body {
   display: none;
 }
 
-/* Skeleton shimmer: use on a block with a fixed size so nothing shifts.
-   In the components layer so rounded-full and similar utilities still win. */
 @layer components {
   .skeleton {
     background: linear-gradient(
@@ -775,7 +739,6 @@ body {
   }
 }
 
-/* Bottom sheet on phones, centered card from 640px up */
 @keyframes sheet-up {
   from {
     transform: translateY(100%);
@@ -796,7 +759,6 @@ body {
   animation: fade-in 0.15s ease-out;
 }
 
-/* Toasts rise in from the bottom edge */
 @keyframes toast-in {
   from {
     opacity: 0;
@@ -826,14 +788,12 @@ body {
   }
 }
 
-/* 6. Custom Font Utility Classes */
 
 
 .font-ubuntu {
   font-family: 'Ubuntu', sans-serif;
 }
 
-/* 7. Custom Desktop Scrollbars */
 @media (hover: hover) and (pointer: fine) {
   html {
     scrollbar-color: var(--accent-primary) transparent;
@@ -863,7 +823,6 @@ body {
   }
 }
 
-/* 8. Hide Scrollbar on Touch Devices */
 @media (pointer: coarse) {
   html {
     scrollbar-width: none;
@@ -873,9 +832,6 @@ body {
   }
 }
 
-/* 9. iOS Safari zooms the whole page when a text field smaller than 16px is
-   focused. On touch screens, keep fields at 16px or larger so tapping the
-   search box or a form never makes the page jump. */
 @media (pointer: coarse) {
   input,
   textarea,

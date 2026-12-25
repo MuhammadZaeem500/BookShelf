@@ -38,7 +38,6 @@ export default function AddBookModal({
         }),
       });
 
-      // Reset form state & notify parent
       setTitle("");
       setAuthor("");
       notifyLibraryUpdated();

@@ -14,7 +14,7 @@ import {
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { UsersService } from './users.service';
 import { PrismaService } from '../prisma/prisma.service';
-import { ReadingStatus } from '@prisma/client'; // Fixed: use curly braces for enum import
+import { ReadingStatus } from '@prisma/client';
 import { AppearanceSettingsDto, NotificationSettingsDto, PrivacySettingsDto, ReadingPreferencesDto } from './dto/settings.dto';
 import { FavoriteShareCardDto, UpdateFavoriteShareCardDto } from './dto/favorite-share-card.dto';
 
@@ -234,12 +234,11 @@ export class UsersController {
     @Request() req: any,
     @Param('bookId') bookId: string,
     @Body('status') status: ReadingStatus,
-    @Body('pagesRead') pagesRead?: number, // 👈 Accept pagesRead here
+    @Body('pagesRead') pagesRead?: number,
     @Body('confirmLargeJump') confirmLargeJump?: boolean,
   ) {
     const userId = this.extractUserId(req);
 
-    // 🚀 Fallback: If pagesRead is sent to the status route, update progress directly!
     if (pagesRead !== undefined && pagesRead !== null) {
       return this.usersService.updateReadingProgress(
         userId,
@@ -257,10 +256,9 @@ export class UsersController {
     const userId = this.extractUserId(req);
     return this.usersService.getCurrentlyReading(userId);
   }
-  // users.controller.ts
   @Get('me/notifications')
   async getNotifications(@Request() req: any) {
-    const userId = req.user.userId || req.user.sub; // Adjust based on how your JWT extracts user ID
+    const userId = req.user.userId || req.user.sub;
     return this.usersService.getNotifications(userId);
   }
 
@@ -301,7 +299,6 @@ export class UsersController {
 
   @Post('me/notifications/seed')
   async seedNotification() {
-    // Automatically find the first user in the database to guarantee a valid foreign key
     const user = await this.prisma.user.findFirst();
     if (!user) {
       throw new Error('No users found in database. Please sign up first.');
@@ -309,7 +306,7 @@ export class UsersController {
 
     return this.prisma.notification.create({
       data: {
-        userId: user.id, // Uses a verified existing user ID
+        userId: user.id,
         type: 'follow',
         actorName: 'System',
         action: 'signed in successfully at',

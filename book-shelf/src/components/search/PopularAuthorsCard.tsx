@@ -5,7 +5,6 @@ import { ChevronRight } from "lucide-react";
 import { PopularAuthorsCardProps, AuthorItem } from "@/types";
 import { fetchApi } from "@/lib/api";
 import dynamic from "next/dynamic";
-// Opened on demand only
 const AuthorBooksModal = dynamic(() => import("@/components/home/AuthorBooksModal"), { ssr: false });
 import { DiaryGroupItem } from "@/types";
 
@@ -49,8 +48,6 @@ export default function PopularAuthorsCard({
           authorMap.set(key, { name: current?.name ?? name, count: (current?.count ?? 0) + 1 });
         };
 
-        // The bookshelf endpoint includes read and currently-reading books;
-        // the diary and wishlist add finished and intended reads as well.
         (Array.isArray(shelf) ? shelf : []).forEach((item) =>
           addAuthor(item.book?.author, item.book?.id),
         );
@@ -77,7 +74,6 @@ export default function PopularAuthorsCard({
                   name.toLowerCase() !== "unknown author",
               ),
           )];
-          // Fisher–Yates keeps the fallback random without sorting by a random comparator.
           for (let i = names.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
             [names[i], names[j]] = [names[j], names[i]];

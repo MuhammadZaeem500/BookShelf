@@ -46,7 +46,6 @@ export class AuthService {
     recent.push(now);
     this.authAttempts.set(`register:${clientKey}`, recent);
 
-    // 1. Check if email already exists
     const existingEmail = await this.prisma.user.findUnique({
       where: { email: cleanEmail },
     });
@@ -55,7 +54,6 @@ export class AuthService {
       throw new ConflictException('Email already registered');
     }
 
-    // 2. Check if username already exists
     const existingUsername = await this.prisma.user.findUnique({
       where: { username: cleanUsername },
     });
@@ -68,7 +66,6 @@ export class AuthService {
     const otpCode = randomInt(100000, 1000000).toString();
 
     try {
-      // 3. Save user with both name and username
       const user = await this.prisma.user.create({
         data: {
           name: dto.name,
@@ -80,7 +77,6 @@ export class AuthService {
         },
       });
 
-      // Send verification email
       try {
         await this.mailService.sendVerificationCode(user.email, otpCode);
       } catch (mailError) {
@@ -100,7 +96,6 @@ export class AuthService {
         username: user.username,
       };
     } catch (error) {
-      // Catch concurrent constraint violations from Prisma
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
         error.code === 'P2002'
@@ -229,7 +224,6 @@ export class AuthService {
 
     const passwordMatches = await bcrypt.compare(dto.password, user.password);
     if (!passwordMatches) {
-      // Warn the account owner about a failed sign-in attempt (rate limited)
       void this.notifications.security(
         user.id,
         'Failed sign-in attempt: someone entered an incorrect password for your account.',
@@ -384,13 +378,11 @@ export class AuthService {
       throw new NotFoundException('User account not found');
     }
 
-    // Confirm identity via password
     const passwordMatches = await bcrypt.compare(dto.password, user.password);
     if (!passwordMatches) {
       throw new BadRequestException('Incorrect password');
     }
 
-    // Delete user (Prisma handles cascading deletion)
     await this.prisma.user.delete({
       where: { id: userId },
     });

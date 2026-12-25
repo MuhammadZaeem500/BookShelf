@@ -8,7 +8,6 @@ import type {
   UserStats,
 } from "@/types";
 
-// Where the access token is kept (same keys and order as lib/api.ts)
 const TOKEN_KEYS = ["token", "access_token", "accessToken", "jwt"] as const;
 
 function readToken(): string | null {
@@ -35,9 +34,6 @@ export interface FollowResponse {
   status?: "PENDING" | "ACCEPTED" | string;
 }
 
-// Every shelf and relationship list lives in one of these groups. A mutation
-// names the groups it changes, and every mounted component reading that group
-// refetches, so nothing needs a manual reload.
 export const API_TAGS = [
   "Books",
   "Library",
@@ -59,21 +55,15 @@ export const apiSlice = createApi({
     },
   }),
   tagTypes: [...API_TAGS],
-  // Unused results stay in the cache for 2 minutes, so going back to a page
-  // shows it at once. A remount refetches only if the data is over 60 seconds
-  // old. Mutations still invalidate the affected tags right away.
   keepUnusedDataFor: 120,
   refetchOnMountOrArgChange: 60,
   endpoints: (build) => ({
-    // ----- Library and shelves -------------------------------------------
     getDiary: build.query<DiaryGroupItem[], void>({
       query: () => "/users/me/diary",
       transformResponse: (response: DiaryGroupItem[] | null) => response ?? [],
       providesTags: ["Library"],
     }),
 
-    // Books the reader is part-way through. Lives on the shelf, so it refreshes
-    // with the library.
     getReadingBooks: build.query<UserBook[], void>({
       query: () => "/books/user-books?status=READING",
       transformResponse: (response: UserBook[] | null) => response ?? [],
@@ -116,8 +106,6 @@ export const apiSlice = createApi({
       invalidatesTags: ["Library", "Profile"],
     }),
 
-    // Pin or unpin a favorite. Unpinning updates the favorites list at once
-    // and rolls back if the server rejects it.
     setFavorite: build.mutation<
       unknown,
       { bookId: string; isFavorite: boolean }
@@ -129,7 +117,7 @@ export const apiSlice = createApi({
       }),
       invalidatesTags: ["Favorites", "Library", "Profile"],
       async onQueryStarted({ bookId, isFavorite }, { dispatch, queryFulfilled }) {
-        if (isFavorite) return; // Adding needs the full book row, so wait for the server
+        if (isFavorite) return;
         const patch = dispatch(
           apiSlice.util.updateQueryData("getFavoriteBooks", undefined, (draft) => {
             const index = draft.findIndex(
@@ -146,7 +134,6 @@ export const apiSlice = createApi({
       },
     }),
 
-    // ----- Connections and follow requests -------------------------------
     getConnections: build.query<ConnectionUser[], { type: ConnectionType }>({
       query: ({ type }) => `/users/me/connections?type=${type}`,
       transformResponse: (response: { items?: ConnectionUser[] } | null) =>
@@ -165,7 +152,6 @@ export const apiSlice = createApi({
       invalidatesTags: ["Connections", "Profile", "Notifications"],
     }),
 
-    // Removes the user from the Following and Friends lists right away
     unfollowUser: build.mutation<unknown, string>({
       query: (userId) => ({ url: `/users/${userId}/unfollow`, method: "POST" }),
       invalidatesTags: ["Connections", "Profile", "Notifications"],

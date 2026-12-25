@@ -13,7 +13,6 @@ export default function YourWeekCard(props: YourWeekProps) {
     async function loadStats() {
       try {
         setLoading(true);
-        // Updated to match NestJS controller route: GET /users/me/stats/weekly
         const data = await fetchApi<YourWeekProps>("/users/me/stats/weekly");
         setStats(data);
       } catch (err) {

@@ -5,14 +5,11 @@ import { BookSuggestion, LibraryBookResult } from "@/types";
 import BookActions from "@/components/search/BookActions";
 import BookCover from "@/components/ui/BookCover";
 
-// One result in the search page's "Results" grid: the real cover, the book's
-// details, and the same add-to-library actions as the search dropdown.
 export default function BookResultCard({
   book,
   priority = false,
 }: {
   book: LibraryBookResult;
-  // The first results on screen load their covers first
   priority?: boolean;
 }) {
   const suggestion: BookSuggestion = {

@@ -1,8 +1,3 @@
-/**
- * Settings Service
- * Handles all user settings API calls
- */
-
 import { apiClient } from "./apiClient";
 import type { User } from "@/types";
 
@@ -48,9 +43,6 @@ class SettingsService {
     );
   }
 
-  /**
-   * Get privacy settings
-   */
   async getPrivacySettings(): Promise<PrivacySettings> {
     if (!apiClient.hasAuthToken()) {
       return { publicProfile: true, whoCanFollow: "Anyone", readingActivity: false, reviewsVisible: true };
@@ -62,9 +54,6 @@ class SettingsService {
     }
   }
 
-  /**
-   * Update privacy settings
-   */
   async updatePrivacySettings(
     settings: Partial<PrivacySettings>
   ): Promise<PrivacySettings> {
@@ -72,9 +61,6 @@ class SettingsService {
     return apiClient.patch<PrivacySettings>("/users/me/settings/privacy", settings);
   }
 
-  /**
-   * Get notification settings
-   */
   async getNotificationSettings(): Promise<NotificationSettings> {
     if (!apiClient.hasAuthToken()) {
       return {
@@ -94,9 +80,6 @@ class SettingsService {
     }
   }
 
-  /**
-   * Update notification settings
-   */
   async updateNotificationSettings(
     settings: Partial<NotificationSettings>
   ): Promise<NotificationSettings> {
@@ -109,9 +92,6 @@ class SettingsService {
     );
   }
 
-  /**
-   * Get reading preferences
-   */
   async getReadingPreferences(): Promise<ReadingPreferences> {
     if (!apiClient.hasAuthToken()) {
       return { defaultStatus: "Currently Reading", preferredGenres: ["Literary Fiction", "Sci-Fi", "Historical"], annualGoal: 60 };
@@ -132,9 +112,6 @@ class SettingsService {
     }
   }
 
-  /**
-   * Update reading preferences
-   */
   async updateReadingPreferences(
     preferences: Partial<ReadingPreferences>
   ): Promise<ReadingPreferences> {
@@ -155,9 +132,6 @@ class SettingsService {
     });
   }
 
-  /**
-   * Update user profile information
-   */
   async updateProfile(data: {
     firstName?: string;
     lastName?: string;
@@ -170,9 +144,6 @@ class SettingsService {
     });
   }
 
-  /**
-   * Change password
-   */
   async changePassword(
     currentPassword: string,
     newPassword: string
@@ -180,23 +151,16 @@ class SettingsService {
     return apiClient.post("/auth/change-password", { currentPassword, newPassword });
   }
 
-  /**
-   * Sign out from all devices
-   */
   async signOut(): Promise<void> {
     try {
       await apiClient.post("/auth/sign-out", {
         body: JSON.stringify({}),
       });
     } catch (error) {
-      // Handle sign out even if API call fails
       console.log("Sign out attempted");
     }
   }
 
-  /**
-   * Delete account
-   */
   async deleteAccount(password: string): Promise<void> {
     return apiClient.delete("/auth/account", {
       body: JSON.stringify({ password }),
@@ -206,5 +170,4 @@ class SettingsService {
 
 export const settingsService = new SettingsService();
 
-// Re-export types
 export type { PrivacySettings, NotificationSettings, ReadingPreferences };

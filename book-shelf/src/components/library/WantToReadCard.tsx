@@ -75,7 +75,6 @@ export default function WantToReadCard({
   return (
     <>
       <div className="liquid-glass bg-surface border border-line rounded-3xl p-5 space-y-4 shadow-xs">
-        {/* Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Bookmark className="w-4 h-4 text-accent" />
@@ -88,7 +87,6 @@ export default function WantToReadCard({
           </span>
         </div>
 
-        {/* Book List / Empty State */}
         {initialBooks.length === 0 ? (
           <div className="py-8 px-4 text-center space-y-3 bg-subtle rounded-2xl border border-dashed border-line">
             <p className="text-sm font-medium text-ink-soft">
@@ -117,8 +115,6 @@ export default function WantToReadCard({
                 tabIndex={0}
                 onClick={() => onBookClick?.(book.id)}
                 onKeyDown={(e) => {
-                  // Only handle keys pressed on the row itself, not on the
-                  // nested remove button.
                   if (e.target !== e.currentTarget) return;
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
@@ -158,7 +154,6 @@ export default function WantToReadCard({
           </div>
         )}
 
-        {/* Footer link */}
         {totalCount > 3 && (
           <div className="pt-1 text-center border-t border-line">
             <button
@@ -172,7 +167,6 @@ export default function WantToReadCard({
         )}
       </div>
 
-      {/* Complete List Modal / Drawer with Scrollbar */}
       {isModalOpen && (
         <div className="fixed inset-0 bg-scrim/40 z-50 flex items-center justify-center p-4">
           <div className="bg-surface rounded-3xl w-full max-w-[calc(100vw-2rem)] sm:max-w-lg p-4 sm:p-6 space-y-4 shadow-xl flex flex-col max-h-[85dvh] min-h-[350px] overflow-y-auto">
@@ -191,7 +185,6 @@ export default function WantToReadCard({
               </button>
             </div>
 
-            {/* Scrollable Book List Container */}
             <div className="flex-1 overflow-y-auto space-y-3 pr-2 divide-y divide-gray-100 scrollbar-thin scrollbar-thumb-gray-200 scrollbar-track-transparent">
               {loadingAll ? (
                 <div className="flex flex-col items-center justify-center py-24 space-y-2">
@@ -269,7 +262,6 @@ function BookCover({
     );
   }
 
-  // No stored cover: neutral placeholder instead of a colored gradient
   return (
     <div className="w-14 h-20 rounded-md bg-subtle shrink-0 shadow-2xs border border-black/10" />
   );

@@ -29,7 +29,6 @@ export default function CurrentlyReadingCard({
     setDisplayPages(currentPage);
   }, [currentPage]);
 
-  // Some books have no page count: show the page only, never an invented total
   const knownTotal: number | null =
     typeof totalPages === "number" && totalPages > 0 ? totalPages : null;
   const percentage = knownTotal
@@ -40,7 +39,7 @@ export default function CurrentlyReadingCard({
     const newPages = knownTotal
       ? Math.min(knownTotal, displayPages + amount)
       : displayPages + amount;
-    setDisplayPages(newPages); // ⚡ Instant local UI update
+    setDisplayPages(newPages);
 
     try {
       setLoading(true);
@@ -53,7 +52,7 @@ export default function CurrentlyReadingCard({
       }
     } catch (err) {
       console.error("Failed to update progress:", err);
-      setDisplayPages(currentPage); // Revert if network fails
+      setDisplayPages(currentPage);
     } finally {
       setLoading(false);
     }

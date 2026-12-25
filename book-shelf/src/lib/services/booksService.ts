@@ -1,8 +1,3 @@
-/**
- * Books Service
- * Handles all book-related API calls
- */
-
 import { apiClient } from "./apiClient";
 import { useAuth } from "@/context/AuthContext";
 import {
@@ -33,53 +28,32 @@ export interface ExternalBook {
 }
 
 class BooksService {
-  /**
-   * Add a book to user's shelf
-   */
   async addBook(data: AddBookRequest): Promise<Book> {
     return apiClient.post<Book>("/books/add", data);
   }
 
-  /**
-   * Get available genres
-   */
   async getGenres(): Promise<string[]> {
     return apiClient.get<string[]>("/books/genres");
   }
 
-  /**
-   * Get want-to-read books
-   */
   async getWantToRead(limit?: number): Promise<Book[]> {
     const url = `/books/want-to-read${limit ? `?limit=${limit}` : ""}`;
     return apiClient.get<Book[]>(url);
   }
 
-  /**
-   * Get user's bookshelf
-   */
   async getBookshelf(): Promise<BookshelfResponse> {
     return apiClient.get<BookshelfResponse>("/books");
   }
 
-  /**
-   * Remove a book from shelf
-   */
   async removeBook(bookId: string): Promise<{ success: boolean; message: string }> {
     return apiClient.delete(`/books/${bookId}`);
   }
 
-  /**
-   * Get recently reading books
-   */
   async getRecentReading(limit?: number): Promise<Book[]> {
     const url = `/books/recent${limit ? `?limit=${limit}` : ""}`;
     return apiClient.get<Book[]>(url);
   }
 
-  /**
-   * Search books with advanced filters
-   */
   async searchBooks(filters: SearchFilters): Promise<{ books: SearchResult[]; total: number }> {
     const params = new URLSearchParams();
 
@@ -97,23 +71,14 @@ class BooksService {
     return apiClient.get(url);
   }
 
-  /**
-   * Get trending searches
-   */
   async getTrendingSearches(): Promise<TrendingSearch[]> {
     return apiClient.get<TrendingSearch[]>("/books/trending");
   }
 
-  /**
-   * Clear trending searches
-   */
   async clearTrendingSearches(): Promise<{ success: boolean; message: string }> {
     return apiClient.delete("/books/trending/clear");
   }
 
-  /**
-   * Search external books (Penguin API)
-   */
   async searchExternalBooks(
     query: string,
     options: { maxResults?: number; startIndex?: number } = {},
@@ -125,9 +90,6 @@ class BooksService {
     return apiClient.get(`/books/external/search?${params.toString()}`);
   }
 
-  /**
-   * Get recommended books
-   */
   async getRecommendedBooks(): Promise<Book[]> {
     return apiClient.get<Book[]>("/books/recommended");
   }
@@ -135,7 +97,6 @@ class BooksService {
 
 export const booksService = new BooksService();
 
-// Re-export types
 export type {
   Book,
   AddBookRequest,

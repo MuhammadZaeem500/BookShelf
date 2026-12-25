@@ -12,7 +12,6 @@ import BookCover from "@/components/ui/BookCover";
 
 const MAX_REVIEW_LENGTH = 500;
 
-// Local calendar date as YYYY-MM-DD (what <input type="date"> uses)
 function todayISO() {
   const d = new Date();
   const pad = (n: number) => String(n).padStart(2, "0");
@@ -25,8 +24,6 @@ interface AddToLibraryModalProps {
   onAdded: (book: BookSuggestion) => void;
 }
 
-// For books the reader finished before joining the app: log them with the
-// date they were read, an optional star rating and an optional review.
 export default function AddToLibraryModal({
   book,
   onClose,

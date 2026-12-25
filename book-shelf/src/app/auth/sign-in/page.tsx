@@ -7,8 +7,6 @@ import { useAuth } from "@/context/AuthContext";
 import { fetchApi } from "@/lib/api";
 import { useRouter, useSearchParams } from "next/navigation";
 
-// Only a well-formed address from the query string may prefill the form.
-// A plain string check (no nested quantifiers, so no regex backtracking).
 function isPlausibleEmail(value: string): boolean {
   const at = value.indexOf("@");
   if (at <= 0 || at !== value.lastIndexOf("@")) return false;

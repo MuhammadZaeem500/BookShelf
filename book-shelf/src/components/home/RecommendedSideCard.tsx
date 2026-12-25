@@ -15,8 +15,6 @@ import { useToast } from "@/components/ui/Toast";
 
 const SIDEBAR_LIMIT = 5;
 
-// A short "Recommended for You" list for the right sidebar. The full list,
-// with more books, is on the /recommended page ("See all").
 export default function RecommendedSideCard() {
   const { token } = useAuth();
   const toast = useToast();
@@ -46,7 +44,6 @@ export default function RecommendedSideCard() {
   useEffect(() => {
     if (!token) return;
     load(true);
-    // A book was added or removed somewhere else: the picks change with it
     const refresh = () => load(false);
     window.addEventListener(LIBRARY_UPDATED_EVENT, refresh);
     return () => window.removeEventListener(LIBRARY_UPDATED_EVENT, refresh);
@@ -60,7 +57,6 @@ export default function RecommendedSideCard() {
         method: "POST",
         body: JSON.stringify({ bookId: book.id, status: "WANT_TO_READ" }),
       });
-      // Drop it right away; the event below then reloads the list
       setBooks((prev) => prev.filter((b) => b.id !== book.id));
       toast.success("Added to Want to Read", {
         description: book.title,

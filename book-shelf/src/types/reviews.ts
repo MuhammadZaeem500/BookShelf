@@ -1,7 +1,3 @@
-/**
- * Reviews & Diary Types
- */
-
 import { Book } from "./books";
 
 export interface Review {

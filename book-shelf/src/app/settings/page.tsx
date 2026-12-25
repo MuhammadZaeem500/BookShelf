@@ -32,7 +32,6 @@ export default function SettingsPage() {
   const [loading, setLoading] = useState(false);
   const toast = useToast();
 
-  // Theme support
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
@@ -41,7 +40,6 @@ export default function SettingsPage() {
     void loadSettings();
   }, []);
 
-  // Load settings from backend
   const loadSettings = async () => {
     try {
       setLoading(true);
@@ -97,14 +95,12 @@ export default function SettingsPage() {
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
   const [tempGenres, setTempGenres] = useState<string[]>([]);
 
-  // Delete Account Modal & Loading States
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [deletePassword, setDeletePassword] = useState("");
   const [deleteError, setDeleteError] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
   const [isDeletedSuccess, setIsDeletedSuccess] = useState(false);
 
-  // Handle Privacy Settings Update
   const handlePrivacyChange = async (key: string, value: any) => {
     const previous = privacy;
     const updated = { ...privacy, [key]: value };
@@ -121,7 +117,6 @@ export default function SettingsPage() {
     }
   };
 
-  // Handle Notification Settings Update
   const handleNotificationChange = async (key: string, value: any) => {
     const previous = notifications;
     const updated = { ...notifications, [key]: value };
@@ -138,7 +133,6 @@ export default function SettingsPage() {
     }
   };
 
-  // Handle Reading Preferences Update
   const handleReadingStatusChange = async (value: string) => {
     const previous = defaultStatus;
     setDefaultStatus(value);
@@ -200,7 +194,6 @@ export default function SettingsPage() {
     }
   };
 
-  // Execute DELETE /auth/account Request
   const handleDeleteAccount = async (e: React.FormEvent) => {
     e.preventDefault();
     setDeleteError("");
@@ -248,7 +241,6 @@ export default function SettingsPage() {
   return (
     <div className="w-full bg-transparent p-4 sm:p-6 lg:p-8 text-ink dark:text-ink transition-colors">
       <div className="max-w-4xl mx-auto space-y-6">
-        {/* Header */}
         <div className="flex items-center gap-4">
           <Link
             href="/profile"
@@ -260,9 +252,7 @@ export default function SettingsPage() {
           <h1 className="font-serif text-3xl">Settings</h1>
         </div>
 
-        {/* Layout Grid */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-          {/* Mobile Horizontal Scroll / Desktop Vertical Sidebar */}
           <nav className="md:col-span-4 flex md:flex-col overflow-x-auto md:overflow-visible gap-1.5 pb-2 md:pb-0 scrollbar-none w-full">
             {navItems.map((item) => (
               <button
@@ -282,9 +272,7 @@ export default function SettingsPage() {
             ))}
           </nav>
 
-          {/* Main Content Pane */}
           <div className="md:col-span-8">
-            {/* Account Tab */}
             {activeTab === "account" && (
               <SettingsSection title="ACCOUNT">
                 <SettingsRow title="Password" isLast>
@@ -298,7 +286,6 @@ export default function SettingsPage() {
               </SettingsSection>
             )}
 
-            {/* Privacy Tab */}
             {activeTab === "privacy" && (
               <SettingsSection title="PRIVACY">
                 <SettingsRow
@@ -342,7 +329,6 @@ export default function SettingsPage() {
               </SettingsSection>
             )}
 
-            {/* Notifications Tab */}
             {activeTab === "notifications" && (
               <SettingsSection title="NOTIFICATIONS">
                 <SettingsRow
@@ -400,7 +386,6 @@ export default function SettingsPage() {
               </SettingsSection>
             )}
 
-            {/* Appearance Tab */}
             {activeTab === "appearance" && (
               <SettingsSection title="APPEARANCE">
                 <SettingsRow title="Theme" isLast>
@@ -427,7 +412,6 @@ export default function SettingsPage() {
               </SettingsSection>
             )}
 
-            {/* Reading Preferences Tab */}
             {activeTab === "reading" && (
               <SettingsSection title="READING PREFERENCES">
                 <SettingsRow title="Default reading status">
@@ -466,7 +450,6 @@ export default function SettingsPage() {
               </SettingsSection>
             )}
 
-            {/* Danger Zone Tab */}
             {activeTab === "danger" && (
               <div className="space-y-6">
                 <SettingsSection title="SESSION">
@@ -503,7 +486,6 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      {/* --- MODAL DIALOGS --- */}
       <EditGenresModal
         isOpen={isGenreModalOpen}
         allGenres={ALL_GENRES}
@@ -528,7 +510,6 @@ export default function SettingsPage() {
         onSave={() => setIsPasswordModalOpen(false)}
       />
 
-      {/* --- DELETE ACCOUNT CONFIRMATION MODAL --- */}
       {isDeleteModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/40 backdrop-blur-xs p-4">
           <div className="liquid-glass bg-surface dark:bg-surface w-full max-w-[calc(100vw-2rem)] sm:max-w-md max-h-[85dvh] overflow-y-auto rounded-2xl p-4 sm:p-6 space-y-4 border border-line dark:border-line shadow-xl">

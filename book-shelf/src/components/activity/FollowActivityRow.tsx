@@ -3,8 +3,6 @@ import { ActivityItem } from "@/types";
 import { avatarColor, initialsOf } from "@/lib/avatar";
 import { formatTimeAgo } from "@/lib/activity";
 
-// One entry in "My Activity" about following: someone I followed, or someone
-// who started following me.
 export default function FollowActivityRow({ item }: { item: ActivityItem }) {
   const iFollowed = item.type === "FOLLOW_SENT";
   const name = item.metadata?.personName || "A reader";

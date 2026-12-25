@@ -21,8 +21,6 @@ const EMPTY_MESSAGE: Record<ConnectionType, string> = {
 
 type LoadState = "loading" | "ready" | "error";
 
-// Friends, Followers and Following for the signed-in reader. Opens on the tab
-// that was clicked, and the tabs can be switched freely.
 export default function ConnectionsModal({
   initialType,
   onClose,
@@ -31,8 +29,6 @@ export default function ConnectionsModal({
   onClose: () => void;
 }) {
   const [activeType, setActiveType] = useState<ConnectionType>(initialType);
-  // Cached per tab and refetched automatically when a follow changes anywhere
-  // currentData, not data: data keeps the previous tab's list while a new tab loads
   const { currentData, isLoading, isError, refetch } = useGetConnectionsQuery({ type: activeType });
   const items = currentData ?? [];
   const loadState: LoadState = isError ? "error" : isLoading ? "loading" : "ready";
@@ -41,7 +37,6 @@ export default function ConnectionsModal({
   const tabRefs = useRef<Partial<Record<ConnectionType, HTMLButtonElement | null>>>({});
 
 
-  // Move focus into the dialog, close on Escape
   useEffect(() => {
     dialogRef.current?.focus();
     const onKey = (event: globalThis.KeyboardEvent) => {
@@ -51,7 +46,6 @@ export default function ConnectionsModal({
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  // Arrow keys move between tabs, as the WAI-ARIA tabs pattern expects
   const onTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     const index = TABS.findIndex((tab) => tab.type === activeType);
     let next = index;

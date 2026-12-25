@@ -11,8 +11,6 @@ import * as bcrypt from 'bcrypt';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './jwt-auth.guard';
 
-// Edge cases for sign-in, registration and token checks. Everything runs
-// against mocks: no database, no mail, no network.
 
 const makePrisma = () => ({
   user: {
@@ -145,7 +143,6 @@ describe('AuthService edge cases', () => {
       await expect(
         service.login({ email: 'x@example.com', password: 'p' }, 'client-1'),
       ).rejects.toBeInstanceOf(HttpException);
-      // A different client is not affected
       await expect(
         service.login({ email: 'x@example.com', password: 'p' }, 'client-2'),
       ).rejects.toBeInstanceOf(UnauthorizedException);
@@ -166,8 +163,8 @@ describe('AuthService edge cases', () => {
     it('rejects a taken username without creating a user', async () => {
       const { service, deps } = buildService();
       deps.prisma.user.findUnique
-        .mockResolvedValueOnce(null) // email is free
-        .mockResolvedValueOnce(storedUser()); // username is taken
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce(storedUser());
 
       await expect(service.register(registerDto as any)).rejects.toThrow(
         new ConflictException('Username is already taken'),

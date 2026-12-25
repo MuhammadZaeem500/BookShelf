@@ -5,10 +5,6 @@ import { visibleUserIds } from '../privacy/profile-visibility';
 import { CacheService } from '../cache/cache.service';
 import { InvalidatesUsers } from '../cache/invalidates-users.decorator';
 
-// What friends never see. Who someone follows isn't announced (follows are
-// only shown to the people involved, on their own activity), books logged as
-// "read earlier" would flood the feed, and BECAME_FRIENDS is a legacy type
-// that follows now replace.
 const HIDDEN_FROM_FRIENDS: string[] = ['BECAME_FRIENDS', 'LOGGED_BOOK_PAST'];
 const HIDDEN_FROM_ME: string[] = ['BECAME_FRIENDS'];
 
@@ -19,8 +15,6 @@ export class ActivityFeedService {
     private readonly cache: CacheService = CacheService.disabled(),
   ) {}
 
-  // Cached for a minute per viewer. Activity logged by someone else shows up
-  // in this viewer's feed within that minute.
   async getTimeline(
     userId: string,
     limit = 20,
@@ -59,7 +53,6 @@ export class ActivityFeedService {
       f.senderId === userId ? f.receiverId : f.senderId,
     );
 
-    // A private account's activity reaches only its approved followers
     const targetUserIds = [...(await visibleUserIds(this.prisma, userId, friendIds))];
 
     const activities = await this.prisma.activity.findMany({
@@ -68,7 +61,6 @@ export class ActivityFeedService {
         type: { notIn: HIDDEN_FROM_FRIENDS },
       },
       include: {
-        // Friends see a name only, never an email
         user: {
           select: { id: true, name: true },
         },
@@ -98,15 +90,8 @@ export class ActivityFeedService {
     };
   }
 
-  // "My activity": what I did with books, plus who I followed and who followed
-  // me. Follows are read straight from the friendships table, so the history
-  // already exists and always matches the real follow state (unfollowing
-  // removes the entry). Only name and username of the other person are
-  // returned, never an email.
   private async getMyTimeline(userId: string, limit: number, page: number) {
     const skip = (page - 1) * limit;
-    // Both sources are sorted newest-first, so the newest `skip + limit` of
-    // each is enough to build any page of the merged list.
     const window = skip + limit;
 
     const activityWhere = { userId, type: { notIn: HIDDEN_FROM_ME } };
@@ -139,7 +124,6 @@ export class ActivityFeedService {
         this.prisma.friendship.count({ where: followWhere }),
       ]);
 
-    // A follow goes from sender (the follower) to receiver (the followed)
     const followItems = follows.map((f) => {
       const iFollowed = f.senderId === userId;
       const other = iFollowed ? f.receiver : f.sender;
@@ -174,8 +158,6 @@ export class ActivityFeedService {
     };
   }
 
-  // Attach the stored cover (if any) to each activity by matching book title.
-  // Items without a title (e.g. follows) are left untouched.
   private async attachCovers<T extends { metadata: unknown }>(
     items: T[],
   ): Promise<T[]> {
@@ -225,7 +207,7 @@ export class ActivityFeedService {
       actionText: string;
       rating?: number;
       review?: string;
-      readOn?: string; // ISO date a book was read, for "added as read" entries
+      readOn?: string;
     },
   ) {
     return await this.prisma.activity.create({

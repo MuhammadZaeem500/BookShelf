@@ -6,8 +6,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookMarked, Settings, X } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-// UNUSED: the slide-in menu was replaced by the bottom bar. Safe to delete this
-// file (rm src/components/layout/MobileMenu.tsx).
 import { isNavActive, navItems } from "@/components/layout/navItems";
 
 interface MobileMenuProps {
@@ -15,8 +13,6 @@ interface MobileMenuProps {
   onClose: () => void;
 }
 
-// Slide-in menu for screens below 1024px, where the left sidebar is hidden.
-// It lists every page, including the ones that don't fit in the bottom bar.
 export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
   const pathname = usePathname();
   const { user } = useAuth();
@@ -24,8 +20,6 @@ export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const [mounted, setMounted] = useState(false);
 
-  // The parent may pass a new function every render; keep the latest in a ref
-  // so the effects below don't restart (and steal focus) each time.
   const onCloseRef = useRef(onClose);
   useEffect(() => {
     onCloseRef.current = onClose;
@@ -33,7 +27,6 @@ export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
 
   useEffect(() => setMounted(true), []);
 
-  // Opening a page closes the menu
   useEffect(() => {
     onCloseRef.current();
   }, [pathname]);
@@ -43,10 +36,9 @@ export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
 
     const opener = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden"; // the page behind doesn't scroll
+    document.body.style.overflow = "hidden";
     closeRef.current?.focus();
 
-    // The menu is for small screens; if the window grows, close it
     const wide = window.matchMedia("(min-width: 1024px)");
     const onResize = () => {
       if (wide.matches) onCloseRef.current();
@@ -58,7 +50,6 @@ export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
         onCloseRef.current();
         return;
       }
-      // Keep Tab inside the menu while it is open
       if (e.key === "Tab" && panelRef.current) {
         const focusable = panelRef.current.querySelectorAll<HTMLElement>(
           "a[href], button:not([disabled])",

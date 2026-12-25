@@ -2,8 +2,6 @@ import { configureStore } from "@reduxjs/toolkit";
 import { apiSlice } from "./api/apiSlice";
 import uiReducer from "./uiSlice";
 
-// A new store per call. The provider creates one per browser session, so no
-// state is shared between requests on the server.
 export const makeStore = () =>
   configureStore({
     reducer: {

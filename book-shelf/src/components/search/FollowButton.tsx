@@ -10,11 +10,8 @@ type FollowRelation = "none" | "requested" | "following";
 interface FollowButtonProps {
   userId: string;
   initialFollowing: boolean;
-  // A follow request to a private profile is waiting for them to accept
   initialRequested?: boolean;
-  // Private profiles take a request instead of an instant follow
   isPrivate?: boolean;
-  // They already follow you, so the button reads "Follow back"
   followsYou?: boolean;
 }
 
@@ -36,8 +33,6 @@ function RelationIcon({ relation }: { relation: FollowRelation }) {
   return <UserPlus className="w-3.5 h-3.5" />;
 }
 
-// Follow / unfollow another reader. A private profile shows "Requested" until
-// it accepts. Updates instantly and rolls back if the server rejects it.
 export default function FollowButton({
   userId,
   initialFollowing,
@@ -53,7 +48,6 @@ export default function FollowButton({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Adopt fresher data when a new search response disagrees with this row
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setRelation(relationFor(initialFollowing, initialRequested));
@@ -68,13 +62,11 @@ export default function FollowButton({
     setError(null);
     try {
       if (active) {
-        // Unfollow, or cancel a pending request
         setRelation("none");
         await unfollowUser(userId).unwrap();
       } else {
         setRelation(isPrivate ? "requested" : "following");
         const res = await followUser(userId).unwrap();
-        // The server decides the final state, so trust its answer
         setRelation(res?.status === "PENDING" ? "requested" : "following");
       }
       notifyFollowingUpdated();

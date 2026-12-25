@@ -5,7 +5,6 @@ import {
 } from '@nestjs/common';
 import { FriendsService } from './friends.service';
 
-// Friend requests and profile privacy, against mocks only.
 
 const makePrisma = () => ({
   user: { findUnique: jest.fn(), findMany: jest.fn() },
@@ -17,7 +16,6 @@ const makePrisma = () => ({
     update: jest.fn(),
   },
   activity: { create: jest.fn() },
-  // Used by the privacy helper behind getUserProfile
   userSettings: { findMany: jest.fn() },
 });
 

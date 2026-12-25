@@ -1,7 +1,3 @@
-/**
- * User & Profile Types
- */
-
 export interface UserProfile {
   id: string;
   email: string;
@@ -107,7 +103,6 @@ export interface UpdateProfileRequest {
   avatar?: string;
 }
 
-// One row in the Friends / Followers / Following lists. Never carries an email.
 export type ConnectionType = "friends" | "followers" | "following";
 
 export interface ConnectionUser {
@@ -115,7 +110,6 @@ export interface ConnectionUser {
   name: string;
   username?: string | null;
   avatarUrl?: string | null;
-  // Null when a private account's bio is hidden from this viewer
   bio?: string | null;
   isPrivate: boolean;
   isFollowing: boolean;

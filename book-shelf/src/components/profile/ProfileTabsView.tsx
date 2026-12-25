@@ -20,7 +20,6 @@ function CoverBox({
   return <BookCover title={title} author={author} src={coverUrl} />;
 }
 
-// Placeholder grid with the same shape as the real one, so nothing shifts
 function CoverGridSkeleton({ count = 4 }: { count?: number }) {
   return (
     <div
@@ -55,7 +54,6 @@ export default function ProfileTabsView() {
   const [isLoadingDiary, setIsLoadingDiary] = useState(true);
   const [isLoadingReviews, setIsLoadingReviews] = useState(true);
 
-  // Fetch Favorite Books (and again whenever they change on the Favorites page)
   useEffect(() => {
     async function loadFavorites(showSpinner: boolean) {
       try {
@@ -75,17 +73,14 @@ export default function ProfileTabsView() {
     return () => window.removeEventListener(FAVORITES_UPDATED_EVENT, refresh);
   }, []);
 
-  // Fetch Library Data using existing endpoints safely
   useEffect(() => {
     async function loadLibraryData() {
       try {
         setIsLoadingLibrary(true);
 
-        // Finished books from diary endpoint
         const diaryRes = await fetchApi<DiaryGroupItem[]>("/users/me/diary");
         setDiaryBooks(Array.isArray(diaryRes) ? diaryRes : []);
 
-        // Want to read books with corrected leading slash and object structure handling
         const wantRes = await fetchApi<any>("/books/want-to-read");
         const booksArray =
           wantRes?.books || (Array.isArray(wantRes) ? wantRes : []);
@@ -101,7 +96,6 @@ export default function ProfileTabsView() {
     void loadLibraryData();
   }, []);
 
-  // Fetch Diary Data for the Diary Tab
   useEffect(() => {
     async function loadDiary() {
       try {
@@ -117,7 +111,6 @@ export default function ProfileTabsView() {
     void loadDiary();
   }, []);
 
-  // Fetch Reviews Data
   useEffect(() => {
     async function loadReviews() {
       try {
@@ -136,7 +129,6 @@ export default function ProfileTabsView() {
   const countBooks = (groups: DiaryGroupItem[]) =>
     groups.reduce((n, g) => n + g.books.length, 0);
 
-  // Live counts for the tab pills; hidden until the data has loaded
   const tabCounts: Record<"library" | "diary" | "reviews", number | null> = {
     library: isLoadingLibrary
       ? null
@@ -147,7 +139,6 @@ export default function ProfileTabsView() {
 
   return (
     <div className="min-w-0 space-y-6">
-      {/* Favorite Books */}
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-3">
           <h2 className="font-serif text-lg font-semibold tracking-tight text-ink md:text-xl">
@@ -198,7 +189,6 @@ export default function ProfileTabsView() {
         )}
       </div>
 
-      {/* Tabs */}
       <div
         role="tablist"
         aria-label="Profile sections"
@@ -233,7 +223,6 @@ export default function ProfileTabsView() {
         })}
       </div>
 
-      {/* Tab 1: Library (Finished books via diary grouped format + Want to Read) */}
       {activeTab === "library" &&
         (isLoadingLibrary ? (
           <div className="space-y-6 animate-pulse">
@@ -242,7 +231,6 @@ export default function ProfileTabsView() {
           </div>
         ) : (
           <div className="space-y-8">
-            {/* Finished Books Section */}
             <div className="space-y-3">
               <h3 className="font-serif font-bold text-lg text-ink dark:text-ink">
                 Finished Books
@@ -282,7 +270,6 @@ export default function ProfileTabsView() {
               )}
             </div>
 
-            {/* Want to Read Section */}
             <div className="space-y-3 pt-4 border-t border-line dark:border-line">
               <h3 className="font-serif font-bold text-lg text-ink dark:text-ink">
                 Want to Read ({wantToReadBooks.length})
@@ -315,7 +302,6 @@ export default function ProfileTabsView() {
           </div>
         ))}
 
-      {/* Tab 2: Diary */}
       {activeTab === "diary" &&
         (isLoadingDiary ? (
           <div className="space-y-4 animate-pulse">
@@ -383,7 +369,6 @@ export default function ProfileTabsView() {
           </div>
         ))}
 
-      {/* Tab 3: Reviews */}
       {activeTab === "reviews" &&
         (isLoadingReviews ? (
           <div className="space-y-4 animate-pulse">

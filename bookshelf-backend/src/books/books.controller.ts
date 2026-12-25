@@ -105,13 +105,13 @@ export class BooksController {
   @Get('search')
   async searchBooks(
     @Request() req: any,
-    @Query('q') query?: string, // Global search bar input
-    @Query('title') title?: string, // Title filter dropdown
-    @Query('author') author?: string, // Author filter dropdown
-    @Query('genre') genre?: string, // Genre filter dropdown
-    @Query('releaseDate') releaseDate?: string, // Release Date filter
-    @Query('language') language?: string, // Language filter
-    @Query('isbn') isbn?: string, // ISBN filter
+    @Query('q') query?: string,
+    @Query('title') title?: string,
+    @Query('author') author?: string,
+    @Query('genre') genre?: string,
+    @Query('releaseDate') releaseDate?: string,
+    @Query('language') language?: string,
+    @Query('isbn') isbn?: string,
     @Query('page') page: number = 1,
     @Query('limit') limit: number = 10,
   ) {

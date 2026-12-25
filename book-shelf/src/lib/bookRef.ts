@@ -1,8 +1,5 @@
 import { BookSuggestion } from "@/types";
 
-// What POST /books/add needs to identify a book: books already in the app are
-// referenced by id; external ones send their details so the backend can create
-// the record (including the real cover and page count).
 export function toBookRef(book: BookSuggestion) {
   if (book.id) return { bookId: book.id };
   return {

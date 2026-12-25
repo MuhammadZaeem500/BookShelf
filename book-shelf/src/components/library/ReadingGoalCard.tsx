@@ -7,7 +7,6 @@ export default function ReadingGoalCard({
   booksRead,
   targetBooks,
 }: ReadingGoalProps) {
-  // Prevent division by zero if targetBooks is 0
   const safeTarget = targetBooks > 0 ? targetBooks : 1;
   const percentage = Math.min(Math.round((booksRead / safeTarget) * 100), 100);
   const remaining = Math.max(targetBooks - booksRead, 0);

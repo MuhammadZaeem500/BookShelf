@@ -1,8 +1,3 @@
-/**
- * Penguin Random House API Service
- * Fetches book data from the Penguin Random House API
- */
-
 interface PenguinBook {
   isbn: string;
   title: string;
@@ -48,9 +43,8 @@ interface RawPenguinSearchResponse {
   results?: RawPenguinBook[];
 }
 
-// Cache to avoid excessive API calls
 const requestCache = new Map<string, { data: unknown; timestamp: number }>();
-const CACHE_DURATION = 1000 * 60 * 60; // 1 hour
+const CACHE_DURATION = 1000 * 60 * 60;
 
 function getCacheKey(endpoint: string, params: Record<string, unknown>): string {
   return `${endpoint}:${JSON.stringify(params)}`;
@@ -89,9 +83,6 @@ function mapRawPenguinBook(book: RawPenguinBook): PenguinBook {
 }
 
 export const penguinApiService = {
-  /**
-   * Search for books by query
-   */
   async searchBooks(
     query: string,
     options: {
@@ -149,9 +140,6 @@ export const penguinApiService = {
     }
   },
 
-  /**
-   * Get book details by ISBN
-   */
   async getBookByIsbn(isbn: string): Promise<PenguinBook | null> {
     const cacheKey = getCacheKey("/isbn", { isbn });
     const cached = getFromCache(cacheKey);
@@ -192,9 +180,6 @@ export const penguinApiService = {
     }
   },
 
-  /**
-   * Search books by genre/category
-   */
   async getBooksByGenre(
     genre: string,
     options: { limit?: number; offset?: number } = {}
@@ -244,9 +229,6 @@ export const penguinApiService = {
     }
   },
 
-  /**
-   * Clear cache (useful for testing)
-   */
   clearCache(): void {
     requestCache.clear();
   },

@@ -21,7 +21,7 @@ type NotificationPage = {
   unreadCount: number;
 };
 
-const PANEL_WIDTH_PX = 384; // Tailwind w-96
+const PANEL_WIDTH_PX = 384;
 const subscribeNoop = () => () => {};
 
 export default function NotificationDropdown({
@@ -31,7 +31,6 @@ export default function NotificationDropdown({
   const toast = useToast();
   const { token } = useAuth();
   const panelRef = useRef<HTMLElement | null>(null);
-  // Portal target only exists in the browser; false during SSR and first hydration pass
   const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
   const [anchor, setAnchor] = useState<{ left: number; top: number } | null>(null);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
@@ -154,8 +153,6 @@ export default function NotificationDropdown({
     router.push(destination);
   };
 
-  // Desktop only: anchor the panel under the bell, right-aligned to it.
-  // Recomputed on resize/scroll while open.
   useEffect(() => {
     if (!isOpen) return;
     const updateAnchor = () => {
@@ -172,8 +169,6 @@ export default function NotificationDropdown({
     };
   }, [isOpen, triggerRef]);
 
-  // Close on a pointer press outside both the panel and the bell button.
-  // The bell toggles itself through its own onClick, so it is excluded here.
   useEffect(() => {
     if (!isOpen) return;
     const handlePointerDown = (event: PointerEvent) => {

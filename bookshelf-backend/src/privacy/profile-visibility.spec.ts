@@ -21,7 +21,6 @@ describe('profile visibility', () => {
 
   it('hides a private account unless the viewer is an approved follower', async () => {
     prisma.userSettings.findMany.mockResolvedValue([{ userId: 'p1' }, { userId: 'p2' }]);
-    // The viewer follows p1 (approved). p2 has only a pending request or none.
     prisma.friendship.findMany.mockResolvedValue([{ receiverId: 'p1' }]);
 
     const visible = await visibleUserIds(prisma as any, 'me', ['p1', 'p2', 'a']);
@@ -34,7 +33,6 @@ describe('profile visibility', () => {
   });
 
   it('does not treat a private account following the viewer as approval', async () => {
-    // Only the reverse direction exists (the private account follows the viewer)
     prisma.userSettings.findMany.mockResolvedValue([{ userId: 'p1' }]);
     prisma.friendship.findMany.mockResolvedValue([]);
 

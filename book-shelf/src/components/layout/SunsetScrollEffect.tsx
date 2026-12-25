@@ -2,10 +2,6 @@
 
 import { useEffect, useRef } from "react";
 
-/**
- * A quiet sunset backdrop. Modern browsers use a CSS scroll timeline; other
- * desktop browsers get a requestAnimationFrame fallback. Phones keep it still.
- */
 export default function SunsetScrollEffect() {
   const sunRef = useRef<HTMLSpanElement>(null);
 

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 
-// Signed-in pages: not for search engines, and no canonical URL
 export const metadata: Metadata = {
   title: "My library",
   robots: { index: false, follow: false },

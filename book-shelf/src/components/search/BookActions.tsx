@@ -14,14 +14,11 @@ import { notifyLibraryUpdated } from "@/lib/events";
 import { toBookRef } from "@/lib/bookRef";
 import { BookSuggestion } from "@/types";
 import dynamic from "next/dynamic";
-// Opened on demand only; every search result renders this component
 const AddToLibraryModal = dynamic(() => import("@/components/library/AddToLibraryModal"), { ssr: false });
 import { useToast } from "@/components/ui/Toast";
 
 type ShelfStatus = BookSuggestion["userStatus"];
 
-// "Start reading" puts the book in Continue Reading; "Add as read" opens the
-// modal for books the reader finished earlier (date, rating, review).
 export default function BookActions({ book }: { book: BookSuggestion }) {
   const toast = useToast();
   const [status, setStatus] = useState<ShelfStatus>(book.userStatus);
@@ -29,7 +26,6 @@ export default function BookActions({ book }: { book: BookSuggestion }) {
   const [error, setError] = useState<string | null>(null);
   const [showModal, setShowModal] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  // Removing deletes the reader's rating and review too, so it takes two taps
   const [confirmRemove, setConfirmRemove] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 

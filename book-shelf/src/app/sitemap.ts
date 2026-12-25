@@ -2,8 +2,6 @@ import type { MetadataRoute } from "next";
 import { GENRES } from "@/lib/genres";
 import { SITE_URL } from "@/lib/seo";
 
-// Public, indexable, high-value pages only. Signed-in pages, auth flows, and
-// share cards (which can be private or empty) are intentionally excluded.
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticPages: Array<{
     path: string;

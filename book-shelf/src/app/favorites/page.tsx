@@ -18,14 +18,12 @@ import FavoritePicker from "@/components/favorites/FavoritePicker";
 import BookCover from "@/components/ui/BookCover";
 import { useToast } from "@/components/ui/Toast";
 
-// Every book the reader pinned as a favorite, with add and remove.
 export default function FavoriteBooksPage() {
   const toast = useToast();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [removingId, setRemovingId] = useState<string | null>(null);
   const [sharingBook, setSharingBook] = useState<BookGridItem | null>(null);
 
-  // Cached and refetched by RTK Query whenever a favorite or library entry changes
   const { data: favoriteRows, isLoading: loading, error: favoritesError, refetch } =
     useGetFavoriteBooksQuery();
   const [setFavorite] = useSetFavoriteMutation();
@@ -46,7 +44,6 @@ export default function FavoriteBooksPage() {
   const loadError = favoritesError ? describeLoadError(favoritesError) : null;
 
   useEffect(() => {
-    // Changed from the picker, or from another tab of the app
     const refresh = () => void refetch();
     window.addEventListener(FAVORITES_UPDATED_EVENT, refresh);
     return () => window.removeEventListener(FAVORITES_UPDATED_EVENT, refresh);
@@ -101,8 +98,6 @@ export default function FavoriteBooksPage() {
                 : `${books.length} ${books.length === 1 ? "book" : "books"} pinned to your profile`}
             </p>
           </div>
-          {/* The picker copies the current favorites when it opens, so wait
-              until they have loaded */}
           <button
             type="button"
             onClick={() => setPickerOpen(true)}

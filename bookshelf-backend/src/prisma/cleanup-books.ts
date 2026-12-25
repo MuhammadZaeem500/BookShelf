@@ -1,22 +1,3 @@
-/**
- * Cleans up the Book table: merges duplicate books and removes books that have
- * no cover. DRY RUN by default: nothing changes unless --commit is passed.
- *
- *   npm run cleanup:books
- *   npm run cleanup:books -- --commit
- *   npm run cleanup:books -- --commit --include-in-use
- *
- * Duplicates (same title + author, ignoring case/spacing) are merged into one
- * book: readers' library entries and reviews move to the copy that is kept,
- * and it receives any details it was missing (cover, ISBN, page count, ...).
- *
- * Deleting a book also deletes every reader's library entry and review for it
- * (the schema cascades). So books without a cover are only removed when nobody
- * has them on a shelf or has reviewed them; --include-in-use removes those
- * too, together with the readers' entries.
- *
- * Before any change, the affected rows are saved to backups/*.json.
- */
 import { config } from 'dotenv';
 import { mkdirSync, writeFileSync } from 'fs';
 import { join } from 'path';
@@ -55,7 +36,6 @@ const STATUS_RANK: Record<ReadingStatus, number> = {
   READ: 3,
 };
 
-// A review with text beats one without; a rating beats nothing
 const reviewScore = (r: { content: string | null; rating: number | null }) =>
   (r.content?.trim() ? 2 : 0) + (r.rating !== null ? 1 : 0);
 
@@ -63,9 +43,6 @@ async function mergeGroup({ survivor, duplicates, inherit }: DuplicateGroup) {
   await prisma.$transaction(
     async (tx) => {
       for (const dup of duplicates) {
-        // Library entries: move to the survivor. If the reader already has the
-        // survivor, keep whichever is further along (the other goes away with
-        // the duplicate below).
         const entries = await tx.userBook.findMany({
           where: { bookId: dup.id },
         });
@@ -89,7 +66,6 @@ async function mergeGroup({ survivor, duplicates, inherit }: DuplicateGroup) {
           });
         }
 
-        // Reviews: same idea
         const reviews = await tx.review.findMany({ where: { bookId: dup.id } });
         for (const review of reviews) {
           const existing = await tx.review.findUnique({
@@ -111,7 +87,6 @@ async function mergeGroup({ survivor, duplicates, inherit }: DuplicateGroup) {
           });
         }
 
-        // Favorite flags live on UserBook, so move those relationships with the shelf row.
         const favoriteEntries = await tx.userBook.findMany({ where: { bookId: dup.id, isFavorite: true } });
         for (const entry of favoriteEntries) {
           const existing = await tx.userBook.findUnique({ where: { userId_bookId: { userId: entry.userId, bookId: survivor.id } } });
@@ -122,11 +97,9 @@ async function mergeGroup({ survivor, duplicates, inherit }: DuplicateGroup) {
           await tx.userBook.update({ where: { id: entry.id }, data: { bookId: survivor.id } });
         }
 
-        // Anything left on the duplicate (entries that lost) goes with it
         await tx.book.delete({ where: { id: dup.id } });
       }
 
-      // After the duplicates are gone, so a copied ISBN can't collide
       if (Object.keys(inherit).length > 0) {
         await tx.book.update({
           where: { id: survivor.id },
@@ -265,7 +238,6 @@ async function main() {
   const backup = await writeBackup(plan);
   console.log(`\nBackup written to ${backup}`);
 
-  // Merge duplicates first so covers/details move to the copy that is kept
   const failed = new Set<string>();
   let merged = 0;
   for (const group of plan.groups) {
@@ -282,14 +254,12 @@ async function main() {
     }
   }
 
-  // Never delete a book whose duplicates failed to merge
   const removeIds = plan.remove
     .map((book) => book.id)
     .filter((id) => !failed.has(id));
   const removed = await prisma.book.deleteMany({
     where: {
       id: { in: removeIds },
-      // Database-level guard: unless asked, never delete a book readers use
       ...(opts.includeInUse
         ? {}
         : {

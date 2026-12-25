@@ -3,7 +3,6 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import NotificationDropdown from "./NotificationDropdown";
 import { fetchApi } from "@/lib/api";
 
-// The dropdown talks to the app's router, toast and auth; none are under test here
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn() }),
 }));
@@ -29,7 +28,6 @@ const notification = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
-// Answers the dropdown's list request from the given page, and records calls
 const serve = (page: { items: unknown[]; unreadCount: number }) => {
   vi.mocked(fetchApi).mockImplementation(async (endpoint: string) => {
     if (endpoint.startsWith("/notifications?")) {

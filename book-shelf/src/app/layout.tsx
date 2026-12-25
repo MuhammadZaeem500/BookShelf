@@ -17,7 +17,6 @@ import {
 } from "@/lib/seo";
 import "./globals.css";
 
-// Editorial serif for titles and headers, crisp sans for UI and body copy
 const lora = Lora({
   subsets: ["latin"],
   display: "swap",
@@ -28,15 +27,12 @@ const jakarta = Plus_Jakarta_Sans({
   display: "swap",
   variable: "--font-jakarta",
 });
-// Body font. Loaded by next/font, so it is self-hosted and never blocks render
 const montserrat = Montserrat({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-montserrat",
 });
 
-// Defaults for every page. Pages set their own title; canonical links are set
-// per page, so nothing here points every page at the homepage.
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: SITE_NAME,
@@ -57,9 +53,7 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     images: [TWITTER_IMAGE],
   },
-  // Home-screen name and standalone behaviour on iOS
   appleWebApp: { capable: true, title: SITE_NAME, statusBarStyle: "default" },
-  // iOS Safari reads this name for standalone mode; Next only emits the generic one
   other: { "apple-mobile-web-app-capable": "yes" },
   icons: {
     icon: [
@@ -70,7 +64,6 @@ export const metadata: Metadata = {
   },
 };
 
-// Browser and status-bar colour follows the light and dark canvas tokens
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#F7F3EC" },

@@ -5,7 +5,6 @@ import { useAuth } from "@/context/AuthContext";
 import Link from "next/link";
 import BooksCard from "@/components/home/BooksCard";
 import dynamic from "next/dynamic";
-// Opened on demand only, so it stays out of the first load
 const RecommendationBreakdownModal = dynamic(() => import("@/components/recommended/RecommendationBreakdownModal"), { ssr: false });
 import { notifyLibraryUpdated } from "@/lib/events";
 import ContinueReadingCard from "@/components/home/ContinueReadingCard";
@@ -46,8 +45,6 @@ const formatTimeAgo = (dateString: string) => {
   return `${Math.floor(diffInSeconds / 86400)}d ago`;
 };
 
-// Same footprint as ContinueReadingCard (432px tall on phones, 368px from sm
-// up), so the sections below don't move when the real card replaces it.
 function HeroSkeleton() {
   return (
     <div
@@ -79,7 +76,6 @@ export default function Home() {
   const [friendsActivity, setFriendsActivity] = useState<FriendActivityProps[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
 
-  // States for database books modal
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [databaseBooks, setDatabaseBooks] = useState<BookGridItem[]>([]);
   const [loadingBooks, setLoadingBooks] = useState<boolean>(false);
@@ -131,8 +127,6 @@ export default function Home() {
               ? act.user.email[0].toUpperCase()
               : "U";
 
-          // Say what the friend actually did with the book. (Follows and
-          // books logged as "read earlier" never reach this feed.)
           let actionText: FriendActivityProps["action"] = "is reading";
           const did = act.metadata?.actionText;
           if (act.type === "REVIEW_ADDED" || did === "reviewed") {
@@ -169,8 +163,6 @@ export default function Home() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadDashboardData();
 
-    // A book was started / logged from the search bar. The active book may have
-    // changed, so close the book picker, which would otherwise cover its buttons.
     const onLibraryUpdated = () => {
       setIsSearchOpen(false);
       void loadDashboardData();
@@ -186,8 +178,6 @@ export default function Home() {
   const handleAddRecommended = async (book: { id?: string; title: string }) => {
     if (!book.id) return;
     try {
-      // Saved by id so the exact recommended book is used (matching by title
-      // can pick a different copy of the same book).
       await fetchApi("/books/add", {
         method: "POST",
         body: JSON.stringify({ bookId: book.id, status: "WANT_TO_READ" }),
@@ -250,7 +240,6 @@ export default function Home() {
     }
   };
 
-  // Same shelf actions as the recommendations: save to Want to Read or start reading
   const addPopularToShelf = async (status: "WANT_TO_READ" | "READING") => {
     if (!selectedPopular) return;
     try {
@@ -271,16 +260,12 @@ export default function Home() {
     }
   };
 
-  // The homepage shows a short preview; "See all" opens the /recommended-for-you page
   const displayedRecommendations = recommendedBooks.slice(0, 4);
 
   return (
     <div className="p-6 space-y-8 max-w-auto mx-auto relative">
-      {/* 1. Continue Reading Section / Add Trigger */}
       {currentlyReading ? (
         <ContinueReadingCard
-          // Remount per book so page/progress state never leaks from the
-          // previous book when a new one is started from the search bar.
           key={currentlyReading.book?.id}
           bookId={currentlyReading.book?.id}
           title={currentlyReading.book?.title || "Currently Reading"}
@@ -316,7 +301,6 @@ export default function Home() {
           </div>
         )}
 
-      {/* Database Books Selection Modal */}
       {isSearchOpen && (
         <div className="fixed inset-0 bg-scrim/40 z-50 flex items-center justify-center p-4">
           <div className="liquid-glass rounded-3xl w-full max-w-[calc(100vw-2rem)] sm:max-w-lg max-h-[85dvh] overflow-y-auto p-4 sm:p-6 space-y-4 flex flex-col shadow-xl">
@@ -388,7 +372,6 @@ export default function Home() {
         </div>
       )}
 
-      {/* 2. Popular This Week Section */}
       <section>
         <h2 className="text-2xl font-bold text-ink">Popular This Week</h2>
         <p className="text-sm text-ink-soft mb-6">
@@ -479,9 +462,7 @@ export default function Home() {
         />
       )}
 
-      {/* 3. Main Grid: Friends Reading & Recommended */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-6xl mx-auto">
-        {/* Friends Activity */}
         <section className="space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="font-serif font-bold text-2xl text-ink">
@@ -521,7 +502,6 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Recommended Books Section */}
         <section className="space-y-3">
           <div className="flex items-center justify-between">
             <div>

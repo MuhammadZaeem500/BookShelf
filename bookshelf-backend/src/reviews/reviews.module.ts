@@ -7,7 +7,7 @@ import { ActivityFeedModule } from '../activity-feed/activity-feed.module';
 @Module({
   imports: [
     PrismaModule,
-    ActivityFeedModule, // <--- 2. Add it to imports here
+    ActivityFeedModule,
   ],
   controllers: [ReviewsController],
   providers: [ReviewsService],

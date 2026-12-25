@@ -16,8 +16,6 @@ interface BookSearchResultsProps {
   people: TypeAheadState<UserSearchResult>;
 }
 
-// The body of the search dropdown: a Books / People switch, then status
-// messages or one row per match.
 export default function BookSearchResults({
   query,
   minLength,
@@ -30,7 +28,6 @@ export default function BookSearchResults({
     <p className={`px-4 py-6 text-sm text-center ${tone}`}>{text}</p>
   );
 
-  // Same row height as a real result, so nothing jumps when data arrives
   const skeleton = (
     <ul aria-busy="true" aria-label="Loading results">
       {[0, 1, 2].map((i) => (
@@ -50,7 +47,6 @@ export default function BookSearchResults({
     return message(`Keep typing — at least ${minLength} characters.`);
   }
 
-  // Until the reader picks a tab, show whichever side has matches (books first)
   const tab: Tab =
     chosen ??
     (books.results.length === 0 && people.results.length > 0

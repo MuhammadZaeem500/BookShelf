@@ -58,7 +58,6 @@ export default function SignUpPage() {
         }),
       });
 
-      // Carry the registered address forward; the username never goes in the email field
       router.push(`/auth/verify-email?email=${encodeURIComponent(formData.email.trim().toLowerCase())}`);
     } catch (err: unknown) {
       const message = err && typeof err === "object" && "message" in err

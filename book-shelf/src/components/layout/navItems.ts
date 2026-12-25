@@ -12,14 +12,11 @@ import {
 
 export interface NavItem {
   label: string;
-  // Short enough for a phone's bottom bar
   shortLabel: string;
   href: string;
   icon: ElementType;
 }
 
-// Every page. The left sidebar (desktop) and the bottom bar (phones and
-// tablets) both read this list, so adding a page here adds it to both.
 export const navItems: NavItem[] = [
   { label: "Home", shortLabel: "Home", href: "/home", icon: Home },
   { label: "Search", shortLabel: "Search", href: "/search", icon: Search },

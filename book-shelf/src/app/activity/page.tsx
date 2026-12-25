@@ -49,7 +49,6 @@ export default function ActivityPage() {
   const [loadFailed, setLoadFailed] = useState<boolean>(false);
 
   useEffect(() => {
-    // Ignore a response that arrives after the reader switched tabs
     let cancelled = false;
 
     async function loadFeed(showSpinner: boolean) {
@@ -72,8 +71,6 @@ export default function ActivityPage() {
       }
     }
 
-    // Books started / logged or people followed from the search bar show up
-    // here without a page refresh.
     const refresh = () => loadFeed(false);
     window.addEventListener(LIBRARY_UPDATED_EVENT, refresh);
     window.addEventListener(FOLLOWING_UPDATED_EVENT, refresh);
@@ -86,8 +83,6 @@ export default function ActivityPage() {
     };
   }, [activeTab]);
 
-  // The backend already scopes the feed per tab (me | friends). Follow entries
-  // belong to "My Activity" only: friends' follows are never shown.
   const filteredActivities =
     activeTab === "friends"
       ? activities.filter((a) => !isFollowActivity(a.type))
@@ -135,7 +130,6 @@ export default function ActivityPage() {
         Activity
       </h1>
 
-      {/* Tab Controls */}
       <div className="liquid-glass bg-transparent p-1 border border-line dark:border-line rounded-2xl flex items-center">
         <button
           onClick={() => setActiveTab("my")}
@@ -159,7 +153,6 @@ export default function ActivityPage() {
         </button>
       </div>
 
-      {/* Activity List Container */}
       <div className="liquid-glass bg-transparent border border-line dark:border-line rounded-3xl overflow-hidden divide-y divide-line dark:divide-line shadow-sm min-h-50">
         {loading ? (
           <div className="p-12 text-center text-sm text-muted">
@@ -177,7 +170,6 @@ export default function ActivityPage() {
           </div>
         ) : (
           filteredActivities.map((item) => {
-            // Who I followed / who followed me (My Activity only)
             if (isFollowActivity(item.type)) {
               return <FollowActivityRow key={item.id} item={item} />;
             }
@@ -191,7 +183,6 @@ export default function ActivityPage() {
             const readOn = formatReadDate(item.metadata?.readOn);
 
             return activeTab === "my" ? (
-              /* MY ACTIVITY ITEM */
               <div
                 key={item.id}
                 className="p-4 sm:p-5 flex items-start justify-between gap-4 hover:bg-subtle/40 transition-colors"
@@ -244,7 +235,6 @@ export default function ActivityPage() {
                 </div>
               </div>
             ) : (
-              /* FRIENDS' ACTIVITY ITEM */
               <div
                 key={item.id}
                 className="p-4 sm:p-5 flex items-start justify-between gap-4 hover:bg-subtle/40 transition-colors"

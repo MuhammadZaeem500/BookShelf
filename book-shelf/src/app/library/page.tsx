@@ -19,7 +19,6 @@ interface BookToDelete {
 export default function MyLibrary() {
   const toast = useToast();
   const [selectedMonth, setSelectedMonth] = useState<string>("All");
-  // The diary is cached by RTK Query; deletes and other shelf changes refetch it
   const { data: diary, isLoading: loading, refetch } = useGetDiaryQuery();
   const { data: readingRows = [] } = useGetReadingBooksQuery();
   const [tab, setTab] = useState<"finished" | "reading" | null>(null);
@@ -29,8 +28,6 @@ export default function MyLibrary() {
     () => (diary ?? []).reduce((count, group) => count + (group.books?.length ?? 0), 0),
     [diary],
   );
-  // Finished books are the diary. With nothing finished yet but a book in
-  // progress, open on Reading instead of an empty page.
   const activeTab = tab ?? (totalBooksRead === 0 && readingRows.length > 0 ? "reading" : "finished");
   const availableMonths = useMemo(() => {
     const months = new Set<string>();
@@ -70,7 +67,6 @@ export default function MyLibrary() {
   };
 
   useEffect(() => {
-    // A book was logged as read from the search bar
     const refresh = () => void refetch();
     window.addEventListener(LIBRARY_UPDATED_EVENT, refresh);
     return () => window.removeEventListener(LIBRARY_UPDATED_EVENT, refresh);

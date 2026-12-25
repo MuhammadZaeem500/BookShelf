@@ -1,6 +1,3 @@
-// Pure planning for the book clean-up script (src/prisma/cleanup-books.ts):
-// which books are duplicates of each other, and which have no cover. Nothing
-// here touches the database, so it can be tested and dry-run safely.
 import { bookKey } from './prh.mapper';
 
 export interface CleanupBook {
@@ -16,11 +13,9 @@ export interface CleanupBook {
   coverImage: string | null;
   pageCount: number | null;
   createdAt: Date;
-  // Library entries + reviews that point at this book
   usage: number;
 }
 
-// Details a surviving copy can take from the copies merged into it
 const FILLABLE = [
   'isbn',
   'googleId',
@@ -35,15 +30,12 @@ const FILLABLE = [
 export interface DuplicateGroup {
   survivor: CleanupBook;
   duplicates: CleanupBook[];
-  // Fields the survivor lacked and will receive from a duplicate
   inherit: Record<string, unknown>;
 }
 
 export interface CleanupPlan {
   groups: DuplicateGroup[];
-  // Books (after merging) that have no cover and will be deleted
   remove: CleanupBook[];
-  // No cover, but someone has them on a shelf: kept unless includeInUse
   keptWithoutCover: CleanupBook[];
 }
 
@@ -61,8 +53,6 @@ function completeness(book: CleanupBook): number {
   return FILLABLE.filter((key) => has(book[key])).length;
 }
 
-// Keep the copy readers already use (fewest records to move), then the most
-// complete one, then the oldest.
 function byPreference(a: CleanupBook, b: CleanupBook): number {
   return (
     b.usage - a.usage ||
@@ -85,7 +75,6 @@ export function planCleanup(
   }
 
   const groups: DuplicateGroup[] = [];
-  // What each book will look like once duplicates have been merged
   const afterMerge: CleanupBook[] = [];
 
   for (const list of byKey.values()) {

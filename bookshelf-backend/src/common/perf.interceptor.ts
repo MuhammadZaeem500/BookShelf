@@ -7,11 +7,6 @@ import {
 } from '@nestjs/common';
 import { Observable, finalize } from 'rxjs';
 
-/**
- * Logs how long each request took, for example:
- *   [Perf] GET /activities?limit=20 -> 200 in 4.2ms
- * Run the same request twice to compare a cold response with a cached one.
- */
 @Injectable()
 export class PerfInterceptor implements NestInterceptor {
   private readonly logger = new Logger('Perf');

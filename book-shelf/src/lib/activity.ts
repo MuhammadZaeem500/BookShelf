@@ -1,5 +1,3 @@
-// Follow entries exist only in "My Activity" (the backend never sends them in
-// the friends feed): who I followed and who followed me.
 export function isFollowActivity(type: string): boolean {
   return type === "FOLLOW_SENT" || type === "FOLLOW_RECEIVED";
 }
@@ -15,8 +13,6 @@ export function formatTimeAgo(dateString: string): string {
   return `${Math.floor(diffInSeconds / 86400)}d ago`;
 }
 
-// "Date read" is stored as noon UTC for the chosen calendar day, so format it
-// in UTC to keep the day the reader picked in every time zone.
 export function formatReadDate(iso?: string): string | null {
   if (!iso) return null;
   const date = new Date(iso);

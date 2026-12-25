@@ -20,7 +20,6 @@ export async function GET(request: NextRequest) {
   if (!(["http:", "https:"].includes(target.protocol) && allowedHost)) {
     return new Response("Unsupported image host", { status: 400 });
   }
-  // Follow redirects here so the browser gets the image in one response
   const upstream = await fetch(target, { cache: "force-cache", redirect: "follow" });
   if (!upstream.ok) return new Response("Cover unavailable", { status: upstream.status });
   const contentType = upstream.headers.get("content-type") || "image/jpeg";

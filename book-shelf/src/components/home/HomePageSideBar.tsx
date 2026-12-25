@@ -18,7 +18,6 @@ const genres = [
 export default function HomePageRightSidebar() {
   const handleGenreClick = (genre: string) => {
     console.log("Selected genre:", genre);
-    // router.push(`/library?genre=${encodeURIComponent(genre)}`);
   };
 
   return (

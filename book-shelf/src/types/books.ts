@@ -1,7 +1,3 @@
-/**
- * Books & Reading Types
- */
-
 export enum ReadingStatus {
   WANT_TO_READ = "WANT_TO_READ",
   CURRENTLY_READING = "CURRENTLY_READING",
@@ -60,10 +56,7 @@ export interface PopularBook {
   logCount?: number;
 }
 
-// A book suggested by GET /books/recommended
 export interface RecommendedBook {
-  // True when this book matches the reader's authors or genres. False means
-  // it is part of the starter / popular list.
   matchesTaste?: boolean;
   id: string;
   title: string;

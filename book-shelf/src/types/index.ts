@@ -1,12 +1,5 @@
-/**
- * Central exports for all types
- * Import types from here for consistency across the app
- */
-
-// API & Error Types
 export { ApiError, type ApiResponse } from "./api";
 
-// Authentication
 export {
   type AuthResponse,
   type AuthContextType,
@@ -21,7 +14,6 @@ export {
   type VerifyEmailRequest,
 } from "./auth";
 
-// Books & Reading
 export {
   type AddBookRequest,
   type Book,
@@ -45,7 +37,6 @@ export {
   ReadingStatus as ReadingStatusEnum,
 } from "./books";
 
-// Users & Profiles
 export {
   type ConnectionUser,
   type ConnectionType,
@@ -64,7 +55,6 @@ export {
   type WeeklyStats,
 } from "./users";
 
-// Reviews & Diary
 export {
   type DateGroup,
   type DiaryEntry,
@@ -74,7 +64,6 @@ export {
   type ReviewItem,
 } from "./reviews";
 
-// Friends & Social
 export {
   type AuthorItem,
   type Friend,
@@ -82,7 +71,6 @@ export {
   type SearchUserResult,
 } from "./friends";
 
-// Activities
 export {
   type Activity,
   type ActivityApiResponse,
@@ -92,7 +80,6 @@ export {
   type TimelineResponse,
 } from "./activities";
 
-// Search
 export {
   type BookSuggestion,
   type LibraryBookResult,
@@ -100,7 +87,6 @@ export {
   type UserSearchResult,
 } from "./search";
 
-// Component Props
 export {
   type AccordionItemProps,
   type AddBookModalProps,

@@ -9,8 +9,6 @@ import WantToReadRow from "@/components/library/WantToReadRow";
 import AddBookModal from "@/components/library/AddBookModal";
 import { WantToReadBook, WantToReadResponse } from "@/types";
 
-// Every book the reader saved for later (for example with the + on
-// "Recommended for You"), each with a next step.
 export default function WantToReadPage() {
   const [books, setBooks] = useState<WantToReadBook[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -20,7 +18,6 @@ export default function WantToReadPage() {
   const loadBooks = useCallback(async (showSpinner: boolean) => {
     try {
       if (showSpinner) setLoading(true);
-      // limit=0 asks for the whole list
       const res = await fetchApi<WantToReadResponse>(
         "/books/want-to-read?limit=0",
       );
@@ -37,7 +34,6 @@ export default function WantToReadPage() {
   useEffect(() => {
     loadBooks(true);
 
-    // A book was added from somewhere else (e.g. the search bar)
     const refresh = () => loadBooks(false);
     window.addEventListener(LIBRARY_UPDATED_EVENT, refresh);
     const openAddBook = () => setAddOpen(true);
@@ -48,8 +44,6 @@ export default function WantToReadPage() {
     };
   }, [loadBooks]);
 
-  // The row already finished its request; drop it right away instead of
-  // waiting for the list to reload.
   const handleMoved = (bookId: string) =>
     setBooks((prev) => prev.filter((book) => book.id !== bookId));
 

@@ -6,13 +6,10 @@ import { Star } from "lucide-react";
 const RATING_LABELS = ["", "Poor", "Fair", "Good", "Very good", "Excellent"];
 
 interface StarRatingInputProps {
-  // Whole or half stars, from 0 (not rated) to 5, in 0.5 steps
   value: number;
   onChange: (value: number) => void;
 }
 
-// Each star has a left half (n - 0.5) and a right half (n). Clicking the value
-// that is already selected clears the rating.
 export default function StarRatingInput({
   value,
   onChange,
@@ -20,7 +17,6 @@ export default function StarRatingInput({
   const [hover, setHover] = useState(0);
   const shown = hover || value;
 
-  // Which half of the star the pointer is over, as a rating value
   const valueAt = (
     e: React.MouseEvent<HTMLButtonElement>,
     star: number,
@@ -29,7 +25,6 @@ export default function StarRatingInput({
     return e.clientX - rect.left < rect.width / 2 ? star - 0.5 : star;
   };
 
-  // Arrow keys move by half a star; Home clears it, End gives five stars
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowRight" || e.key === "ArrowUp") {
       e.preventDefault();
@@ -63,7 +58,6 @@ export default function StarRatingInput({
         className="inline-flex items-center gap-0.5 rounded-lg"
       >
         {[1, 2, 3, 4, 5].map((n) => {
-          // How much of this star is filled: 0, 0.5 or 1
           const fill = Math.max(0, Math.min(1, shown - (n - 1)));
           return (
             <button

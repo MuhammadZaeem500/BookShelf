@@ -12,8 +12,6 @@ import { RecommendedBook } from "@/types";
 const PAGE_LIMIT = 30;
 const RECOMMENDATIONS_TIMEOUT_MS = 20000;
 
-// The full "Recommended for You" list. The homepage only previews a few and
-// links here with "See all".
 export default function RecommendedPage() {
   const { token } = useAuth();
   const [books, setBooks] = useState<RecommendedBook[]>([]);
@@ -27,7 +25,6 @@ export default function RecommendedPage() {
       setLoadFailed(false);
       const res = await fetchApi<RecommendedBook[]>(
         `/books/recommended?limit=${PAGE_LIMIT}`,
-        // A cold or stalled server must end in the retry state, not a spinner
         { timeoutMs: RECOMMENDATIONS_TIMEOUT_MS },
       );
       setBooks(Array.isArray(res) ? res : []);
@@ -45,10 +42,6 @@ export default function RecommendedPage() {
     void loadBooks();
   }, [token, loadBooks]);
 
-  // Personalized only when at least one book matches the reader's authors or
-  // genres. Otherwise this is the starter list, and is labelled as such.
-  // A list is the starter list only when the server says no book matched. A
-  // response without the flag (an older backend) keeps the personalized label.
   const personalized = !(books.length > 0 && books.every((book) => book.matchesTaste === false));
 
   return (

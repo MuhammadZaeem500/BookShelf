@@ -1,8 +1,3 @@
-/**
- * API Response & Error Types
- * Shared across all API services
- */
-
 export class ApiError extends Error {
   constructor(
     public status: number,

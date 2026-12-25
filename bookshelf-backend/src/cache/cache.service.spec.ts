@@ -1,7 +1,6 @@
 import { CacheService } from './cache.service';
 import { InvalidatesUsers } from './invalidates-users.decorator';
 
-// An in-memory stand-in for the Redis commands the cache uses
 const fakeRedis = () => {
   const store = new Map<string, string>();
   return {
@@ -72,7 +71,6 @@ describe('CacheService', () => {
     await cache.getOrSet('feed', 60, fetcher, 'u1');
     await cache.getOrSet('feed', 60, fetcher, 'u2');
 
-    // u1 was fetched again; u2 was still cached
     expect(fetcher).toHaveBeenCalledTimes(3);
   });
 

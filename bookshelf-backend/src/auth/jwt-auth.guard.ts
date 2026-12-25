@@ -30,7 +30,6 @@ export class JwtAuthGuard implements CanActivate {
             : 'book-shelf-development-secret'),
       });
 
-      // Attach the decoded user payload to the request object
       request['user'] = payload;
     } catch {
       throw new UnauthorizedException('Invalid or expired token');

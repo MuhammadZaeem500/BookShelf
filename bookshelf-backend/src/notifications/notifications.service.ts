@@ -13,7 +13,6 @@ interface NotifyInput {
   actorName: string;
   action: string;
   target?: string | null;
-  /** Skip if an identical notification was created within this many minutes */
   dedupeMinutes?: number;
 }
 
@@ -101,10 +100,6 @@ export class NotificationsService {
     return { success: true, deletedCount: result.count };
   }
 
-  /**
-   * Create a notification. Never throws: a notification failure must not
-   * break the action (login, logging a book, ...) that triggered it.
-   */
   async notify(userId: string, input: NotifyInput) {
     try {
       const preferenceKey = this.preferenceKey(input.type);
@@ -113,7 +108,6 @@ export class NotificationsService {
           where: { userId },
           select: { [preferenceKey]: true },
         });
-        // Missing preference rows intentionally use the historical defaults.
         if (
           preferences &&
           (preferences as Record<string, boolean | null>)[preferenceKey] === false
@@ -129,8 +123,6 @@ export class NotificationsService {
           where: {
             userId,
             type: input.type,
-            // Same actor only: two different people following you within the
-            // window must both notify.
             actorName: input.actorName,
             action: input.action,
             target,
@@ -171,7 +163,6 @@ export class NotificationsService {
     return null;
   }
 
-  /** Notification for the user's own book status change (reading/read/shelf) */
   bookStatus(userId: string, status: string, bookTitle: string) {
     if (status === 'READING') {
       return this.notify(userId, {
@@ -197,7 +188,6 @@ export class NotificationsService {
     });
   }
 
-  /** Security notification, shown as coming from "Security" */
   security(
     userId: string,
     action: string,

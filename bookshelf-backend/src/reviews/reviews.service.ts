@@ -11,7 +11,6 @@ import { PrismaService } from '../prisma/prisma.service';
 import { ActivityFeedService } from '../activity-feed/activity-feed.service';
 import { NotificationsService } from '../notifications/notifications.service';
 
-// Matches readers whose account is public (no settings row means public)
 const PUBLIC_READER_FILTER = {
   OR: [{ settings: null }, { settings: { publicProfile: true } }],
 };
@@ -49,7 +48,6 @@ export class ReviewsService {
       let targetBookId = dto.bookId;
       let book: any;
 
-      // 1. Resolve or create the book by title/author if bookId is missing
       if (!targetBookId) {
         if (!dto.title) {
           throw new BadRequestException('Either bookId or title is required.');
@@ -85,7 +83,6 @@ export class ReviewsService {
 
       const targetStatus = dto.status || ReadingStatus.WANT_TO_READ;
 
-      // 2. Upsert the UserBook relationship
       const previous = await this.prisma.userBook.findUnique({
         where: { userId_bookId: { userId, bookId: targetBookId } },
       });
@@ -108,7 +105,6 @@ export class ReviewsService {
 
       let review = null;
 
-      // 3. Create or update review if content or rating is provided
       if (dto.content || dto.rating) {
         const existingReview = await this.prisma.review.findFirst({
           where: { userId, bookId: targetBookId },
@@ -130,7 +126,6 @@ export class ReviewsService {
           });
         }
 
-        // 4. Log Review Activity
         await this.activityFeedService.logActivity(userId, 'REVIEW_ADDED', {
           title: book?.title || 'Untitled',
           author: book?.author || 'Unknown',
@@ -139,7 +134,6 @@ export class ReviewsService {
           review: review.content,
         });
       } else if (targetStatus === ReadingStatus.READ) {
-        // Log Finished Reading Activity if marked as read without a review
         await this.activityFeedService.logActivity(userId, 'LOGGED_BOOK', {
           title: book?.title || 'Untitled',
           author: book?.author || 'Unknown',
@@ -147,7 +141,6 @@ export class ReviewsService {
         });
       }
 
-      // 5. Notifications
       const title = book?.title || 'Untitled';
       if (!previous || previous.status !== targetStatus) {
         await this.notifications.bookStatus(userId, targetStatus, title);
@@ -183,8 +176,6 @@ export class ReviewsService {
     }
   }
 
-  // Average is always computed across every user's rating for the book, so a
-  // newly saved rating is averaged with all the previous ones.
   async getBookRatingStats(bookId: string) {
     const agg = await this.prisma.review.aggregate({
       where: { bookId, rating: { not: null } },
@@ -198,8 +189,6 @@ export class ReviewsService {
     };
   }
 
-  // Create or update the current user's rating/review for a book without
-  // touching their reading status (so the diary date does not move).
   @InvalidatesUsers((userId: string) => [userId])
   async saveReview(
     userId: string,
@@ -243,7 +232,6 @@ export class ReviewsService {
           },
         });
 
-    // Only announce the first review; later edits stay quiet
     if (!existing) {
       await this.activityFeedService.logActivity(userId, 'REVIEW_ADDED', {
         title: book.title,
@@ -302,7 +290,6 @@ export class ReviewsService {
     });
   }
 
-  // Cached for a minute per reader; progress updates invalidate it
   async getCurrentlyReading(userId: string) {
     return this.cache.getOrSet('currently-reading', 60, () => this.buildCurrentlyReading(userId), userId);
   }
@@ -320,7 +307,6 @@ export class ReviewsService {
     });
     if (!userBook) return null;
 
-    // Same progress fields the dashboard reads from /users/me/currently-reading
     return {
       ...userBook,
       currentPage: userBook.pagesRead,
@@ -328,8 +314,6 @@ export class ReviewsService {
     };
   }
 
-  // Popular this week is app-wide, so it can't be invalidated per user. It is
-  // cached for 5 minutes and is never more than 5 minutes stale.
   async getPopularBooks(limit = 6) {
     const safeLimit = Number.isInteger(limit) && limit > 0 ? Math.min(limit, 50) : 6;
     return this.cache.getOrSet(`popular:${safeLimit}`, 300, () => this.buildPopularBooks(safeLimit));
@@ -339,11 +323,6 @@ export class ReviewsService {
     const sevenDaysAgo = new Date();
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
 
-    // Score every book by this week's activity across the whole app:
-    // finished = 3, reading = 2, review = 2 (+1 for 4-5 stars).
-    // Saving a book to a Want to Read list doesn't count: it's a private
-    // wishlist, not reading activity, so it must not push a book into the
-    // "Popular this week" list.
     const scores = new Map<string, { score: number; users: Set<string> }>();
     const bump = (bookId: string, userId: string, points: number) => {
       const entry = scores.get(bookId) ?? {
@@ -356,7 +335,6 @@ export class ReviewsService {
     };
 
     const [userBooks, reviews] = await Promise.all([
-      // Private accounts' reading never feeds app-wide popularity
       this.prisma.userBook.findMany({
         where: {
           updatedAt: { gte: sevenDaysAgo },
