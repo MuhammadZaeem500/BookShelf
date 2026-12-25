@@ -1,12 +1,19 @@
 import type { MetadataRoute } from "next";
-
-const SITE_URL = "https://www.booksshelf.me";
+import { SITE_URL } from "@/lib/seo";
 
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
-      allow: ["/", "/share/", "/auth/sign-in", "/auth/sign-up", "/auth/forgot-password"],
+      allow: [
+        "/",
+        "/share/",
+        "/alternatives/",
+        "/genres/",
+        "/auth/sign-in",
+        "/auth/sign-up",
+        "/auth/forgot-password",
+      ],
       disallow: [
         "/api/",
         "/activity",

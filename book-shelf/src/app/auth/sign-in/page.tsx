@@ -98,7 +98,7 @@ function SignInForm() {
             <BookOpen className="w-5 h-5 stroke-[2.5]" />
           </div>
           <span className="font-serif font-bold text-2xl text-ink">
-            Bookshelf
+            BookShelf
           </span>
         </div>
 

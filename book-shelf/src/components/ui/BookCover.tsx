@@ -96,7 +96,7 @@ export default function BookCover({
                 className="font-semibold uppercase tracking-widest opacity-60"
                 style={{ fontSize: "clamp(0.4rem, 6cqw, 0.6rem)" }}
               >
-                Bookshelf
+                BookShelf
               </span>
             )}
             <div className="min-w-0">

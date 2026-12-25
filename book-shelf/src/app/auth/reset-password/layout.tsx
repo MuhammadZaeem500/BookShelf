@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Reset password",
-  description: "Choose a new password for your Book Shelf account.",
+  description: "Choose a new password for your BookShelf account.",
   robots: { index: false, follow: false },
 };
 

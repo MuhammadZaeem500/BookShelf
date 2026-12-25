@@ -365,7 +365,7 @@ export default function SettingsPage() {
                 </SettingsRow>
                 <SettingsRow
                   title="Book recommendations"
-                  subtitle="Personalized picks from Bookshelf"
+                  subtitle="Personalized picks from BookShelf"
                 >
                   <ToggleSwitch
                     checked={notifications.bookRecommendations}

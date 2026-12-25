@@ -1,12 +1,33 @@
 import type { MetadataRoute } from "next";
+import { GENRES } from "@/lib/genres";
+import { SITE_URL } from "@/lib/seo";
 
-const SITE_URL = "https://www.booksshelf.me";
-
-// Public pages only. Signed-in pages are excluded in robots.ts and set noindex.
+// Public, indexable, high-value pages only. Signed-in pages, auth flows, and
+// share cards (which can be private or empty) are intentionally excluded.
 export default function sitemap(): MetadataRoute.Sitemap {
-  return ["/", "/auth/sign-in", "/auth/sign-up", "/auth/forgot-password"].map((path) => ({
-    url: `${SITE_URL}${path}`,
-    changeFrequency: "monthly",
-    priority: path === "/" ? 1 : 0.5,
+  const staticPages: Array<{
+    path: string;
+    priority: number;
+    changeFrequency: "weekly" | "monthly";
+  }> = [
+    { path: "/", priority: 1, changeFrequency: "weekly" },
+    {
+      path: "/alternatives/goodreads",
+      priority: 0.9,
+      changeFrequency: "monthly",
+    },
+    { path: "/genres", priority: 0.8, changeFrequency: "monthly" },
+  ];
+
+  const genrePages = GENRES.map((genre) => ({
+    path: `/genres/${genre.slug}`,
+    priority: 0.7,
+    changeFrequency: "monthly" as const,
+  }));
+
+  return [...staticPages, ...genrePages].map((page) => ({
+    url: `${SITE_URL}${page.path}`,
+    changeFrequency: page.changeFrequency,
+    priority: page.priority,
   }));
 }

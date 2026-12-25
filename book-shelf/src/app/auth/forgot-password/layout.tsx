@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Forgot password",
-  description: "Reset the password for your Book Shelf account.",
+  description: "Reset the password for your BookShelf account.",
   alternates: { canonical: "/auth/forgot-password" },
 };
 

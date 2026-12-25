@@ -118,7 +118,7 @@ export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
               <BookMarked className="h-5 w-5" />
             </span>
             <span className="font-serif text-xl font-semibold tracking-tight text-ink">
-              Bookshelf
+              BookShelf
             </span>
           </span>
           <button

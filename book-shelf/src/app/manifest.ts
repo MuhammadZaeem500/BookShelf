@@ -1,12 +1,13 @@
 import type { MetadataRoute } from "next";
+import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/seo";
 
 // Web app manifest, served at /manifest.webmanifest. Colours match the app's
 // light canvas token (--bg-canvas), so the install splash and window match the page.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Book Shelf",
-    short_name: "BookShelf",
-    description: "Track, review, and discover books with Book Shelf.",
+    name: SITE_NAME,
+    short_name: SITE_NAME,
+    description: SITE_DESCRIPTION,
     start_url: "/home",
     scope: "/",
     id: "/home",

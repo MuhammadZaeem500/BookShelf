@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Sign in",
-  description: "Sign in to your Book Shelf account.",
+  description: "Sign in to your BookShelf account.",
   alternates: { canonical: "/auth/sign-in" },
 };
 

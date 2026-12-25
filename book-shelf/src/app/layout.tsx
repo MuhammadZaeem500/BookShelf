@@ -6,6 +6,15 @@ import { ToastProvider } from "@/components/ui/Toast";
 import { StoreProvider } from "@/store/StoreProvider";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Lora, Montserrat, Plus_Jakarta_Sans } from "next/font/google";
+import {
+  DEFAULT_TITLE,
+  DEFAULT_TITLE_TEMPLATE,
+  OG_IMAGE,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_URL,
+  TWITTER_IMAGE,
+} from "@/lib/seo";
 import "./globals.css";
 
 // Editorial serif for titles and headers, crisp sans for UI and body copy
@@ -26,27 +35,30 @@ const montserrat = Montserrat({
   variable: "--font-montserrat",
 });
 
-const SITE_URL = "https://www.booksshelf.me";
-const SITE_DESCRIPTION = "Track, review, and discover books with Book Shelf.";
-
 // Defaults for every page. Pages set their own title; canonical links are set
 // per page, so nothing here points every page at the homepage.
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  applicationName: "Book Shelf",
-  title: { default: "Book Shelf", template: "%s · Book Shelf" },
+  applicationName: SITE_NAME,
+  title: { default: DEFAULT_TITLE, template: DEFAULT_TITLE_TEMPLATE },
   description: SITE_DESCRIPTION,
   openGraph: {
-    siteName: "Book Shelf",
+    siteName: SITE_NAME,
     type: "website",
     locale: "en_US",
     url: SITE_URL,
-    title: "Book Shelf",
+    title: DEFAULT_TITLE,
     description: SITE_DESCRIPTION,
+    images: [OG_IMAGE],
   },
-  twitter: { card: "summary", title: "Book Shelf", description: SITE_DESCRIPTION },
+  twitter: {
+    card: "summary_large_image",
+    title: DEFAULT_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [TWITTER_IMAGE],
+  },
   // Home-screen name and standalone behaviour on iOS
-  appleWebApp: { capable: true, title: "BookShelf", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: SITE_NAME, statusBarStyle: "default" },
   // iOS Safari reads this name for standalone mode; Next only emits the generic one
   other: { "apple-mobile-web-app-capable": "yes" },
   icons: {
@@ -97,8 +109,9 @@ gtag('js', new Date());`,
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "WebSite",
-              name: "Book Shelf",
+              name: SITE_NAME,
               url: SITE_URL,
+              description: SITE_DESCRIPTION,
             }),
           }}
         />

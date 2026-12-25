@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Verify email",
-  description: "Verify your email address to finish setting up Book Shelf.",
+  description: "Verify your email address to finish setting up BookShelf.",
   robots: { index: false, follow: false },
 };
 

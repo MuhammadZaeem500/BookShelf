@@ -162,7 +162,7 @@ export default function FavoritePicker({
     emptyText = searching
       ? search.failed
         ? "Couldn't reach the server. Please try again."
-        : `No books in Bookshelf match “${trimmed}”.`
+        : `No books in BookShelf match “${trimmed}”.`
       : "You haven't finished any books yet. Search above to find one.";
   }
 

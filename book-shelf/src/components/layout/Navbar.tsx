@@ -65,14 +65,14 @@ export default function Navbar() {
         <div className="order-1 flex shrink-0 items-center">
           <Link
             href="/home"
-            aria-label="Bookshelf home"
+            aria-label="BookShelf home"
             className="flex min-w-0 items-center gap-1.5 rounded-xl sm:gap-2.5"
           >
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-accent text-on-accent shadow-sm sm:h-9 sm:w-9">
               <BookMarked className="h-4 w-4 sm:h-5 sm:w-5" />
             </span>
             <span className="truncate font-serif text-base font-semibold tracking-tight text-ink sm:text-xl">
-              Bookshelf
+              BookShelf
             </span>
           </Link>
 

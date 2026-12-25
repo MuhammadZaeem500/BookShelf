@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Create account",
-  description: "Create a free Book Shelf account to track and review your reading.",
+  description: "Create a free BookShelf account to track and review your reading.",
   alternates: { canonical: "/auth/sign-up" },
 };
 
